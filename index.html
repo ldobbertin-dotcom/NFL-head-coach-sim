@@ -1,355 +1,543 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>NFL HEAD COACH — Facility Prototype</title>
+  <meta name="theme-color" content="#0b1422" />
+  <title>NFL HEAD COACH — Milwaukee Forge</title>
   <style>
-    :root { color-scheme: dark; --navy:#101b2d; --copper:#c47b43; --cream:#f3ead8; }
+    :root {
+      --navy: #0b1422;
+      --navy-2: #142238;
+      --panel: rgba(12, 22, 37, .94);
+      --copper: #c47b45;
+      --copper-light: #e3ac7d;
+      --cream: #f2eadb;
+      --muted: #aab6c5;
+      --line: rgba(255,255,255,.13);
+    }
     * { box-sizing: border-box; }
-    html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#0b111b; font-family:Arial, Helvetica, sans-serif; }
-    canvas { display:block; }
-    #hud { position:fixed; inset:0; pointer-events:none; color:#fff; text-shadow:0 2px 5px #000; }
-    #topbar { position:absolute; top:18px; left:18px; padding:11px 14px; border-left:4px solid var(--copper); background:rgba(7,13,22,.76); border-radius:5px; font-size:12px; letter-spacing:1.1px; }
-    #topbar strong { display:block; color:#f4d4ad; font-size:15px; letter-spacing:1.8px; margin-bottom:4px; }
-    #crosshair { position:absolute; left:50%; top:50%; width:7px; height:7px; border:1px solid rgba(255,255,255,.9); border-radius:50%; transform:translate(-50%,-50%); }
-    #hint { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); padding:10px 14px; border-radius:5px; background:rgba(5,10,18,.82); font-size:13px; opacity:0; transition:opacity .12s; white-space:nowrap; }
-    #controls { position:absolute; left:18px; bottom:18px; color:#e9e9e9; font-size:11px; line-height:1.7; opacity:.85; background:rgba(7,13,22,.62); padding:9px 12px; border-radius:5px; }
-    #controls b { color:#f4d4ad; }
-    #location { position:absolute; right:18px; top:18px; padding:9px 12px; border-radius:5px; background:rgba(7,13,22,.7); font-size:11px; letter-spacing:1px; color:#f4d4ad; }
-    .screen { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(4,8,14,.82); z-index:5; }
-    .panel { width:min(760px, calc(100vw - 32px)); max-height:min(82vh, 780px); overflow:auto; border:1px solid rgba(196,123,67,.55); border-radius:10px; background:linear-gradient(145deg, #17243a, #0d1421 70%); color:#f6f0e7; box-shadow:0 20px 70px #000a; padding:24px; }
-    .panel h1 { margin:0 0 6px; font-size:26px; letter-spacing:1.5px; }
-    .eyebrow { color:#e0a36d; font-size:11px; letter-spacing:2px; font-weight:bold; }
-    .muted { color:#aeb8c8; line-height:1.55; font-size:14px; }
-    .row { display:flex; gap:12px; flex-wrap:wrap; }
-    .tile { flex:1 1 190px; background:#ffffff0b; border:1px solid #ffffff18; border-radius:7px; padding:13px; }
-    .tile strong { display:block; color:#f1c08e; margin-bottom:5px; }
-    .btn { border:1px solid #d28b50; background:#b76f3f; color:#fff; border-radius:5px; padding:11px 16px; cursor:pointer; font-weight:bold; letter-spacing:.5px; }
-    .btn:hover { background:#cf8650; }
-    .btn.secondary { background:#ffffff0d; border-color:#ffffff35; }
-    .actions { display:flex; justify-content:flex-end; gap:9px; margin-top:20px; flex-wrap:wrap; }
-    .table { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
-    .table th,.table td { padding:9px 8px; border-bottom:1px solid #ffffff18; text-align:left; }
-    .table th { color:#e8b17f; font-size:11px; letter-spacing:1px; }
-    .tag { color:#e0a36d; font-size:11px; text-transform:uppercase; letter-spacing:1px; }
-    .play { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#ffffff0b; border:1px solid #ffffff1c; border-radius:6px; padding:11px 13px; margin:8px 0; }
-    .play small { display:block; color:#aeb8c8; margin-top:3px; }
-    #toast { position:fixed; left:50%; top:82px; transform:translateX(-50%); z-index:10; background:#111d2e; border:1px solid #c47b43; color:#fff; padding:11px 15px; border-radius:5px; opacity:0; transition:opacity .2s; pointer-events:none; }
-    #start .panel { text-align:center; max-width:660px; }
-    #start h1 { font-size:clamp(27px,5vw,43px); letter-spacing:3px; }
-    .logo { display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border:2px solid var(--copper); border-radius:50%; color:#efc295; font-weight:bold; font-size:21px; margin-bottom:16px; }
-    @media (max-width:560px) { #controls { font-size:10px; } #topbar { font-size:10px; } #topbar strong { font-size:12px; } }
+    html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#0b1422; color:var(--cream); font-family:Inter,Arial,Helvetica,sans-serif; }
+    canvas { display:block; width:100%; height:100%; }
+    button { font:inherit; }
+    #hud { position:fixed; inset:0; z-index:2; pointer-events:none; }
+    .hud-card { background:rgba(7,14,24,.76); border:1px solid rgba(255,255,255,.10); box-shadow:0 8px 26px rgba(0,0,0,.2); backdrop-filter:blur(10px); }
+    #brand { position:absolute; top:18px; left:18px; min-width:220px; padding:12px 15px 11px; border-left:4px solid var(--copper); border-radius:5px; }
+    #brand strong { display:block; color:#fff; font-size:15px; letter-spacing:2px; }
+    #brand span { display:block; margin-top:4px; color:#d0b294; font-size:10px; letter-spacing:1.6px; }
+    #location { position:absolute; top:18px; right:18px; padding:10px 13px; border-radius:5px; color:#edc39e; font-size:10px; font-weight:800; letter-spacing:1.7px; }
+    #crosshair { position:absolute; top:50%; left:50%; width:8px; height:8px; transform:translate(-50%,-50%); border:1px solid rgba(255,255,255,.9); border-radius:50%; box-shadow:0 0 8px rgba(0,0,0,.7); }
+    #prompt { position:absolute; left:50%; bottom:92px; transform:translateX(-50%); padding:11px 16px; border-radius:5px; font-size:13px; color:#fff; opacity:0; transition:opacity .14s; white-space:nowrap; }
+    #prompt kbd { display:inline-block; margin-right:7px; padding:3px 6px; border-radius:3px; background:var(--copper); color:#111923; font-weight:900; }
+    #controls { position:absolute; left:18px; bottom:18px; padding:10px 13px; border-radius:5px; color:#c7d0dc; font-size:10px; line-height:1.8; letter-spacing:.25px; }
+    #controls b { color:#f1c69f; }
+    #objective { position:absolute; right:18px; bottom:18px; width:210px; padding:12px 14px; border-radius:5px; }
+    #objective .eyebrow { color:var(--copper-light); font-size:9px; font-weight:900; letter-spacing:1.8px; }
+    #objective strong { display:block; margin-top:6px; font-size:13px; }
+    #objective p { margin:5px 0 0; color:var(--muted); font-size:11px; line-height:1.4; }
+    #toast { position:fixed; z-index:10; top:82px; left:50%; transform:translateX(-50%); padding:11px 16px; border:1px solid var(--copper); border-radius:5px; background:#101d30; color:#fff; font-size:12px; opacity:0; pointer-events:none; transition:opacity .2s; }
+    .screen { position:fixed; z-index:8; inset:0; display:flex; align-items:center; justify-content:center; padding:16px; background:rgba(3,7,13,.78); backdrop-filter:blur(7px); }
+    .panel { width:min(760px, calc(100vw - 28px)); max-height:min(86vh, 820px); overflow:auto; padding:26px; border:1px solid rgba(196,123,69,.48); border-radius:10px; background:linear-gradient(145deg, #192a42 0%, #0d1727 72%); box-shadow:0 25px 90px rgba(0,0,0,.55); }
+    .panel.narrow { width:min(650px, calc(100vw - 28px)); }
+    .eyebrow { color:var(--copper-light); font-size:10px; font-weight:900; letter-spacing:2px; }
+    h1 { margin:7px 0 9px; color:#fff; font-size:clamp(27px,4vw,42px); letter-spacing:2px; }
+    h2 { margin:6px 0 8px; color:#fff; font-size:23px; }
+    h3 { margin:0 0 6px; color:#f2c69f; font-size:13px; letter-spacing:.7px; }
+    .muted { color:var(--muted); font-size:13px; line-height:1.55; }
+    .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:18px; }
+    .tile { min-height:95px; padding:14px; border:1px solid var(--line); border-radius:6px; background:rgba(255,255,255,.035); }
+    .tile strong { display:block; margin-bottom:7px; color:#f0c49c; font-size:11px; letter-spacing:1px; }
+    .tile span { color:var(--muted); font-size:11px; line-height:1.45; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid #d28d5d; border-radius:5px; padding:11px 15px; background:#ad683c; color:#fff; font-size:11px; font-weight:900; letter-spacing:.8px; cursor:pointer; transition:background .15s, transform .15s; }
+    .btn:hover { background:#c27a49; transform:translateY(-1px); }
+    .btn.secondary { border-color:rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#e8edf3; }
+    .btn.secondary:hover { background:rgba(255,255,255,.13); }
+    .actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; margin-top:20px; }
+    .play-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0; padding:12px 13px; border:1px solid var(--line); border-radius:5px; background:rgba(255,255,255,.035); }
+    .play-row strong { font-size:13px; color:#fff; }
+    .play-row small { display:block; margin-top:4px; color:var(--muted); font-size:11px; }
+    .tag { margin:18px 0 8px; color:var(--copper-light); font-size:9px; font-weight:900; letter-spacing:1.8px; }
+    table { width:100%; margin-top:12px; border-collapse:collapse; font-size:12px; }
+    th,td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:#e6b48b; font-size:9px; letter-spacing:1.5px; }
+    td { color:#e7edf4; }
+    #start .panel { width:min(720px, calc(100vw - 28px)); text-align:center; }
+    .monogram { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 14px; border:2px solid var(--copper); border-radius:50%; color:#efc49e; font-size:20px; font-weight:900; letter-spacing:1px; }
+    #start h1 { font-size:clamp(30px,5vw,48px); letter-spacing:3px; }
+    #start .grid { text-align:left; }
+    #playSheetVisual { display:none; position:fixed; z-index:3; right:7%; bottom:0; width:min(290px,35vw); height:360px; pointer-events:none; transform:rotate(-3deg); transform-origin:bottom right; filter:drop-shadow(0 15px 20px rgba(0,0,0,.45)); }
+    #playSheetVisual .sheet { height:100%; padding:18px; border:7px solid #252c35; border-radius:9px 9px 0 0; background:#e8e0ce; color:#1c2633; }
+    #playSheetVisual strong { display:block; padding-bottom:8px; border-bottom:2px solid #9a6039; font-size:16px; letter-spacing:1px; }
+    #playSheetVisual small { display:block; margin:8px 0; font-size:9px; font-weight:800; letter-spacing:1px; }
+    .play-lines { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .play-lines div { min-height:74px; padding:6px; border:1px solid #a7a092; background:#f4efe4; }
+    .play-lines span { display:block; margin-bottom:6px; font-size:8px; font-weight:900; }
+    .route { position:relative; height:34px; border-top:1px solid #263b59; }
+    .route:before,.route:after { position:absolute; top:4px; width:26px; height:20px; border-top:2px solid #ba4d3d; content:""; }
+    .route:before { left:8px; transform:rotate(-25deg); }
+    .route:after { right:8px; transform:rotate(25deg); }
+    @media (max-width:650px) { #objective { display:none; } #controls { max-width:180px; font-size:9px; } .grid { grid-template-columns:1fr; } .panel { padding:20px; } #playSheetVisual { right:3%; width:220px; height:280px; } }
   </style>
 </head>
 <body>
   <div id="hud">
-    <div id="topbar"><strong>MILWAUKEE FORGE</strong>HEAD COACH CAREER · PRESEASON DAY 1</div>
-    <div id="location">TRAINING FACILITY</div>
+    <div id="brand" class="hud-card"><strong>MILWAUKEE FORGE</strong><span>HEAD COACH CAREER · DAY 1</span></div>
+    <div id="location" class="hud-card">TRAINING FACILITY</div>
     <div id="crosshair"></div>
-    <div id="hint"></div>
-    <div id="controls"><b>W A S D</b> Move &nbsp; <b>MOUSE</b> Look<br><b>E</b> Interact &nbsp; <b>ESC</b> Release mouse</div>
+    <div id="prompt" class="hud-card"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
+    <div id="controls" class="hud-card"><b>W A S D / ARROWS</b> Move<br><b>MOUSE</b> Look · <b>SHIFT</b> Run<br><b>E</b> Interact · <b>ESC</b> Release mouse</div>
+    <div id="objective" class="hud-card"><div class="eyebrow">YOUR FIRST DAY</div><strong id="objectiveTitle">Get familiar with the facility</strong><p id="objectiveText">Visit your office, meet your coordinators, and review the team.</p></div>
   </div>
   <div id="toast"></div>
+  <div id="playSheetVisual"><div class="sheet"><strong>FORGE · OFFENSE</strong><small>11 PERSONNEL · GAME-DAY CALL SHEET</small><div class="play-lines"><div><span>INSIDE ZONE</span><div class="route"></div></div><div><span>MESH</span><div class="route"></div></div><div><span>PA BOOT</span><div class="route"></div></div><div><span>FOUR VERTICALS</span><div class="route"></div></div></div><small>ESTABLISH THE RUN · PROTECT THE QB</small></div></div>
 
   <div id="start" class="screen">
     <div class="panel">
-      <div class="logo">MF</div>
+      <div class="monogram">MF</div>
       <div class="eyebrow">YOUR FIRST DAY STARTS NOW</div>
       <h1>NFL HEAD COACH</h1>
-      <p class="muted">You have just been hired as the head coach of the Milwaukee Forge. Walk the facility, meet your staff, review the roster, and start putting together your game plan.</p>
-      <div class="row" style="text-align:left;margin-top:18px">
-        <div class="tile"><strong>YOUR OFFICE</strong><span class="muted">Review the roster and meet your coordinators.</span></div>
-        <div class="tile"><strong>FILM ROOM</strong><span class="muted">Start your first team meeting and install the game plan.</span></div>
-        <div class="tile"><strong>PLAY SHEET</strong><span class="muted">Pick a formation and call a play from your sideline sheet.</span></div>
+      <p class="muted">You've just been hired to lead the Milwaukee Forge. Walk the facility, meet your coaching staff, inspect the practice field, and begin building your identity.</p>
+      <div class="grid">
+        <div class="tile"><strong>YOUR OFFICE</strong><span>Review your staff, roster, and coaching priorities.</span></div>
+        <div class="tile"><strong>FILM ROOM</strong><span>Meet with your coordinators and set the team's direction.</span></div>
+        <div class="tile"><strong>PLAY SHEET</strong><span>Choose offensive calls from your interactive call sheet.</span></div>
       </div>
-      <div class="actions" style="justify-content:center"><button id="enter" class="btn">ENTER FACILITY</button></div>
-      <p class="muted" style="font-size:11px;margin-top:12px">Desktop prototype · Click to capture your mouse. Press ESC to release it.</p>
+      <div class="actions" style="justify-content:center"><button id="enter" class="btn">ENTER THE FACILITY</button></div>
+      <p class="muted" style="font-size:10px;margin-top:13px">Best experienced on a computer. Click the game to capture the mouse; press ESC to release it.</p>
     </div>
   </div>
 
-  <div id="modal" class="screen" style="display:none">
-    <div class="panel" id="modalContent"></div>
-  </div>
+  <div id="modal" class="screen" style="display:none"><div id="modalContent" class="panel"></div></div>
 
   <script type="module">
     import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
+    // ---------- Core scene ----------
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x101c2b);
-    scene.fog = new THREE.Fog(0x101c2b, 32, 105);
-    const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.1, 180);
-    camera.position.set(0, 1.72, 20);
+    scene.background = new THREE.Color(0x111d2d);
+    scene.fog = new THREE.Fog(0x111d2d, 42, 135);
+
+    const camera = new THREE.PerspectiveCamera(74, innerWidth / innerHeight, 0.1, 220);
+    camera.position.set(0, 1.72, 18);
     camera.rotation.order = 'YXZ';
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+    const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.7));
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
     document.body.appendChild(renderer.domElement);
 
-    scene.add(new THREE.HemisphereLight(0xc8dcf3, 0x46505a, 1.55));
-    const keyLight = new THREE.DirectionalLight(0xffe3bd, 2.1);
-    keyLight.position.set(-13, 23, 15);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -45; keyLight.shadow.camera.right = 45;
-    keyLight.shadow.camera.top = 45; keyLight.shadow.camera.bottom = -45;
-    scene.add(keyLight);
+    scene.add(new THREE.HemisphereLight(0xcbdcf0, 0x3e493f, 1.65));
+    const sun = new THREE.DirectionalLight(0xffdfb7, 2.25);
+    sun.position.set(-17, 28, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
+    sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -100;
+    sun.shadow.normalBias = 0.035;
+    scene.add(sun);
 
-    const mat = (color, roughness=0.78, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
-    const navy = mat(0x14233a), navy2 = mat(0x22334b), copper = mat(0xb76f3f, .55, .18);
-    const cream = mat(0xe8dfcf), black = mat(0x11151c), gray = mat(0x69717d), glass = new THREE.MeshStandardMaterial({color:0x6d9eb5, transparent:true, opacity:.22, roughness:.18});
-    const turf = mat(0x285b43), white = mat(0xf1eee4), red = mat(0x9f3531), wood = mat(0x513c30);
+    const mat = (color, roughness=.78, metalness=0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const M = {
+      navy:mat(0x14243b), navyDark:mat(0x0c1728), navyMid:mat(0x263a55), copper:mat(0xb87343,.48,.18),
+      cream:mat(0xe9dfcd), gray:mat(0x59616c), concrete:mat(0x555d67), floor:mat(0x353d47),
+      turf:mat(0x285b43), white:mat(0xf2eee5), black:mat(0x10151c), glass:new THREE.MeshStandardMaterial({color:0x75a8c0,transparent:true,opacity:.22,roughness:.16}),
+      wood:mat(0x5a4030), steel:mat(0x7e8995,.38,.52), red:mat(0x8f3d39), skin1:mat(0xc58f70), skin2:mat(0x895b43), skin3:mat(0xe0b394)
+    };
 
-    function box(w,h,d, material, x,y,z, opts={}) {
+    function addBox(w,h,d,material,x,y,z,opts={}) {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
-      mesh.position.set(x,y,z); mesh.castShadow = opts.castShadow !== false; mesh.receiveShadow = true;
-      if (opts.rotation) mesh.rotation.set(...opts.rotation);
-      scene.add(mesh); return mesh;
+      mesh.position.set(x,y,z);
+      if (opts.rx || opts.ry || opts.rz) mesh.rotation.set(opts.rx||0,opts.ry||0,opts.rz||0);
+      mesh.castShadow = opts.castShadow !== false;
+      mesh.receiveShadow = opts.receiveShadow !== false;
+      scene.add(mesh);
+      return mesh;
     }
-    function cylinder(rt,rb,h,material,x,y,z,segments=16) {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments), material);
-      m.position.set(x,y,z); m.castShadow=true; m.receiveShadow=true; scene.add(m); return m;
+    function addCylinder(rt,rb,h,material,x,y,z,segments=18) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,segments),material);
+      mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
     }
-    function sphere(r, material,x,y,z) {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material); m.position.set(x,y,z); m.castShadow=true; scene.add(m); return m;
+    function addSphere(r,material,x,y,z,sx=1,sy=1,sz=1) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);
+      mesh.position.set(x,y,z); mesh.scale.set(sx,sy,sz); mesh.castShadow=true; mesh.receiveShadow=true; scene.add(mesh); return mesh;
     }
-    function label(text, x,y,z, opts={}) {
-      const c=document.createElement('canvas'); c.width=512; c.height=128;
-      const ctx=c.getContext('2d'); ctx.fillStyle=opts.bg || '#101b2ddd'; ctx.fillRect(0,0,512,128);
-      ctx.strokeStyle='#c47b43'; ctx.lineWidth=5; ctx.strokeRect(4,4,504,120);
-      ctx.fillStyle=opts.color || '#f4eadb'; ctx.font='bold 38px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(text.toUpperCase(),256,66,470);
-      const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
-      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex, transparent:true}));
-      sprite.position.set(x,y,z); sprite.scale.set(opts.w || 5.2, opts.h || 1.3,1); scene.add(sprite); return sprite;
+    function addLabel(text,x,y,z,scale=1) {
+      const canvas=document.createElement('canvas'); canvas.width=768; canvas.height=160;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#0c1727e8'; ctx.fillRect(0,0,768,160);
+      ctx.strokeStyle='#c47b45'; ctx.lineWidth=7; ctx.strokeRect(5,5,758,150);
+      ctx.fillStyle='#f2eadb'; ctx.font='bold 48px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(text.toUpperCase(),384,84,715);
+      const texture=new THREE.CanvasTexture(canvas); texture.colorSpace=THREE.SRGBColorSpace;
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true}));
+      sprite.position.set(x,y,z); sprite.scale.set(6.8*scale,1.42*scale,1); scene.add(sprite); return sprite;
     }
 
-    // Facility shell and flooring.
-    box(38,.35,47, mat(0x4b5159), 0, -.2, 3);
-    box(38,.25,47, mat(0x252d38), 0, 6.2, 3, {castShadow:false});
-    box(.5,6.4,47, navy, -19,3,3); box(.5,6.4,47, navy,19,3,3);
-    box(38,6.4,.5, navy,0,3,26.5);
-    box(13,6.4,.5, navy, -12.5,3,-20.5); box(13,6.4,.5, navy,12.5,3,-20.5);
-    // Main hallway floor insets.
-    box(13,.025,46, mat(0x61666c),0,.0,3);
-    for(let z=-17;z<25;z+=4) box(.12,.03,3.2,copper,0,.025,z);
-    // Ceiling lights.
-    for(let x of [-14,-7,0,7,14]) for(let z of [-14,-3,8,19]) {
-      box(2.7,.09,.35, mat(0xffe6bd,.3),x,6.02,z);
-      const l=new THREE.PointLight(0xffdcb0,.33,13); l.position.set(x,5.65,z); scene.add(l);
+    // ---------- Building shell ----------
+    // Floor and ceiling.
+    addBox(39,.35,51,M.concrete,0,-.2,1);
+    addBox(39,.28,51,M.navyDark,0,6.45,1,{castShadow:false});
+    // Outside walls and back wall; the front wall has a wide glass entrance gap.
+    addBox(.55,6.5,51,M.navy,-19.45,3.1,1);
+    addBox(.55,6.5,51,M.navy,19.45,3.1,1);
+    addBox(39,6.5,.55,M.navy,0,3.1,26.45);
+    addBox(13,6.5,.55,M.navy,-13,3.1,-24.45);
+    addBox(13,6.5,.55,M.navy,13,3.1,-24.45);
+    // Entrance lintel and glass doors.
+    addBox(13,.5,.6,M.navy,0,6.1,-24.45);
+    addBox(1.0,4.7,.12,M.glass,-5.8,2.35,-24.25,{castShadow:false});
+    addBox(1.0,4.7,.12,M.glass,5.8,2.35,-24.25,{castShadow:false});
+    addBox(.14,4.8,.22,M.copper,-6.45,2.4,-24.13);
+    addBox(.14,4.8,.22,M.copper,6.45,2.4,-24.13);
+    // Room partitions, leaving wide openings from the central hall.
+    // Side partitions are split to leave door openings from the main corridor.
+    for (const x of [-4.2,4.2]) {
+      addBox(.28,4.2,5.8,M.navyMid,x,2.1,7.2);
+      addBox(.28,4.2,6.0,M.navyMid,x,2.1,20.9);
     }
-    // Door frames leading to practice field.
-    box(.35,4.4,.35,copper,-4.1,2.2,-20); box(.35,4.4,.35,copper,4.1,2.2,-20); box(8.5,.35,.35,copper,0,4.4,-20);
-    box(3.8,4,.12,glass,-2.05,2,-20.15); box(3.8,4,.12,glass,2.05,2,-20.15);
-    box(.07,4,.2,copper,0,2,-20.05);
-    // Large Forge wall emblem.
-    label('MILWAUKEE FORGE',0,4.65,25.72,{w:9,h:1.7});
-    // Zone rugs and signage.
-    box(12,.03,11,mat(0x35404c),11,.02,9);
-    box(12,.03,11,mat(0x35404c),-11,.02,9);
-    box(12,.03,11,mat(0x303b46),-11,.02,-7);
-    box(12,.03,11,mat(0x303b46),11,.02,-7);
-    label('HEAD COACH OFFICE',11,4.1,3.1,{w:6.5,h:1.4});
-    label('FILM ROOM',-11,4.1,3.1,{w:5,h:1.4});
-    label('LOCKER ROOM',-11,4.1,-12.8,{w:5.5,h:1.4});
-    label('WEIGHT ROOM',11,4.1,-12.8,{w:5.5,h:1.4});
-    // Office desk, monitor, chair, play sheet.
-    box(5.2,.22,2.2,wood,10.8,1.05,10.2);
-    for(let x of [8.7,12.9]) for(let z of [9.4,11]) box(.16,1,.16,black,x,.5,z);
-    box(1.55,1.05,.12,black,11.3,1.76,9.55); box(1.38,.87,.035,mat(0x24445b),11.3,1.78,9.47,{castShadow:false});
-    box(.18,.55,.18,black,11.3,1.27,9.55);
-    box(1.05,.08,1.55,copper,9.2,1.23,10.15,{rotation:[-.09,0,.12]});
-    box(.85,.04,1.32,cream,9.2,1.29,10.15,{rotation:[-.09,0,.12]});
-    // Office chair.
-    box(1.15,.22,1.05,black,10.8,.72,13.1); box(1.05,1.5,.2,black,10.8,1.5,13.55); cylinder(.08,.08,.75,gray,10.8,.3,13.1);
-    // Film room screen and table.
-    box(.25,3.2,5.8,black,-16.5,2.4,9.2);
-    box(.08,2.75,5.25,mat(0x19354d,.3),-16.32,2.4,9.2,{castShadow:false});
-    label('WEEK 1 INSTALL',-16.1,3.2,9.2,{w:4.4,h:1.2});
-    box(4.6,.22,2.4,wood,-10.7,1.05,10.2);
-    for(let x of [-12.4,-9]) for(let z of [8.7,11.7]) box(.15,.8,.15,black,x,.4,z);
-    // Locker room lockers and benches.
-    for(let i=0;i<7;i++) {
-      const x=-15.7+i*1.45;
-      box(1.2,3.7,.65,navy2,x,1.85,-6.2);
-      box(.06,2.8,.04,copper,x+.35,1.8,-5.84);
-      box(1.2,.05,.05,copper,x,3.3,-5.82);
+    // Cross partitions leave one doorway into the locker/performance wing.
+    addBox(5.2,4.2,.28,M.navyMid,-15.5,2.1,-1.3);
+    addBox(4.2,4.2,.28,M.navyMid,-6.2,2.1,-1.3);
+    addBox(5.2,4.2,.28,M.navyMid,15.5,2.1,-1.3);
+    addBox(4.2,4.2,.28,M.navyMid,6.2,2.1,-1.3);
+    // Room flooring and corridor strip.
+    addBox(14.8,.045,23,M.floor,-11.9,.015,12.8);
+    addBox(14.8,.045,23,M.floor,11.9,.015,12.8);
+    addBox(14.8,.045,22,M.floor,-11.9,.015,-12.1);
+    addBox(14.8,.045,22,M.floor,11.9,.015,-12.1);
+    addBox(7.9,.05,50,mat(0x414b56),0,.025,1);
+    for(let z=-21;z<25;z+=3.6) addBox(.09,.025,2.1,M.copper,0,.06,z,{castShadow:false});
+
+    // Ceiling lighting strips.
+    for(const x of [-15,-8,0,8,15]) for(const z of [-17,-7,4,15,23]) {
+      addBox(2.6,.07,.42,mat(0xffe6c8,.28),x,6.22,z,{castShadow:false});
+      const lamp=new THREE.PointLight(0xffd8ad,.3,12); lamp.position.set(x,5.75,z); scene.add(lamp);
     }
-    box(7,.22,1.2,wood,-10.8,.85,-9.2);
-    for(let x of [-13.5,-8.1]) box(.14,.8,.14,black,x,.4,-9.2);
-    // Weight room equipment placeholders.
+
+    // Hall branding and room signs.
+    addLabel('MILWAUKEE FORGE',0,5.05,25.8,1.15);
+    addLabel('HEAD COACH OFFICE',11.8,4.65,24.9,.77);
+    addLabel('COACHES FILM ROOM',-11.8,4.65,24.9,.77);
+    addLabel('LOCKER ROOM',-11.8,4.65,-23.95,.72);
+    addLabel('PERFORMANCE CENTER',11.8,4.65,-23.95,.72);
+
+    // ---------- Furniture and office details ----------
+    function desk(x,z,w=5.2) {
+      addBox(w,.2,2.2,M.wood,x,1.05,z);
+      for(const dx of [-w/2+.25,w/2-.25]) for(const dz of [-.75,.75]) addBox(.15,1,.15,M.black,x+dx,.5,z+dz);
+      addBox(1.6,1.05,.12,M.black,x,1.7,z-.88);
+      addBox(1.43,.85,.035,mat(0x24445c,.32),x,1.72,z-.96,{castShadow:false});
+      addBox(.06,.92,.04,M.copper,x-.48,1.72,z-.92,{castShadow:false});
+    }
+    desk(11,12,5.7);
+    // Desk chair.
+    addBox(1.05,.22,1,M.black,11,.78,15.4);
+    addBox(1.05,1.45,.2,M.black,11,1.53,15.82);
+    addCylinder(.07,.07,.65,M.steel,11,.36,15.4);
+    // Office side cabinet and framed play diagram.
+    addBox(2.2,1.2,.65,M.navyMid,16.5, .65,7.3);
+    addBox(2.1,.9,.04,M.cream,16.5,2.4,7.0);
+    addLabel('WEEKLY GAME PLAN',16.35,2.45,6.92,.37);
+    // Film room viewing wall and conference table.
+    addBox(.24,3.3,7.6,M.black,-18.15,2.35,13.1);
+    addBox(.08,2.85,7.05,mat(0x1b3b57,.28),-18,2.35,13.1,{castShadow:false});
+    addLabel('WEEK 1 INSTALL',-17.85,3.05,13.1,.56);
+    addBox(5,.2,2.6,M.wood,-11,1.03,12.2);
+    for(const x of [-13,-9]) for(const z of [11.3,13.1]) addBox(.16,.82,.16,M.black,x,.42,z);
+    // Whiteboard.
+    addBox(.12,2.4,5.3,M.cream,-5.05,2.45,7.8);
+    addLabel('OFFENSIVE IDENTITY',-4.96,3.3,7.8,.42);
+    // Locker room lockers and bench.
+    for(let i=0;i<8;i++) {
+      const x=-17.2+i*1.55;
+      addBox(1.24,3.65,.72,M.navyMid,x,1.85,-10.0);
+      addBox(.055,2.7,.035,M.copper,x+.39,1.83,-9.61);
+      addBox(1.22,.055,.06,M.copper,x,3.32,-9.58);
+      addBox(.45,.035,.035,M.steel,x-.27,2.5,-9.59);
+    }
+    addBox(8,.22,1.35,M.wood,-11.2,.82,-15.4);
+    for(const x of [-14.7,-7.7]) addBox(.14,.77,.14,M.black,x,.39,-15.4);
+    // Weight racks / benches.
     for(let i=0;i<3;i++) {
-      const x=8.1+i*2.6;
-      box(1.9,.18,1.8,black,x,.8,-7.8);
-      box(.18,1.35,.18,gray,x-.75,1.45,-7.8); box(.18,1.35,.18,gray,x+.75,1.45,-7.8);
-      cylinder(.45,.45,.2,black,x,1.7,-7.8,20);
+      const x=8.1+i*4.2;
+      addBox(2.5,.2,1.65,M.black,x,.85,-10.8);
+      addBox(.16,1.5,.16,M.steel,x-1,1.55,-10.8);
+      addBox(.16,1.5,.16,M.steel,x+1,1.55,-10.8);
+      addCylinder(.42,.42,.2,M.black,x-1.08,1.85,-10.8,20);
+      addCylinder(.42,.42,.2,M.black,x+1.08,1.85,-10.8,20);
     }
-    // Hallway decoration, benches, plants.
-    for(let z of [17,4,-10]) {
-      box(2.7,.32,.8,wood,-5.8,.42,z); box(2.7,.32,.8,wood,5.8,.42,z);
-      for(let x of [-6.8,-4.8,4.8,6.8]) box(.12,.4,.12,black,x,.2,z);
+    addBox(2.2,1.1,.6,M.navyMid,16.7,.6,-18.2);
+    addLabel('STRENGTH & CONDITIONING',16.6,2.7,-18.2,.43);
+
+    // Plants and hallway seating.
+    for(const z of [19,3,-17]) {
+      addBox(2.8,.32,.8,M.wood,-6.1,.42,z);
+      addBox(2.8,.32,.8,M.wood,6.1,.42,z);
+      for(const x of [-7.2,-5,5,7.2]) addBox(.13,.4,.13,M.black,x,.2,z);
     }
-    for(let x of [-16,16]) {
-      cylinder(.5,.55,1.5,mat(0x343d36),x,.75,20,18);
-      for(let a=0;a<5;a++) { const leaf=sphere(.34,mat(0x42684e),x+Math.cos(a*1.25)*.38,1.75+Math.sin(a)*.35,20+Math.sin(a*1.25)*.38); leaf.scale.set(.6,1.4,.55); }
+    for(const x of [-17.3,17.3]) {
+      addCylinder(.48,.55,1.1,mat(0x414b44),x,.55,21.3,16);
+      for(let i=0;i<6;i++) addSphere(.34,mat(0x42684f),x+Math.cos(i*1.05)*.34,1.55+(i%2)*.2,21.3+Math.sin(i*1.05)*.34,.7,1.35,.7);
     }
 
-    // Practice field outside the facility.
-    box(54,.3,72,turf,0,-.28,-57);
-    for(let x=-25;x<=25;x+=5) box(.055,.025,68,white,x,-.105,-57);
-    for(let z=-24;z>=-90;z-=10) box(52,.026,.13,white,0,-.105,z);
-    // End zones.
-    box(53,.03,8,mat(0x243d58),0,-.105,-91);
-    box(53,.03,8,mat(0x243d58),0,-.105,-23);
-    label('FORGE',0,1.3,-54,{w:8,h:2});
-    // Goalposts.
-    cylinder(.16,.2,8,copper,0,4,-94);
-    box(14,.22,.22,copper,0,8,-94); box(.22,5,.22,copper,-6.9,10.4,-94); box(.22,5,.22,copper,6.9,10.4,-94);
-    // Stadium stands: simple stylized crowd blocks in the distance.
-    for(let side of [-1,1]) {
-      box(9,7,66,mat(0x2b3546),side*33,3.5,-57);
-      for(let row=0;row<7;row++) for(let col=0;col<28;col++) {
-        const colors=[0x22334a,0x3c536c,0x8e5a3b,0xc2c7ce,0x596d62];
-        const m=mat(colors[(row*7+col*3)%colors.length]);
-        const person=new THREE.Group();
-        const body=new THREE.Mesh(new THREE.BoxGeometry(.42,.65,.35),m); body.position.y=.6; person.add(body);
-        const head=new THREE.Mesh(new THREE.SphereGeometry(.19,8,7),mat(0xc99b78)); head.position.y=1.08; person.add(head);
-        person.position.set(side*29+(col-14)*.58, row*.72, -42-row*1.3+(col%3)*.12);
-        scene.add(person);
+    // ---------- Practice field and distant stylized stands ----------
+    addBox(58,.32,86,M.turf,0,-.28,-69);
+    for(let x=-27;x<=27;x+=5.4) addBox(.055,.026,83,M.white,x,-.105,-69,{castShadow:false});
+    for(let z=-29;z>=-109;z-=10) addBox(56,.026,.12,M.white,0,-.105,z,{castShadow:false});
+    // Yard numbers.
+    for(const [z,n] of [[-39,'10'],[-49,'20'],[-59,'30'],[-69,'40'],[-79,'50'],[-89,'40'],[-99,'30']]) {
+      addLabel(n,-22,.15,z,.23); addLabel(n,22,.15,z,.23);
+    }
+    addBox(57,.035,9,mat(0x263d57),0,-.08,-111);
+    addBox(57,.035,9,mat(0x263d57),0,-.08,-27);
+    addLabel('FORGE',0,.6,-69,1.1);
+    // Goalpost.
+    addCylinder(.19,.22,9,M.copper,0,4.4,-115);
+    addBox(15,.24,.24,M.copper,0,8.8,-115);
+    addBox(.24,5,.24,M.copper,-7.3,11.3,-115);
+    addBox(.24,5,.24,M.copper,7.3,11.3,-115);
+    // Stylized fan sections far beyond the field (low-detail silhouettes).
+    const fanMats=[mat(0x2a3b55),mat(0x51657e),mat(0x8f5d42),mat(0xc1c7cf),mat(0x536c5c)];
+    for(const side of [-1,1]) {
+      addBox(8,7,78,mat(0x253348),side*35,3.3,-69);
+      for(let row=0;row<7;row++) for(let col=0;col<32;col++) {
+        const g=new THREE.Group();
+        const torso=new THREE.Mesh(new THREE.BoxGeometry(.38,.58,.3),fanMats[(row*5+col*3)%fanMats.length]); torso.position.y=.48; g.add(torso);
+        const head=new THREE.Mesh(new THREE.SphereGeometry(.15,7,6),row%2?M.skin1:M.skin2); head.position.y=.88; g.add(head);
+        g.position.set(side*32+(col-15.5)*.42, row*.72, -40-row*1.45+(col%4)*.1);
+        scene.add(g);
       }
     }
 
-    // Simplified 3D people are temporary stand-ins; the same named characters are data-driven below.
-    function person(x,z,shirt, pants, name, jersey='') {
-      const g=new THREE.Group();
-      const shirtM=mat(shirt), pantsM=mat(pants), skin=mat(0xb98768), shoes=mat(0x151a21);
-      const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.72,4,8),shirtM); torso.position.y=1.25; g.add(torso);
-      const head=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),skin); head.position.y=2.03; g.add(head);
-      const hair=new THREE.Mesh(new THREE.SphereGeometry(.255,12,8,0,Math.PI*2,0,Math.PI*.48),black); hair.position.y=2.16; g.add(hair);
-      for(let s of [-1,1]) {
-        const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.55,3,7),shirtM); arm.position.set(s*.43,1.29,0); arm.rotation.z=s*.13; g.add(arm);
-        const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.62,3,7),pantsM); leg.position.set(s*.17,.42,0); g.add(leg);
-        const shoe=new THREE.Mesh(new THREE.BoxGeometry(.3,.12,.43),shoes); shoe.position.set(s*.17,.08,-.08); g.add(shoe);
+    // ---------- Character stand-ins ----------
+    // These are placeholders for future custom realistic 3D character assets.
+    function makePerson(x,z,shirtColor,pantsColor,name,number='',skinMaterial=M.skin1,cap=false) {
+      const group=new THREE.Group();
+      const shirt=mat(shirtColor), pants=mat(pantsColor), shoe=mat(0x111820);
+      const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.7,5,10),shirt); torso.position.y=1.25; group.add(torso);
+      const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.12,.18,10),skinMaterial); neck.position.y=1.78; group.add(neck);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.255,16,13),skinMaterial); head.position.y=2.02; group.add(head);
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.26,14,10,0,Math.PI*2,0,Math.PI*.48),mat(0x211c1a)); hair.position.y=2.15; group.add(hair);
+      for(const side of [-1,1]) {
+        const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.57,4,8),shirt); arm.position.set(side*.43,1.28,0); arm.rotation.z=side*.1; group.add(arm);
+        const hand=new THREE.Mesh(new THREE.SphereGeometry(.105,10,8),skinMaterial); hand.position.set(side*.45,.94,-.02); group.add(hand);
+        const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.135,.62,4,8),pants); leg.position.set(side*.17,.43,0); group.add(leg);
+        const foot=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.43),shoe); foot.position.set(side*.17,.09,-.09); group.add(foot);
       }
-      g.position.set(x,0,z); g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}}); scene.add(g);
-      label(name+(jersey?' · #'+jersey:''),x,2.65,z,{w:3.5,h:.72}); return g;
+      if(cap) {
+        const brim=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.075,16),M.navyDark); brim.position.set(0,2.22,.055); group.add(brim);
+        const crown=new THREE.Mesh(new THREE.SphereGeometry(.24,14,10,0,Math.PI*2,0,Math.PI/2),M.navyDark); crown.position.y=2.22; group.add(crown);
+      }
+      if(number) {
+        const jerseyNum=makeTextSprite(number); jerseyNum.position.set(0,1.3,-.352); jerseyNum.scale.set(.35,.28,1); group.add(jerseyNum);
+      }
+      group.position.set(x,0,z); group.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}}); scene.add(group);
+      addLabel(name+(number?' · #'+number:''),x,2.78,z,.35);
+      return group;
     }
-    const coachA=person(8.4,7.2,0x253a55,0x202630,'MARCUS BELL');
-    const coachB=person(-8.8,7.5,0x303b4b,0x242a32,'ANDRE WHITAKER');
-    const playerA=person(-8.4,-3.4,0x182d49,0x182d49,'JALEN CROSS','12');
-    const playerB=person(-11.4,-3.4,0x182d49,0x182d49,'MALIK TURNER','22');
-    const playerC=person(9.8,-3.4,0x182d49,0x182d49,'DESHAWN PRICE','11');
-    // Coaches have headset bands / earpieces as small visible accents.
-    for(const p of [coachA,coachB]) {
-      const band=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,6,18,Math.PI),copper); band.position.y=2.13; band.rotation.x=Math.PI/2; p.add(band);
+    function makeTextSprite(text) {
+      const c=document.createElement('canvas'); c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.font='bold 76px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,64,65);
+      const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));
     }
+    makePerson(8.4,6.1,0x263c59,0x202936,'MARCUS BELL','',M.skin2,true);
+    makePerson(-8.1,7.0,0x303c4d,0x202936,'ANDRE WHITAKER','',M.skin3,true);
+    makePerson(-9.1,-4.8,0x172c47,0x172c47,'JALEN CROSS','12',M.skin1);
+    makePerson(-12.6,-4.8,0x172c47,0x172c47,'MALIK TURNER','22',M.skin2);
+    makePerson(9.3,-4.8,0x172c47,0x172c47,'DESHAWN PRICE','11',M.skin3);
+    makePerson(-5.8,-53,0x172c47,0x172c47,'ISAIAH BANKS','94',M.skin2);
+    makePerson(5.6,-56,0x172c47,0x172c47,'DEVON ELLIS','2',M.skin1);
+    makePerson(0,-66,0x263c59,0x202936,'POSITION COACH','',M.skin3,true);
 
-    // Interactive points.
-    const interactables = [
-      {name:'Review the play sheet', detail:'Your laminated game-day call sheet is on the office desk.', x:9.2,z:10.1, type:'playbook'},
-      {name:'Open roster and staff', detail:'Review the team depth chart and coaching staff.', x:11.4,z:9.2, type:'roster'},
-      {name:'Start the coaches meeting', detail:'Meet your coordinators and set the weekly direction.', x:-11.2,z:9.5, type:'meeting'},
-      {name:'Review the practice plan', detail:'Set priorities for the first team practice.', x:-10.8,z:-8.8, type:'practice'},
-      {name:'Walk out to the field', detail:'Step outside and inspect the practice field.', x:0,z:-17.8, type:'field'}
+    // ---------- Interactive stations and game information ----------
+    const stations=[
+      {name:'Review your play sheet',x:9.7,z:11.7,type:'playbook',area:'HEAD COACH OFFICE'},
+      {name:'Open staff and roster',x:14.7,z:7.3,type:'roster',area:'HEAD COACH OFFICE'},
+      {name:'Start the coaches meeting',x:-10.8,z:11.8,type:'meeting',area:'COACHES FILM ROOM'},
+      {name:'Set the practice plan',x:-10.7,z:-15.2,type:'practice',area:'LOCKER ROOM'},
+      {name:'Walk onto the practice field',x:0,z:-23.3,type:'field',area:'FACILITY ENTRANCE'}
     ];
-    const hint=document.getElementById('hint'), modal=document.getElementById('modal'), modalContent=document.getElementById('modalContent');
-    const locationEl=document.getElementById('location');
-    let current=null, panelOpen=false, chosenPlay='Inside Zone';
-    function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,1900); }
-    function openPanel(html) { panelOpen=true; document.exitPointerLock?.(); modalContent.innerHTML=html; modal.style.display='flex'; }
-    function closePanel() { modal.style.display='none'; panelOpen=false; }
-    function playbookPanel() {
-      openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OFFENSIVE CALL SHEET</div><h1>Game-day play sheet</h1><p class="muted">Choose a call for your quarterback. In this prototype, selecting a play records your call; the on-field play simulation will be built next.</p>
-      <div class="row"><div class="tile"><strong>PERSONNEL</strong><span class="muted">11 Personnel · 1 RB · 1 TE · 3 WR</span></div><div class="tile"><strong>FORMATION</strong><span class="muted">Gun Doubles</span></div><div class="tile"><strong>GAME SITUATION</strong><span class="muted">1st & 10 · Opening install</span></div></div>
-      <div class="tag" style="margin-top:18px">RUN GAME</div>
-      ${[['Inside Zone','Run · balanced'],['Outside Zone','Run · stretch the edge'],['Duo','Run · downhill power']].map(([n,d])=>`<div class="play"><div><b>${n}</b><small>${d}</small></div><button class="btn secondary choose" data-play="${n}">CALL PLAY</button></div>`).join('')}
-      <div class="tag" style="margin-top:18px">PASS GAME</div>
-      ${[['Mesh Concept','Pass · crossing routes'],['PA Boot','Play action · move the pocket'],['Four Verticals','Pass · attack deep']].map(([n,d])=>`<div class="play"><div><b>${n}</b><small>${d}</small></div><button class="btn secondary choose" data-play="${n}">CALL PLAY</button></div>`).join('')}
-      <p class="muted">Current call: <b style="color:#f1c08e" id="currentPlay">${chosenPlay}</b></p><div class="actions"><button class="btn secondary close">CLOSE</button></div>`);
-      modalContent.querySelectorAll('.choose').forEach(b=>b.addEventListener('click',()=>{chosenPlay=b.dataset.play; const el=modalContent.querySelector('#currentPlay'); if(el)el.textContent=chosenPlay; showToast(`Play selected: ${chosenPlay}`);}));
-      modalContent.querySelector('.close').addEventListener('click',closePanel);
-    }
     const staff=[
-      ['Head Coach','You','Overall team leader'],['Offensive Coordinator','Marcus Bell','Offensive game plan'],['Defensive Coordinator','Andre Whitaker','Defensive game plan'],['Quarterbacks Coach','Rafael Ortiz','Quarterback development'],['Special Teams Coordinator','Darren Cole','Kicking and return units']
+      ['Head Coach','You','Team leadership and game-day decisions'],
+      ['Offensive Coordinator','Marcus Bell','Offensive game plan and play calling'],
+      ['Defensive Coordinator','Andre Whitaker','Defensive scheme and adjustments'],
+      ['Quarterbacks Coach','Rafael Ortiz','Quarterback development'],
+      ['Special Teams Coordinator','Darren Cole','Kicking and field position']
     ];
     const roster=[
       ['QB','Jalen Cross','#12',86],['RB','Malik Turner','#22',83],['WR','DeShawn Price','#11',89],['WR','Evan Rourke','#84',80],['TE','Cole Brennan','#87',82],['LT','Omar Hayes','#71',84],['C','Nick Dalton','#62',78],['LG','Theo Grant','#65',80],['RT','Patrick Moss','#75',81],['DL','Isaiah Banks','#94',88],['LB','Terrence Ward','#54',85],['CB','Devon Ellis','#2',87],['S','Micah Reed','#31',82]
     ];
+    let selectedPlay='Inside Zone';
+    let teamPriority='Not set';
+    let practicePriority='Not set';
+
+    const $=id=>document.getElementById(id);
+    const modal=$('modal'), modalContent=$('modalContent'), prompt=$('prompt'), promptText=$('promptText');
+    const playSheetVisual=$('playSheetVisual');
+    let currentStation=null, panelOpen=false, toastTimer=null;
+
+    function toast(message) {
+      const el=$('toast'); el.textContent=message; el.style.opacity='1';
+      clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.style.opacity='0',1900);
+    }
+    function openPanel(html) {
+      panelOpen=true; document.exitPointerLock?.();
+      modalContent.innerHTML=html; modal.style.display='flex';
+    }
+    function closePanel() { modal.style.display='none'; panelOpen=false; }
+    function wireClose() { const b=modalContent.querySelector('[data-close]'); if(b)b.addEventListener('click',closePanel); }
+
+    function playbookPanel() {
+      playSheetVisual.style.display='block';
+      openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OFFENSIVE CALL SHEET</div><h2>Game-day play sheet</h2><p class="muted">Choose the call you want to send to the offense. This prototype records the selection; live player execution and the full football simulation are the next major development stage.</p>
+        <div class="grid"><div class="tile"><strong>PERSONNEL</strong><span>11 personnel · 1 RB, 1 TE, 3 WR</span></div><div class="tile"><strong>FORMATION</strong><span>Gun Doubles</span></div><div class="tile"><strong>SITUATION</strong><span>1st & 10 · Install period</span></div></div>
+        <div class="tag">RUN GAME</div>
+        ${[['Inside Zone','Run · balanced downhill concept'],['Outside Zone','Run · stretch the defense'],['Duo','Run · physical double teams']].map(([n,d])=>`<div class="play-row"><div><strong>${n}</strong><small>${d}</small></div><button class="btn secondary choose" data-play="${n}">CALL</button></div>`).join('')}
+        <div class="tag">PASS GAME</div>
+        ${[['Mesh','Pass · crossing routes'],['PA Boot','Play action · move the pocket'],['Four Verticals','Pass · attack downfield']].map(([n,d])=>`<div class="play-row"><div><strong>${n}</strong><small>${d}</small></div><button class="btn secondary choose" data-play="${n}">CALL</button></div>`).join('')}
+        <p class="muted">Current call: <b id="currentPlay" style="color:#f0c49c">${selectedPlay}</b></p>
+        <div class="actions"><button class="btn secondary" data-close>CLOSE PLAY SHEET</button></div>`);
+      modalContent.querySelectorAll('.choose').forEach(button=>button.addEventListener('click',()=>{
+        selectedPlay=button.dataset.play;
+        const label=modalContent.querySelector('#currentPlay'); if(label)label.textContent=selectedPlay;
+        toast(`Play selected: ${selectedPlay}`);
+      }));
+      modalContent.querySelector('[data-close]').addEventListener('click',()=>{closePanel();playSheetVisual.style.display='none';});
+    }
     function rosterPanel() {
-      openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FRONT OFFICE</div><h1>Coaching staff & roster</h1><p class="muted">Your first staff and a starter group for the initial prototype. The full 53-player roster, contracts, scouting, and transactions will be added in later systems.</p><div class="tag">COACHING STAFF</div><table class="table"><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><div class="tag" style="margin-top:22px">STARTER GROUP</div><table class="table"><thead><tr><th>POS</th><th>PLAYER</th><th>NUMBER</th><th>OVR</th></tr></thead><tbody>${roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><div class="actions"><button class="btn secondary close">CLOSE</button></div>`);
-      modalContent.querySelector('.close').addEventListener('click',closePanel);
+      openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBALL OPERATIONS</div><h2>Coaching staff & roster</h2><p class="muted">Your starting staff and a sample group of players. These are fictional prototype characters; contracts, full depth charts, scouting, and roster transactions will be expanded later.</p>
+        <div class="tag">COACHING STAFF</div><table><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>
+        <div class="tag">STARTER GROUP</div><table><thead><tr><th>POS</th><th>PLAYER</th><th>NUMBER</th><th>OVR</th></tr></thead><tbody>${roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>
+        <div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+      wireClose();
     }
     function meetingPanel() {
-      openPanel(`<div class="eyebrow">COACHES MEETING · PRESEASON DAY 1</div><h1>Set the tone</h1><p class="muted">Marcus Bell and Andre Whitaker are waiting for your direction. Your first priority will shape the opening practice plan.</p><div class="play"><div><b>Establish the identity</b><small>Build around physical football and a strong run game.</small></div><button class="btn secondary priority" data-value="physical">SELECT</button></div><div class="play"><div><b>Start fast on offense</b><small>Emphasize timing, spacing, and explosive passing.</small></div><button class="btn secondary priority" data-value="offense">SELECT</button></div><div class="play"><div><b>Win with the defense</b><small>Prioritize tackling, pressure, and coverage communication.</small></div><button class="btn secondary priority" data-value="defense">SELECT</button></div><div class="actions"><button class="btn secondary close">CLOSE</button></div>`);
-      modalContent.querySelectorAll('.priority').forEach(b=>b.addEventListener('click',()=>{showToast('Team emphasis set: '+b.dataset.value);closePanel();}));
-      modalContent.querySelector('.close').addEventListener('click',closePanel);
+      openPanel(`<div class="eyebrow">COACHES MEETING · PRESEASON DAY 1</div><h2>Set the team's identity</h2><p class="muted">Your coordinators want to know what kind of team you want the Forge to become. Choose the first emphasis for the opening practice.</p>
+        ${[['physical','Establish the run','Build around physical football and a strong run game.'],['offense','Start fast on offense','Emphasize timing, spacing, and explosive passing.'],['defense','Win with the defense','Prioritize tackling, pressure, and coverage communication.']].map(([v,t,d])=>`<div class="play-row"><div><strong>${t}</strong><small>${d}</small></div><button class="btn secondary priority" data-value="${v}">SELECT</button></div>`).join('')}
+        <p class="muted">Current team identity: <b style="color:#f0c49c">${teamPriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+      modalContent.querySelectorAll('.priority').forEach(button=>button.addEventListener('click',()=>{teamPriority=button.dataset.value;toast(`Team identity set: ${teamPriority}`);closePanel();$('objectiveTitle').textContent='Team identity established';$('objectiveText').textContent='Next, review the roster and set your first practice emphasis.';}));
+      wireClose();
     }
     function practicePanel() {
-      openPanel(`<div class="eyebrow">PRACTICE PLANNING</div><h1>First team practice</h1><p class="muted">Choose the first emphasis for the Forge. Practice scheduling and player development will become fully interactive in a later build.</p><div class="row"><div class="tile"><strong>OFFENSE</strong><span class="muted">Install base run concepts and protection rules.</span></div><div class="tile"><strong>DEFENSE</strong><span class="muted">Review run fits and coverage checks.</span></div><div class="tile"><strong>SPECIAL TEAMS</strong><span class="muted">Work on operation and field position.</span></div></div><div class="actions"><button class="btn" id="startPractice">SET PRACTICE EMPHASIS</button><button class="btn secondary close">CLOSE</button></div>`);
-      modalContent.querySelector('#startPractice').addEventListener('click',()=>{showToast('Practice emphasis saved.');closePanel();});
-      modalContent.querySelector('.close').addEventListener('click',closePanel);
+      openPanel(`<div class="eyebrow">PRACTICE PLANNING</div><h2>First team practice</h2><p class="muted">Choose what the team should emphasize. The training drills and player development systems will become playable in a future update.</p>
+        ${[['offense','Offensive fundamentals','Run concepts, route timing, and pass protection.'],['defense','Defensive fundamentals','Run fits, tackling angles, and coverage communication.'],['special','Special teams','Kicking operation, punt coverage, and field position.']].map(([v,t,d])=>`<div class="play-row"><div><strong>${t}</strong><small>${d}</small></div><button class="btn secondary practice" data-value="${v}">SELECT</button></div>`).join('')}
+        <p class="muted">Current practice emphasis: <b style="color:#f0c49c">${practicePriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+      modalContent.querySelectorAll('.practice').forEach(button=>button.addEventListener('click',()=>{practicePriority=button.dataset.value;toast(`Practice emphasis saved: ${practicePriority}`);closePanel();$('objectiveTitle').textContent='Practice plan saved';$('objectiveText').textContent='Your first practice emphasis is ready for the team.';}));
+      wireClose();
     }
-
-    function interact(item) {
-      switch(item.type) {
+    function interact(station) {
+      switch(station.type) {
         case 'playbook': playbookPanel(); break;
         case 'roster': rosterPanel(); break;
         case 'meeting': meetingPanel(); break;
         case 'practice': practicePanel(); break;
-        case 'field': closePanel(); showToast('You stepped onto the practice field. Field drills are coming next.'); break;
+        case 'field': toast('You are on the practice field. Player drills and live practice are coming next.'); $('location').textContent='PRACTICE FIELD'; break;
       }
     }
 
-    // First-person mouse look and movement.
+    // ---------- First-person controls ----------
+    // Movement uses the camera's actual world-facing direction, flattened onto the ground.
+    // This keeps WASD and arrow keys correct after any amount of mouse turning.
     let yaw=0, pitch=0, locked=false;
-    const keys={};
+    const keys=new Set();
+    const worldForward=new THREE.Vector3();
+    const worldRight=new THREE.Vector3();
+    const worldUp=new THREE.Vector3(0,1,0);
+    const moveVector=new THREE.Vector3();
+
     document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;});
-    document.addEventListener('mousemove',e=>{
-      if(!locked || panelOpen)return;
-      yaw-=e.movementX*.0022; pitch-=e.movementY*.0022;
-      pitch=Math.max(-1.35,Math.min(1.35,pitch));
+    document.addEventListener('mousemove',event=>{
+      if(!locked || panelOpen) return;
+      yaw -= event.movementX * 0.0021;
+      pitch -= event.movementY * 0.0018;
+      pitch = THREE.MathUtils.clamp(pitch,-1.22,1.22);
       camera.rotation.set(pitch,yaw,0);
     });
-    document.addEventListener('keydown',e=>{keys[e.code]=true; if(e.code==='KeyE' && !panelOpen && current)interact(current); if(e.code==='Escape' && panelOpen)closePanel();});
-    document.addEventListener('keyup',e=>keys[e.code]=false);
-    function requestLock(){renderer.domElement.requestPointerLock?.();}
-    document.getElementById('enter').addEventListener('click',()=>{document.getElementById('start').style.display='none';requestLock();});
-    renderer.domElement.addEventListener('click',()=>{if(!locked && !panelOpen && document.getElementById('start').style.display==='none')requestLock();});
+    document.addEventListener('keydown',event=>{
+      const movementKeys=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
+      if(movementKeys.includes(event.code)) event.preventDefault();
+      keys.add(event.code);
+      if(event.code==='KeyE' && !panelOpen && currentStation) interact(currentStation);
+      if(event.code==='Escape' && panelOpen) { closePanel(); playSheetVisual.style.display='none'; }
+    });
+    document.addEventListener('keyup',event=>keys.delete(event.code));
+    window.addEventListener('blur',()=>keys.clear());
+    function requestPointerLock(){renderer.domElement.requestPointerLock?.();}
+    $('enter').addEventListener('click',()=>{$('start').style.display='none';requestPointerLock();});
+    renderer.domElement.addEventListener('click',()=>{
+      if(!locked && !panelOpen && $('start').style.display==='none') requestPointerLock();
+    });
+
+    function updateMovement(dt) {
+      if(!locked || panelOpen) return;
+      const forwardPressed=keys.has('KeyW')||keys.has('ArrowUp');
+      const backwardPressed=keys.has('KeyS')||keys.has('ArrowDown');
+      const leftPressed=keys.has('KeyA')||keys.has('ArrowLeft');
+      const rightPressed=keys.has('KeyD')||keys.has('ArrowRight');
+
+      // Read the actual camera direction and remove its vertical component.
+      camera.getWorldDirection(worldForward);
+      worldForward.y=0;
+      if(worldForward.lengthSq()>0) worldForward.normalize();
+      // Camera-right is perpendicular to the flattened forward vector.
+      worldRight.crossVectors(worldForward,worldUp).normalize();
+
+      moveVector.set(0,0,0);
+      if(forwardPressed) moveVector.add(worldForward);
+      if(backwardPressed) moveVector.sub(worldForward);
+      if(rightPressed) moveVector.add(worldRight);
+      if(leftPressed) moveVector.sub(worldRight);
+
+      if(moveVector.lengthSq()>0) {
+        moveVector.normalize();
+        const running=keys.has('ShiftLeft')||keys.has('ShiftRight');
+        const speed=running?7.1:4.6;
+        camera.position.addScaledVector(moveVector,speed*dt);
+      }
+      camera.position.x=THREE.MathUtils.clamp(camera.position.x,-18.15,18.15);
+      camera.position.z=THREE.MathUtils.clamp(camera.position.z,-119,24.3);
+      camera.position.y=1.72;
+    }
+
+    function updateInteraction() {
+      currentStation=null;
+      let nearest=2.7;
+      for(const station of stations) {
+        const distance=Math.hypot(camera.position.x-station.x,camera.position.z-station.z);
+        if(distance<nearest) { nearest=distance; currentStation=station; }
+      }
+      if(currentStation && !panelOpen) {
+        prompt.style.opacity='1'; promptText.textContent=currentStation.name.toUpperCase();
+      } else prompt.style.opacity='0';
+
+      const x=camera.position.x, z=camera.position.z;
+      if(z<-25) $('location').textContent='PRACTICE FIELD';
+      else if(x>5 && z>-1 && z<25) $('location').textContent='HEAD COACH OFFICE';
+      else if(x<-5 && z>-1 && z<25) $('location').textContent='COACHES FILM ROOM';
+      else if(x<-5 && z<=-1) $('location').textContent='LOCKER ROOM';
+      else if(x>5 && z<=-1) $('location').textContent='PERFORMANCE CENTER';
+      else $('location').textContent='TRAINING FACILITY';
+    }
 
     const clock=new THREE.Clock();
-    function update(dt) {
-      if(locked && !panelOpen) {
-        const speed=(keys.ShiftLeft||keys.ShiftRight)?7.2:4.8;
-        const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
-        const right=new THREE.Vector3(Math.cos(yaw),0,Math.sin(yaw));
-        const move=new THREE.Vector3();
-        if(keys.KeyW||keys.ArrowUp)move.add(forward);
-        if(keys.KeyS||keys.ArrowDown)move.sub(forward);
-        if(keys.KeyD||keys.ArrowRight)move.add(right);
-        if(keys.KeyA||keys.ArrowLeft)move.sub(right);
-        if(move.lengthSq()>0){move.normalize().multiplyScalar(speed*dt);camera.position.add(move);}
-        camera.position.x=THREE.MathUtils.clamp(camera.position.x,-17.3,17.3);
-        camera.position.z=THREE.MathUtils.clamp(camera.position.z,-102,24.8);
-        camera.position.y=1.72;
-      }
-      let nearest=null, best=2.6;
-      for(const item of interactables){const d=Math.hypot(camera.position.x-item.x,camera.position.z-item.z); if(d<best){best=d;nearest=item;}}
-      current=nearest;
-      if(nearest && !panelOpen){hint.style.opacity=1;hint.textContent=`[E] ${nearest.name}`;}
-      else {hint.style.opacity=0;}
-      if(camera.position.z<-22)locationEl.textContent='PRACTICE FIELD';
-      else if(camera.position.x>6&&camera.position.z>3&&camera.position.z<16)locationEl.textContent='HEAD COACH OFFICE';
-      else if(camera.position.x<-6&&camera.position.z>3&&camera.position.z<16)locationEl.textContent='FILM ROOM';
-      else if(camera.position.x<-6&&camera.position.z<-2&&camera.position.z>-13)locationEl.textContent='LOCKER ROOM';
-      else locationEl.textContent='TRAINING FACILITY';
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt=Math.min(clock.getDelta(),.05);
+      updateMovement(dt);
+      updateInteraction();
+      renderer.render(scene,camera);
     }
-    function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);update(dt);renderer.render(scene,camera);}
     animate();
-    addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+    window.addEventListener('resize',()=>{
+      camera.aspect=innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));
+    });
   </script>
 </body>
 </html>
