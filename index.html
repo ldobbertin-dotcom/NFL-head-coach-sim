@@ -1565,7 +1565,7 @@ function finishOpeningKickoff(){
  for(const p of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){p.model.group.visible=false;p.model.gameRunning=false;p.model.action='idle';}
  scrim.offense=receiver;scrim.direction=receiver==='forge'?-1:1;scrim.lineZ=own25Spot(receiver);scrim.down=1;scrim.toGo=10;scrim.playClock=40;scrim.firstHalfReceiver=receiver;scrim.secondHalfReceiver=receiver==='forge'?'riveters':'forge';chosenPlay=receiver==='forge'?'Inside Zone':'Cover 3';scrim.activeDefenseCall=chooseCpuDefenseCall();setFormation();updateGameLabels();
  pregameSequence.stage='kickoffComplete';$('gameStatus').textContent=`KICKOFF RETURN COMPLETE · ${receiver==='forge'?'MILWAUKEE FORGE':'VISITORS'} TAKE OVER AT THEIR OWN 25`;
- openGameCinematic({kicker:'OPENING KICKOFF',title:'THE GAME IS UNDERWAY',subtitle:`${receiver==='forge'?'Milwaukee Forge':'The visitors'} field the kickoff and take possession at the 25-yard line.`,body:'The teams clear the return lane and the offense takes the field for its opening series.',button:'START FIRST QUARTER',cancel:false,onAction:()=>{closeGameCinematic();pregameSequence=null;scrim.breakActive=false;$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('gameStatus').textContent='FIRST QUARTER · The opening kickoff is complete. Call the first play.';$('simToFinal').style.display=scrim.isSeasonGame?'inline-block':'none';updateGameLabels();yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.set(pitch,yaw,0);}});
+ openGameCinematic({kicker:'OPENING KICKOFF',title:'THE GAME IS UNDERWAY',subtitle:`${receiver==='forge'?'Milwaukee Forge':'The visitors'} field the kickoff and take possession at the 25-yard line.`,body:'The teams clear the return lane and the offense takes the field for its opening series.',button:'START FIRST QUARTER',cancel:false,onAction:()=>{closeGameCinematic();pregameSequence=null;scrim.breakActive=false;$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('gameStatus').textContent='FIRST QUARTER · The opening kickoff is complete. Call the first play.';$('simToFinal').style.display=scrim.isSeasonGame?'inline-block':'none';updateGameLabels();yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.set(pitch,yaw,0);}});
 }
 function updatePregameSequence(dt){
  const s=pregameSequence;if(!s)return;
@@ -1644,11 +1644,11 @@ function resumeAfterHalftime(adjustment){
  closeGameCinematic();if(adjustment==='run')careerState.prepBonus.run=Math.max(careerState.prepBonus.run||0,.03);if(adjustment==='pressure')careerState.prepBonus.tackling=Math.max(careerState.prepBonus.tackling||0,.03);saveCareerState();
  scrim.quarter=3;scrim.clock=scrim.quarterLengthSeconds||300;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.breakActive=false;scrim.halftimeAdjustment=adjustment;
  // Opening second-half kickoff goes to the club that did not receive the first half.
- scrim.offense=scrim.secondHalfReceiver|| (scrim.firstHalfReceiver==='forge'?'riveters':'forge');scrim.direction=scrim.offense==='forge'?-1:1;scrim.lineZ=own25Spot(scrim.offense);scrim.down=1;scrim.toGo=10;chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';setFormation();$('gameControls').style.visibility='visible';$('simToFinal').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';const secondReceiver=scrim.offense==='forge'?'Milwaukee Forge':'the visitors';$('gameStatus').textContent=`THIRD QUARTER · ${adjustment.toUpperCase()} ADJUSTMENT · ${secondReceiver} receive the second-half kickoff.`;updateGameLabels();yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
+ scrim.offense=scrim.secondHalfReceiver|| (scrim.firstHalfReceiver==='forge'?'riveters':'forge');scrim.direction=scrim.offense==='forge'?-1:1;scrim.lineZ=own25Spot(scrim.offense);scrim.down=1;scrim.toGo=10;chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';setFormation();$('gameControls').style.visibility='visible';$('simToFinal').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';const secondReceiver=scrim.offense==='forge'?'Milwaukee Forge':'the visitors';$('gameStatus').textContent=`THIRD QUARTER · ${adjustment.toUpperCase()} ADJUSTMENT · ${secondReceiver} receive the second-half kickoff.`;updateGameLabels();yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
 }
 function showOvertimePresentation(){
  scrim.breakActive=true;$('gameControls').style.visibility='hidden';
- openGameCinematic({kicker:'THE GAME IS TIED',title:'OVERTIME',subtitle:'One more period to decide it.',body:'The captains meet with the officials. Both sidelines regroup for the extra period.',button:'START OVERTIME',cancel:false,onAction:()=>{closeGameCinematic();scrim.quarter=5;scrim.clock=300;scrim.playClock=40;scrim.timeouts={forge:2,riveters:2};scrim.twoMinuteWarning=false;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;setFormation();$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('gameStatus').textContent='OVERTIME · The Forge have the ball.';updateGameLabels();yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);}});
+ openGameCinematic({kicker:'THE GAME IS TIED',title:'OVERTIME',subtitle:'One more period to decide it.',body:'The captains meet with the officials. Both sidelines regroup for the extra period.',button:'START OVERTIME',cancel:false,onAction:()=>{closeGameCinematic();scrim.quarter=5;scrim.clock=300;scrim.playClock=40;scrim.timeouts={forge:2,riveters:2};scrim.twoMinuteWarning=false;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;setFormation();$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('gameStatus').textContent='OVERTIME · The Forge have the ball.';updateGameLabels();yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);}});
 }
 function showFinalPresentation(result,opponent){
  const won=result==='WIN';openGameCinematic({kicker:'FINAL · WEEK '+careerState.week,title:won?'FORGE VICTORY':'FINAL WHISTLE',subtitle:`MIL ${scrim.score.forge} — ${opponent.abbr} ${scrim.score.riveters}`,body:`${won?'The Milwaukee Forge defend Foundry Field and leave with a win.':'The game is over. The staff will review the result and prepare for the next week.'} The crowd reacts as both teams meet near midfield.`,button:'RETURN TO SIDELINE',cancel:false,onAction:closeGameCinematic});
@@ -2329,7 +2329,7 @@ function startScrimmage(){
  closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent=scrim.isSeasonGame?'FOUNDRY FIELD · SIDELINE':'PRACTICE SIDELINE';
  gameDayRoot.visible=scrim.isSeasonGame;sidelineRoot.visible=scrim.isSeasonGame;practiceFenceGroup.visible=!scrim.isSeasonGame;setGameDayBoard(scrim.isSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home):null);
  scrim.cameraSide=(scrim.isSeasonGame&&activeSeasonFixture&&activeSeasonFixture.home!=='forge')?-1:1;scrim.cameraX=27.8;
- scrim.cameraZ=-76.5;camera.position.set(scrim.cameraSide*scrim.cameraX,1.72,scrim.cameraZ);yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.fov=70;camera.updateProjectionMatrix();
+ scrim.cameraZ=-76.5;camera.position.set(scrim.cameraSide*scrim.cameraX,1.72,scrim.cameraZ);yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);camera.fov=70;camera.updateProjectionMatrix();
  setFormation();gameHUD.style.display='block';$('gameControls').style.visibility='visible';$('simToFinal').style.display='none';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent=scrim.isSeasonGame?`WEEK ${careerState.week} · ${forgeOpponentNameForWeek(careerState.week)} · The Forge are on the sideline. Pregame introductions are beginning.`:'Milwaukee Forge offense. Practice scrimmage · choose a play, then snap the ball.';$('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('callTimeout').style.display=scrim.isSeasonGame?'inline-block':'none';
  if(scrim.isSeasonGame){scrim.breakActive=true;$('gameControls').style.visibility='hidden';}else{scrim.breakActive=false;$('snapGamePlay').style.display='inline-block';$('simToFinal').style.display='none';} 
 
@@ -2402,7 +2402,7 @@ function updateMovement(dt){
   const along=(down?1:0)-(up?1:0);
   if(along!==0){const speed=(keys.has('ShiftLeft')||keys.has('ShiftRight'))?6.0:3.9;camera.position.z=THREE.MathUtils.clamp(camera.position.z+along*speed*dt,-123.2,-29.8);}
   camera.position.x=(scrim.cameraSide||1)*27.8;camera.position.y=1.72;
-  yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
+  yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
   return;
  }
  const forwardKey=keys.has('KeyW')||keys.has('ArrowUp'),backKey=keys.has('KeyS')||keys.has('ArrowDown');
@@ -2481,12 +2481,14 @@ function animateCharacters(t){
 }
 function updateGameSidelineCamera(dt){
  if(!scrim.active)return;
- // During games the coach's view is fixed across the field. Only W/S movement
- // along the sideline is allowed; the play sheet is the only close-up view.
+ // During games the coach's view is fixed across the field. The camera is on
+ // the positive-X sideline facing negative X, or vice versa, so it always faces
+ // the playing surface rather than the stands. Only W/S movement along the
+ // sideline is allowed; the play sheet is the only close-up view.
  camera.position.x=(scrim.cameraSide||1)*27.8;
  camera.position.z=THREE.MathUtils.clamp(camera.position.z,-123.2,-29.8);
  camera.position.y=1.72;
- yaw=scrim.cameraSide>0?-Math.PI/2:Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
+ yaw=scrim.cameraSide>0?Math.PI/2:-Math.PI/2;pitch=0;camera.rotation.set(0,yaw,0);
 }
 
 function updatePlayClock(dt){
