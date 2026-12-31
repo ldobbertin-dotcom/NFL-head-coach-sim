@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V29</title>
+<title>NFL HEAD COACH — Milwaukee Forge V30</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -157,7 +157,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V29</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V30</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -315,7 +315,7 @@ if (!THREE) {
   throw new Error('Unable to load Three.js from the available sources. ' + detail);
 }
 
-// V29: load the uploaded animated human GLB using the same pinned Three.js build.
+// V30: load the uploaded animated human GLB using the same pinned Three.js build.
 let GLTFLoaderClass = null;
 let cloneSkinnedScene = null;
 try {
@@ -326,7 +326,7 @@ try {
   GLTFLoaderClass = loaderModule.GLTFLoader;
   cloneSkinnedScene = skeletonUtilsModule.clone;
 } catch (modelLoaderError) {
-  console.warn('V29 GLTF support is unavailable; procedural character fallback will remain active.', modelLoaderError);
+  console.warn('V30 GLTF support is unavailable; procedural character fallback will remain active.', modelLoaderError);
 }
 
 // ================================================================
@@ -716,7 +716,7 @@ function jerseyNumberTexture(number){
   ctx.fillStyle='#fffaf0';ctx.fillText(String(number),128,130);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
-// V29 IMPORTED CHARACTER SYSTEM ------------------------------------------------
+// V30 IMPORTED CHARACTER SYSTEM ------------------------------------------------
 // One shared animated GLB is cloned safely per character. The uploaded file must
 // live beside index.html as ./mint-player.glb. Its source mesh is 1.8m tall. If it is absent, the previous
 // procedural characters remain as a fallback and the game still starts.
@@ -782,7 +782,7 @@ function addPlayerFootballGear(rig, bones, cfg){
   // Jersey shell follows the lower trunk/spine; source body remains visible at neck,
   // forearms, and below the hem for a layered human silhouette.
   const jerseyShell=new THREE.Mesh(makeJerseyShellGeometry(),jersey);
-  jerseyShell.name='V29JerseyShell';bones.spine.add(jerseyShell);jerseyShell.castShadow=true;jerseyShell.receiveShadow=true;
+  jerseyShell.name='V30JerseyShell';bones.spine.add(jerseyShell);jerseyShell.castShadow=true;jerseyShell.receiveShadow=true;
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24),accent);
   collar.rotation.x=Math.PI/2;collar.position.set(0,.51,0);bones.spine.add(collar);
   addJerseyNumber(bones.spine,cfg.number,true);addJerseyNumber(bones.spine,cfg.number,false);
@@ -820,7 +820,7 @@ function addPlayerFootballGear(rig, bones, cfg){
 }
 function addCoachGear(rig,bones,cfg){
   const jacket=makeImportedMat(cfg.teamColor||0x203954,.88,.01),accent=makeImportedMat(0xc47d49,.62,.15);
-  const shell=new THREE.Mesh(makeJerseyShellGeometry(),jacket);shell.name='V29QuarterZipShell';bones.spine.add(shell);shell.castShadow=true;
+  const shell=new THREE.Mesh(makeJerseyShellGeometry(),jacket);shell.name='V30QuarterZipShell';bones.spine.add(shell);shell.castShadow=true;
   const zip=new THREE.Mesh(new THREE.BoxGeometry(.012,.43,.012),accent);zip.position.set(0,.22,-.155);bones.spine.add(zip);
   const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24),jacket);collar.rotation.x=Math.PI/2;collar.position.set(0,.51,0);bones.spine.add(collar);
   for(const [side,bone] of [[-1,bones.leftUpperArm],[1,bones.rightUpperArm]]){
@@ -852,14 +852,14 @@ function applyImportedHumanModel(model){
     if(Object.values(bones).some(v=>!v))throw new Error('The GLB is missing one or more expected skeleton bones.');
     const cfg=model.config||{};
     const bodyWidth=['OL','DL'].includes(cfg.position)?1.08:(['TE','LB'].includes(cfg.position)?1.04:1.0);
-    // V29 scale fix: the uploaded GLB's POSITION accessor is authored from
+    // V30 scale fix: the uploaded GLB's POSITION accessor is authored from
     // y ~= 0.0 to y = 1.8m. A Box3 calculated from a SkinnedMesh before its
     // skeleton/world matrices are fully evaluated can report an undersized
     // height, which made the previous normalization multiply the model up
     // to several times its intended size. Use the asset's verified native
     // dimensions directly. Preserve each character's existing spawn position.
     const nativeModelHeight=1.8;
-    const targetHumanHeight=1.82;
+    const targetHumanHeight=1.95;
     const scale=(cfg.scale||1)*(targetHumanHeight/nativeModelHeight);
     rig.scale.set(scale*bodyWidth,scale,scale);
     // The GLB's mesh vertices start at floor level (minimum Y ~= 0).
@@ -939,15 +939,15 @@ async function loadImportedHumanModel(){
     for(const character of characterAnimations)if(applyImportedHumanModel(character))upgraded++;
     importedHumanStatus='loaded';
     setCharacterAssetStatus(`ANIMATED HUMAN MODELS READY · ${upgraded} CHARACTERS UPGRADED · ${importedHumanClips.length} MOTION CLIPS FOUND`,true);
-    console.info(`V29 imported animated human model applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
+    console.info(`V30 imported animated human model applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
     window.dispatchEvent(new CustomEvent('nfl:character-models-ready',{detail:{upgraded,clips:importedHumanClips.length}}));
   }catch(error){
     importedHumanStatus='fallback';
     setCharacterAssetStatus('PLAYER MODEL NOT FOUND · UPLOAD mint-player.glb BESIDE index.html · USING PROCEDURAL FALLBACK');
-    console.warn('V29 character model load failed; keeping procedural characters.',error);
+    console.warn('V30 character model load failed; keeping procedural characters.',error);
   }
 }
-// END V29 IMPORTED CHARACTER SYSTEM -------------------------------------------
+// END V30 IMPORTED CHARACTER SYSTEM -------------------------------------------
 
 function makeCharacter(config){
   const {name,x,z,kind='coach',skin=M.skin1,hair=M.hair1,teamColor=0x203954,number='',position='coach'}=config;
@@ -2958,7 +2958,7 @@ function updateInteraction(){
 function animateCharacters(t,dt=0.016){
  for(const c of characterAnimations){
   if(!c.group.visible)continue;
-  // V29 uses the GLB's real skeletal walk/jog/sprint/idle clips for normal movement.
+  // V30 uses the GLB's real skeletal walk/jog/sprint/idle clips for normal movement.
   // Football-specific actions (blocking, catching, throwing, kicking, falling) retain
   // the existing tailored poses until sport-specific motion-capture clips are added.
   if(c.importedRig&&c.mixer){
