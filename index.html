@@ -4,13 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V16</title>
+<title>NFL HEAD COACH — Milwaukee Forge V18</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
 #hud{position:fixed;inset:0;z-index:2;pointer-events:none}.glass{background:rgba(25,47,68,.76);border:1px solid var(--line);box-shadow:0 8px 28px #0004;backdrop-filter:blur(9px)}
 #brand{position:absolute;left:16px;top:16px;padding:11px 15px;border-left:4px solid var(--copper);border-radius:5px;min-width:220px}#brand b{display:block;color:#fff;font-size:14px;letter-spacing:1.8px}#brand span{display:block;color:var(--copper2);font-size:9px;letter-spacing:1.4px;margin-top:4px}
 #location{position:absolute;right:16px;top:16px;padding:10px 13px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--copper2)}
+
+#careerHubButton{position:fixed;right:16px;top:61px;z-index:5;pointer-events:auto;padding:9px 12px;font-size:9px;letter-spacing:1px;box-shadow:0 5px 18px #0003}
+.career-subtitle{color:#f2c69e;font-size:10px;letter-spacing:1.4px;font-weight:900;margin:16px 0 8px}
+.career-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}
+.career-day{padding:9px 6px;border:1px solid #ffffff24;border-radius:6px;background:#ffffff08;text-align:center;min-width:0}
+.career-day.active{border-color:#d69a68;background:#d69a6818;box-shadow:inset 0 0 0 1px #d69a6830}
+.career-day.past{opacity:.72}
+.career-day b{display:block;font-size:9px;color:#fff;letter-spacing:.7px}
+.career-day small{display:block;margin-top:5px;font-size:8px;color:#c8d3de;line-height:1.3}
+.career-task{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;margin:7px 0;border:1px solid #ffffff24;border-radius:6px;background:#ffffff08}
+.career-task b{display:block;font-size:11px;color:#fff}
+.career-task small{display:block;margin-top:4px;font-size:9px;color:#c8d3de;line-height:1.4}
+.career-status{flex:0 0 auto;font-size:8px;font-weight:900;letter-spacing:1px;color:#f6d7ad}
+.career-status.done{color:#9ed3a8}
+.career-select{width:100%;padding:8px 9px;border-radius:5px;border:1px solid #ffffff35;background:#14283b;color:#f6f1e9;font:inherit;font-size:10px}
+.career-select option{background:#20364d;color:#fff}
+.depth-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.depth-slot{padding:9px;border:1px solid #ffffff20;border-radius:5px;background:#ffffff08}
+.depth-slot label{display:block;color:#f2c69e;font-size:9px;font-weight:900;letter-spacing:.8px;margin-bottom:6px}
+.focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.focus-row{padding:8px;border:1px solid #ffffff20;border-radius:5px;background:#ffffff08;display:grid;grid-template-columns:1fr 135px;gap:8px;align-items:center}
+.focus-row b{display:block;font-size:10px;color:#fff}.focus-row small{font-size:8px;color:#c8d3de}
+.drill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.drill-card{padding:12px;border:1px solid #ffffff2b;border-radius:6px;background:#ffffff08;color:#fff;text-align:left;cursor:pointer;min-height:86px}
+.drill-card.selected{border-color:#d69a68;background:#d69a681b;box-shadow:inset 0 0 0 1px #d69a6840}
+.drill-card b{display:block;font-size:11px;margin-bottom:5px}.drill-card small{display:block;color:#c8d3de;font-size:9px;line-height:1.4}
+.film-card{padding:13px;border:1px solid #ffffff25;border-radius:6px;background:#ffffff08;margin:8px 0}
+.film-card b{font-size:11px;color:#fff}.film-card p{font-size:10px;line-height:1.55;color:#c8d3de;margin:6px 0 10px}
+.readiness{height:9px;background:#ffffff18;border-radius:8px;overflow:hidden;margin:8px 0 13px}.readiness span{display:block;height:100%;background:linear-gradient(90deg,#bf7a4a,#e8c094);border-radius:8px}
+@media(max-width:650px){#careerHubButton{top:57px;right:10px;font-size:8px;padding:7px 8px}.career-days{grid-template-columns:repeat(4,minmax(0,1fr))}.depth-grid,.focus-grid,.drill-grid{grid-template-columns:1fr}.focus-row{grid-template-columns:1fr 120px}}
+
 #crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 7px #000}
 #prompt{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);padding:10px 14px;border-radius:5px;color:#fff;white-space:nowrap;opacity:0;transition:opacity .12s;font-size:12px}#prompt kbd{background:var(--copper);color:#101722;border-radius:3px;padding:4px 7px;margin-right:8px;font-weight:900}
 #controls{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:5px;font-size:10px;line-height:1.75;color:#f0f4f7}#controls b{color:var(--copper2)}
@@ -85,8 +116,9 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V16</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V18</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
+  <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <div id="crosshair"></div>
   <div id="prompt" class="glass"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
   <div id="controls" class="glass"><b>W A S D / ARROWS</b> Move<br><b>MOUSE</b> Look · <b>SHIFT</b> Run<br><b>E</b> Interact · <b>TAB</b> Hold play sheet</div>
@@ -681,6 +713,8 @@ const stations=[
   {name:'Start coaches meeting',x:-8.6,z:14.1,radius:3.5,type:'meeting'},
   {name:'Review player facilities',x:-8.6,z:-14.1,radius:3.5,type:'players'},
   {name:'Set practice emphasis',x:19.4,z:-18.2,radius:3.5,type:'practice'},
+  {name:'Study the Iron City Riveters',x:-18.2,z:18.1,radius:3.5,type:'film'},
+  {name:'Prepare the weekly game plan',x:18.0,z:21.0,radius:3.5,type:'gameplan'},
   {name:'Prepare 11-on-11 scrimmage',x:0,z:-24.1,radius:3.2,type:'field'}
 ];
 function toast(message){const t=$('toast');t.textContent=message;t.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity='0',1900);}
@@ -770,7 +804,29 @@ function openHeldSheet(defense=false){
 function playbookPanel(){openHeldSheet(false);}
 const staff=[['Head Coach','You','Team leader and final decision-maker'],['Offensive Coordinator','Marcus Bell','Offensive game plan and play calls'],['Defensive Coordinator','Andre Whitaker','Defensive structure and adjustments'],['Quarterbacks Coach','Rafael Ortiz','Quarterback development'],['Special Teams Coordinator','Darren Cole','Kicking and field position']];
 const roster=[['QB','Jalen Cross','#12',86],['RB','Malik Turner','#22',83],['WR','DeShawn Price','#11',89],['WR','Evan Rourke','#84',80],['TE','Cole Brennan','#87',82],['LT','Omar Hayes','#71',84],['C','Nick Dalton','#62',78],['LG','Theo Grant','#65',80],['RT','Patrick Moss','#75',81],['DL','Isaiah Banks','#94',88],['LB','Terrence Ward','#54',85],['CB','Devon Ellis','#2',87],['S','Micah Reed','#31',82]];
-function rosterPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBALL OPERATIONS</div><h2>Coaching staff & roster</h2><p class="muted">Your initial staff and starter group. Full contracts, a 53-player roster, scouting, and transactions will be added as the career systems grow.</p><div class="tag">COACHING STAFF</div><table><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><div class="tag">STARTER GROUP</div><table><thead><tr><th>POS</th><th>PLAYER</th><th>NUMBER</th><th>OVR</th></tr></thead><tbody>${roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
+function rosterPanel(){
+ const slots=depthSlotDefs.map(slot=>{
+  const current=teamRosters.forge[slot.unit][slot.index];
+  const options=candidatesForSlot(slot);
+  const selected=careerState.depthChart[slot.key]||current[0];
+  return `<div class="depth-slot"><label>${slot.label} · ${slot.role}</label><select class="career-select depth-choice" data-depth="${slot.key}">${options.map(r=>`<option value="${r[0]}" ${r[0]===selected?'selected':''}>${r[0]} · ${r[3]} OVR</option>`).join('')}</select></div>`;
+ }).join('');
+ const players=[...teamRosters.forge.offense,...teamRosters.forge.defense];
+ const captainCandidates=[...players,...reservePool.offense,...reservePool.defense].filter((r,i,a)=>a.findIndex(x=>x[0]===r[0])===i);
+ const focusOptions=[['none','No special focus'],['technique','Position technique'],['strength','Strength and conditioning'],['awareness','Football awareness'],['speed','Speed and movement']];
+ const focusRows=players.map(r=>`<div class="focus-row"><div><b>${r[0]}</b><small>${r[2]} · #${r[1]} · ${r[3]} OVR</small></div><select class="career-select player-focus" data-player="${r[0]}">${focusOptions.map(([v,t])=>`<option value="${v}" ${(careerState.playerFocus[r[0]]||'none')===v?'selected':''}>${t}</option>`).join('')}</select></div>`).join('');
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBALL OPERATIONS</div><h2>Player management & depth chart</h2><p class="muted">Set your 22-player starting group, name a captain, and assign development priorities. Changes to the depth chart are used the next time you start a scrimmage.</p><div class="career-subtitle">TEAM CAPTAIN</div><select id="teamCaptain" class="career-select">${captainCandidates.map(r=>`<option value="${r[0]}" ${careerState.captain===r[0]?'selected':''}>${r[0]} · ${r[2]}</option>`).join('')}</select><div class="career-subtitle">OFFENSIVE DEPTH CHART</div><div class="depth-grid">${slots.split('</div><div class="depth-slot">').slice(0,11).join('</div><div class="depth-slot">')}</div><div class="career-subtitle">DEFENSIVE DEPTH CHART</div><div class="depth-grid">${slots.split('</div><div class="depth-slot">').slice(11).join('</div><div class="depth-slot">')}</div><div class="actions"><button class="btn" id="saveDepthChart">SAVE DEPTH CHART</button></div><div class="career-subtitle">PLAYER DEVELOPMENT PLANS</div><p class="muted">Assign one focus to each player. Practice sessions award a small weekly rating increase to eligible players in the selected drill groups.</p><div class="focus-grid">${focusRows}</div><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="savePlayerPlans">SAVE PLAYER PLANS</button></div><div class="career-subtitle">COACHING STAFF</div><table><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table>`);
+ modalContent.querySelector('#saveDepthChart').addEventListener('click',()=>{
+  const chosen=[...modalContent.querySelectorAll('.depth-choice')].map(el=>({key:el.dataset.depth,name:el.value,slot:depthSlotDefs.find(s=>s.key===el.dataset.depth)}));
+  const seen=new Set();for(const item of chosen){const group=item.slot.unit+'-'+item.slot.role;const key=group+'-'+item.name;if(seen.has(key)){toast('A player cannot start in two spots in the same position group.');return;}seen.add(key);}
+  const changed={};for(const item of chosen){const candidate=candidatesForSlot(item.slot).find(r=>r[0]===item.name);if(!candidate)continue;teamRosters.forge[item.slot.unit][item.slot.index]=candidate.slice();careerState.depthChart[item.key]=item.name;changed[item.key]=item.name;}
+  careerState.captain=$('teamCaptain').value;saveCareerState();resetGameTeamsForRosterChange();markCareerTaskDone('roster');toast('Depth chart saved. Changes will be used in the next scrimmage.');rosterPanel();
+ });
+ modalContent.querySelector('#savePlayerPlans').addEventListener('click',()=>{
+  modalContent.querySelectorAll('.player-focus').forEach(el=>{careerState.playerFocus[el.dataset.player]=el.value;});careerState.captain=$('teamCaptain').value;saveCareerState();markCareerTaskDone('roster');toast('Player development plans saved.');
+ });
+ closeButton();
+}
 let meetingStep=0,meetingNotes=[];
 function meetingPanel(){
  meetingStep=0;meetingNotes=[];openPanel('');renderMeetingStep();
@@ -787,13 +843,45 @@ function renderMeetingStep(){
   modalContent.querySelectorAll('.meeting-choice').forEach(b=>b.addEventListener('click',()=>{meetingNotes[meetingStep]=b.dataset.value;if(meetingStep===0)teamPriority=b.dataset.value;if(meetingStep===1)teamPriority+=' / '+b.dataset.value;if(meetingStep===2)teamPriority+=' / '+b.dataset.value;meetingStep++;renderMeetingStep();}));closeButton();
  }else{
   modalContent.innerHTML=`<div class="eyebrow">MILWAUKEE FORGE · STAFF MEETING COMPLETE</div><h2>Game-plan priorities set</h2><p class="muted">Your coordinators have aligned the opening plan around your decisions. These priorities will be used as the current coaching identity for this prototype.</p><div class="meeting-summary"><div><small>OFFENSIVE IDENTITY</small><b>${meetingNotes[0]}</b></div><div><small>DEFENSIVE IDENTITY</small><b>${meetingNotes[1]}</b></div><div><small>TEAM EMPHASIS</small><b>${meetingNotes[2]}</b></div></div><p class="muted">Marcus Bell: “We'll build the practice script around it, Coach.”</p><div class="actions"><button class="btn" id="finishMeeting">BACK TO FACILITY</button></div>`;
-  $('finishMeeting').addEventListener('click',()=>{closePanel();$('objectiveTitle').textContent='Coaching staff aligned';$('objectiveText').textContent='Your offensive, defensive, and team priorities have been set.';toast('Staff meeting complete.');});
+  $('finishMeeting').addEventListener('click',()=>{markCareerTaskDone('meeting');saveCareerState();closePanel();$('objectiveTitle').textContent='Coaching staff aligned';$('objectiveText').textContent='Your offensive, defensive, and team priorities have been set.';toast('Staff meeting complete.');});
  }
 }
 function playersPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · PLAYER OPERATIONS</div><h2>Player facilities</h2><p class="muted">The locker room and performance center are open. The practice field stays behind the glass doors until you deliberately start the 11-on-11 team period.</p><div class="grid"><div class="tile"><b>LOCKER ROOM</b><span>Individual lockers, team benches, and player meeting space.</span></div><div class="tile"><b>PERFORMANCE CENTER</b><span>Strength racks, conditioning equipment, and recovery area.</span></div><div class="tile"><b>PLAYER DEVELOPMENT</b><span>Position coaching and individual improvement plans.</span></div></div><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
-function practicePanel(){openPanel(`<div class="eyebrow">PRACTICE PLANNING</div><h2>First team practice</h2><p class="muted">Choose what the team should emphasize. Full practice drills and player progression are planned for a later build.</p>${[['offense','Offensive fundamentals','Run concepts, route timing, and pass protection.'],['defense','Defensive fundamentals','Run fits, tackling angles, and coverage communication.'],['special','Special teams','Kicking operation, coverage, and field position.']].map(([v,t,d])=>`<div class="play-row"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary practice" data-value="${v}">SELECT</button></div>`).join('')}<p class="muted">Practice emphasis: <b style="color:#f0c49c">${practicePriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);modalContent.querySelectorAll('.practice').forEach(b=>b.addEventListener('click',()=>{practicePriority=b.dataset.value;toast('Practice emphasis saved: '+practicePriority);closePanel();$('objectiveTitle').textContent='Practice emphasis saved';$('objectiveText').textContent='Your first practice plan is ready for the team.';}));closeButton();}
+let selectedPracticeDrills=[];
+const practiceDrills=[
+ {id:'run-game',title:'Run-game fits & combo blocks',desc:'Work on inside zone landmarks, double teams, and second-level climbs.',roles:['OL','RB','TE'],focus:'technique',bonus:'run'},
+ {id:'pass-pro',title:'Pass protection',desc:'Set the pocket, sort pressures, and improve protection communication.',roles:['OL','QB','RB'],focus:'strength',bonus:'protection'},
+ {id:'route-timing',title:'Route timing & catching',desc:'Improve releases, route depth, quarterback timing, and hands.',roles:['WR','TE','QB'],focus:'speed',bonus:'pass'},
+ {id:'coverage',title:'Coverage communication',desc:'Practice leverage, handoffs, zone spacing, and route recognition.',roles:['CB','S','LB'],focus:'awareness',bonus:'coverage'},
+ {id:'tackling',title:'Tackling circuits',desc:'Work on pursuit angles, breakdown technique, and secure finishes.',roles:['DL','LB','CB','S'],focus:'technique',bonus:'tackling'},
+ {id:'situational',title:'Situational football',desc:'Rehearse third down, red-zone calls, and two-minute execution.',roles:['QB','RB','WR','TE','LB','S'],focus:'awareness',bonus:'situational'}
+];
+function applyPracticeGrowth(drill){
+ const roleSet=new Set(drill.roles);
+ for(const unit of ['offense','defense'])for(const rec of teamRosters.forge[unit]){
+  if(!roleSet.has(rec[2]))continue;
+  const assignedFocus=careerState.playerFocus[rec[0]]||'none';
+  if(assignedFocus!=='none'&&assignedFocus!==drill.focus)continue;
+  if(careerState.growthWeek[rec[0]]===careerState.week)continue;
+  rec[3]=Math.min(99,rec[3]+1);careerState.playerProgress[rec[0]]=(careerState.playerProgress[rec[0]]||0)+1;careerState.growthWeek[rec[0]]=careerState.week;
+ }
+}
+function practicePanel(){
+ selectedPracticeDrills=[];
+ function render(){
+  const cards=practiceDrills.map(d=>`<button class="drill-card ${selectedPracticeDrills.includes(d.id)?'selected':''}" data-drill="${d.id}"><b>${selectedPracticeDrills.includes(d.id)?'✓ ':''}${d.title}</b><small>${d.desc}</small></button>`).join('');
+  openPanel(`<div class="eyebrow">TUESDAY / WEDNESDAY / THURSDAY · PRACTICE OPERATIONS</div><h2>Build the practice script</h2><p class="muted">Select up to two periods for today's session. Finishing practice gives a small preparation boost and develops eligible players once per week.</p><div class="career-subtitle">SELECT PRACTICE PERIODS · ${selectedPracticeDrills.length}/2</div><div class="drill-grid">${cards}</div><div class="career-task"><div><b>Weekly practice log</b><small>${careerState.practiceLog.filter(p=>p.week===careerState.week).length} completed session(s) this week.</small></div><span class="career-status">WEEK ${careerState.week}</span></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="completePractice" ${selectedPracticeDrills.length?'':'disabled'}>RUN PRACTICE SESSION</button></div>`);
+  modalContent.querySelectorAll('.drill-card').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.drill;if(selectedPracticeDrills.includes(id))selectedPracticeDrills=selectedPracticeDrills.filter(x=>x!==id);else if(selectedPracticeDrills.length<2)selectedPracticeDrills.push(id);else toast('Choose no more than two practice periods.');render();}));
+  const complete=$('completePractice');complete.addEventListener('click',()=>{
+   const selected=practiceDrills.filter(d=>selectedPracticeDrills.includes(d.id));if(!selected.length)return;
+   for(const drill of selected){applyPracticeGrowth(drill);if(drill.bonus==='run')careerState.prepBonus.run=Math.min(2.4,careerState.prepBonus.run+.65);if(drill.bonus==='pass')careerState.prepBonus.pass=Math.min(.075,careerState.prepBonus.pass+.018);if(drill.bonus==='protection')careerState.prepBonus.protection=Math.min(.07,careerState.prepBonus.protection+.022);if(drill.bonus==='coverage')careerState.prepBonus.coverage=Math.min(2.5,careerState.prepBonus.coverage+.8);if(drill.bonus==='tackling')careerState.prepBonus.tackling=Math.min(2.0,careerState.prepBonus.tackling+.55);if(drill.bonus==='situational')careerState.prepBonus.situational=Math.min(.06,careerState.prepBonus.situational+.018);}
+   careerState.practiceLog.push({week:careerState.week,day:careerState.dayIndex,drills:selected.map(d=>d.id)});practicePriority=selected.map(d=>d.title).join(' + ');markCareerTaskDone('practice');saveCareerState();resetGameTeamsForRosterChange();closePanel();$('objectiveTitle').textContent='Practice session completed';$('objectiveText').textContent='Your selected practice periods have been logged. Player development and preparation bonuses have been updated.';toast('Practice complete · player development recorded.');
+  });closeButton();
+ }
+ render();
+}
 function fieldPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OUTDOOR PRACTICE</div><h2>11-on-11 team period</h2><p class="muted">The glass field doors stay closed while you prepare. Select START SCRIMMAGE to move to the sideline and begin the 11-on-11 team period; simply walking up to the doors will not start or enter the field.</p><div class="grid"><div class="tile"><b>OFFENSE</b><span>11 players · run and pass concepts · empty practice facility.</span></div><div class="tile"><b>DEFENSE</b><span>11 defenders · pass rush, coverage, pursuit, and tackles.</span></div><div class="tile"><b>COACHING</b><span>Call plays, watch the action, and adjust on the next snap.</span></div></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="startScrimmage">START 11-ON-11 SCRIMMAGE</button></div>`);closeButton();$('startScrimmage').addEventListener('click',startScrimmage);} 
-function interact(station){switch(station.type){case'playbook':playbookPanel();break;case'roster':rosterPanel();break;case'meeting':meetingPanel();break;case'players':playersPanel();break;case'practice':practicePanel();break;case'field':fieldPanel();break;}}
+function interact(station){switch(station.type){case'playbook':playbookPanel();break;case'roster':rosterPanel();break;case'meeting':meetingPanel();break;case'players':playersPanel();break;case'practice':practicePanel();break;case'film':filmStudyPanel();break;case'gameplan':gamePlanPanel();break;case'schedule':weekSchedulePanel();break;case'field':fieldPanel();break;}}
 
 // ================================================================
 // 11-on-11 coaching scrimmage: formations, play execution and sideline camera
@@ -817,7 +905,130 @@ const teamRosters={
    ['Cal Redding',90,'DL',86,M.skin1,M.hair1,'short'],['Dominic Hurst',93,'DL',84,M.skin4,M.hair3,'fade'],['Tyrell Simmons',95,'DL',88,M.skin2,M.hair2,'short'],['Kobe Watson',97,'DL',81,M.skin3,M.hair1,'curly'],['Nate Sullivan',52,'LB',83,M.skin1,M.hair2,'short'],['Derrick Stone',55,'LB',86,M.skin4,M.hair1,'fade'],['Tariq James',58,'LB',82,M.skin2,M.hair3,'curly'],['Chris Maddox',24,'CB',85,M.skin3,M.hair2,'short'],['Aaron Fields',27,'CB',82,M.skin1,M.hair1,'fade'],['Riley Grant',32,'S',84,M.skin2,M.hair2,'short'],['Isaac Monroe',39,'S',80,M.skin4,M.hair3,'fade']
   ]
  }
+ };
+
+// ================================================================
+// V18 weekly career systems: schedule, scouting, player development,
+// practice planning, depth chart and game-plan preparation.
+// ================================================================
+const CAREER_SAVE_KEY='nfl-head-coach-career-v18';
+const weeklyAgenda=[
+ {name:'MON',full:'Monday',focus:'Scout and align',tasks:[['film','Opponent film study','Break down the Riveters’ tendencies.'],['meeting','Weekly coaches meeting','Review the staff report and set priorities.']]},
+ {name:'TUE',full:'Tuesday',focus:'Install the plan',tasks:[['gameplan','Install weekly game plan','Choose the offensive and defensive identity.'],['practice','Team practice','Run two focused practice periods.']]},
+ {name:'WED',full:'Wednesday',focus:'Develop the roster',tasks:[['roster','Player and depth-chart review','Set the starters, captain, and development targets.'],['practice','Position practice','Work on technique and communication.']]},
+ {name:'THU',full:'Thursday',focus:'Second look',tasks:[['film','Second opponent film review','Study a different opponent tendency.'],['practice','Situational practice','Prepare for third down and the red zone.']]},
+ {name:'FRI',full:'Friday',focus:'Finalize the plan',tasks:[['gameplan','Finalize game plan','Lock in the calls and situational approach.'],['roster','Final roster check','Confirm the depth chart and player focus.']]},
+ {name:'SAT',full:'Saturday',focus:'Walkthrough',tasks:[['walkthrough','Team walkthrough','Rehearse the opening script and situations.']]},
+ {name:'SUN',full:'Sunday',focus:'Game day',tasks:[['gameprep','Game-day readiness','Complete the final coaching checklist.']]}
+];
+const reservePool={
+ offense:[
+  ['Quentin Price',66,'OL',79,M.skin3,M.hair2,'fade'],['Miles Benton',73,'OL',77,M.skin1,M.hair1,'short'],['Aaron Blake',89,'TE',78,M.skin4,M.hair3,'short'],['Jayden Frost',15,'WR',82,M.skin2,M.hair2,'curly'],['Caleb Nash',6,'WR',78,M.skin1,M.hair1,'fade'],['Eli Mercer',16,'QB',80,M.skin3,M.hair3,'short'],['Darnell Cook',26,'RB',81,M.skin4,M.hair1,'fade']
+ ],
+ defense:[
+  ['Tyson Boyd',99,'DL',81,M.skin2,M.hair2,'short'],['Cam Porter',57,'LB',79,M.skin3,M.hair1,'fade'],['Braylon Woods',26,'CB',81,M.skin4,M.hair3,'curly'],['Troy Bennett',40,'S',80,M.skin1,M.hair2,'short']
+ ]
 };
+const depthSlotDefs=[
+ ...[['LT',0],['LG',1],['C',2],['RG',3],['RT',4],['TE',5],['WR1',6],['WR2',7],['WR3',8],['QB',9],['RB',10]].map(([label,index])=>({key:'offense-'+index,unit:'offense',index,label,role:index<5?'OL':index===5?'TE':index<9?'WR':index===9?'QB':'RB'})),
+ ...[['DE1',0],['DT1',1],['DT2',2],['DE2',3],['LB1',4],['LB2',5],['LB3',6],['CB1',7],['CB2',8],['S1',9],['S2',10]].map(([label,index])=>({key:'defense-'+index,unit:'defense',index,label,role:index<4?'DL':index<7?'LB':index<9?'CB':'S'}))
+];
+const originalForgeRoster={offense:teamRosters.forge.offense.map(r=>r.slice()),defense:teamRosters.forge.defense.map(r=>r.slice())};
+const defaultCareerState={week:1,dayIndex:0,completed:{},filmNotes:[],practiceLog:[],playerProgress:{},growthWeek:{},playerFocus:{},depthChart:{},captain:'Jalen Cross',gamePlan:{offense:'balanced',defense:'zone',focus:'third-down'},prepBonus:{run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0},gameReady:false};
+function loadCareerState(){
+ try{const saved=JSON.parse(localStorage.getItem(CAREER_SAVE_KEY)||'null');if(!saved)return structuredClone(defaultCareerState);return {...structuredClone(defaultCareerState),...saved,completed:saved.completed||{},filmNotes:saved.filmNotes||[],practiceLog:saved.practiceLog||[],playerProgress:saved.playerProgress||{},growthWeek:saved.growthWeek||{},playerFocus:saved.playerFocus||{},depthChart:saved.depthChart||{},gamePlan:{...defaultCareerState.gamePlan,...(saved.gamePlan||{})},prepBonus:{...defaultCareerState.prepBonus,...(saved.prepBonus||{})}};}catch(e){return structuredClone(defaultCareerState);}
+}
+let careerState=loadCareerState();
+function saveCareerState(){try{localStorage.setItem(CAREER_SAVE_KEY,JSON.stringify(careerState));}catch(e){console.warn('Career save unavailable',e);}}
+function candidatesForSlot(slot){return [...originalForgeRoster[slot.unit].filter(r=>r[2]===slot.role),...reservePool[slot.unit].filter(r=>r[2]===slot.role)];}
+function applySavedDepthChart(){
+ for(const slot of depthSlotDefs){const name=careerState.depthChart[slot.key];if(!name)continue;const candidate=candidatesForSlot(slot).find(r=>r[0]===name);if(candidate)teamRosters.forge[slot.unit][slot.index]=candidate.slice();}
+ for(const unit of ['offense','defense'])for(const rec of teamRosters.forge[unit])rec[3]=Math.min(99,rec[3]+(careerState.playerProgress[rec[0]]||0));
+}
+applySavedDepthChart();
+const dayTaskKey=(dayIndex,type)=>`W${careerState.week}-D${dayIndex}-${type}`;
+function currentDayTasks(){return weeklyAgenda[careerState.dayIndex].tasks;}
+function isTaskDone(type,dayIndex=careerState.dayIndex){return !!careerState.completed[dayTaskKey(dayIndex,type)];}
+function markCareerTaskDone(type){if(currentDayTasks().some(t=>t[0]===type)){careerState.completed[dayTaskKey(careerState.dayIndex,type)]=true;saveCareerState();}}
+function currentWeekTaskCount(type){return Object.keys(careerState.completed).filter(k=>k.startsWith(`W${careerState.week}-`)&&k.endsWith('-'+type)&&careerState.completed[k]).length;}
+function totalPlayers(){return [...teamRosters.forge.offense,...teamRosters.forge.defense];}
+function updateCareerObjective(){const day=weeklyAgenda[careerState.dayIndex];$('objectiveTitle').textContent=`Week ${careerState.week} · ${day.full}`;$('objectiveText').textContent=`${day.focus}. Open the weekly schedule to see your coaching responsibilities.`;}
+
+function weekSchedulePanel(){
+ const active=weeklyAgenda[careerState.dayIndex];
+ const days=weeklyAgenda.map((day,i)=>{const done=day.tasks.filter(t=>careerState.completed[dayTaskKey(i,t[0])]).length;return `<div class="career-day ${i===careerState.dayIndex?'active':''} ${i<careerState.dayIndex?'past':''}"><b>${day.name}</b><small>${done}/${day.tasks.length} complete</small></div>`;}).join('');
+ const tasks=active.tasks.map(([type,title,desc])=>{const done=isTaskDone(type);return `<div class="career-task"><div><b>${title}</b><small>${desc}</small></div><span class="career-status ${done?'done':''}">${done?'COMPLETE':'TO DO'}</span><button class="btn secondary open-career-task" data-type="${type}">${done?'REVIEW':'OPEN'}</button></div>`;}).join('');
+ const currentDone=active.tasks.filter(t=>isTaskDone(t[0])).length;
+ const allDone=currentDone===active.tasks.length;
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly coaching schedule</h2><p class="muted">Upcoming opponent: <b style="color:#f0c49c">Iron City Riveters</b> · Current day: <b style="color:#f0c49c">${active.full}</b>. Complete the activities that prepare the team for Sunday.</p><div class="career-days">${days}</div><div class="career-subtitle">${active.full.toUpperCase()} · ${active.focus.toUpperCase()}</div>${tasks}<div class="career-task"><div><b>Daily progress</b><small>${currentDone} of ${active.tasks.length} responsibilities completed.</small></div><span class="career-status ${allDone?'done':''}">${allDone?'READY':'IN PROGRESS'}</span></div><div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button><button class="btn" id="advanceCareerDay">${careerState.dayIndex===6?'START NEXT WEEK':'ADVANCE DAY'}</button></div>`);
+ modalContent.querySelectorAll('.open-career-task').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.type;closePanel();launchCareerActivity(type);}));
+ modalContent.querySelector('#advanceCareerDay').addEventListener('click',()=>{
+   const pending=active.tasks.filter(t=>!isTaskDone(t[0]));
+   if(pending.length&&!window.confirm(`You still have ${pending.length} unfinished responsibility/responsibilities today. Advance anyway?`))return;
+   if(careerState.dayIndex<6){careerState.dayIndex++;}
+   else{careerState.week++;careerState.dayIndex=0;careerState.prepBonus={run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0};careerState.filmNotes=[];careerState.gameReady=false;}
+   saveCareerState();updateCareerObjective();toast(`Advanced to ${weeklyAgenda[careerState.dayIndex].full}, Week ${careerState.week}.`);weekSchedulePanel();
+ });
+ closeButton();
+}
+
+function filmStudyPanel(){
+ const reports=[
+  ['early-downs','Early-down tendencies','The Riveters lean on inside zone and duo on early downs. Their play-action calls usually follow successful runs.','Adds a small run-fit and play-action scouting edge.'],
+  ['pass-game','Passing concepts','Their offense uses quick outs, shallow crossers, and occasional deep play-action shots. Watch the tight end on third down.','Adds a small coverage-recognition edge.'],
+  ['defense-front','Defensive front and pressure','The Riveters mix a four-man front with occasional edge pressure. Their linebackers trigger downhill when they read run action.','Adds a small protection and route-timing edge.'],
+  ['red-zone','Red-zone tendencies','Inside the 20, the Riveters tighten their coverage and bring an extra defender closer to the line.','Adds a small situational-football edge.']
+ ];
+ openPanel(`<div class="eyebrow">FOOTBALL OPERATIONS · OPPONENT SCOUTING</div><h2>Iron City Riveters film study</h2><p class="muted">Choose a cut-up to study. These are the fictional opponent tendencies for this prototype. Your scouting notes carry into the weekly game plan.</p>${reports.map(([id,title,desc,bonus])=>`<div class="film-card"><b>${title}</b><p>${desc}</p><small class="muted">${bonus}</small><div class="actions"><button class="btn ${careerState.filmNotes.includes(id)?'secondary':''} study-report" data-report="${id}">${careerState.filmNotes.includes(id)?'REVIEW AGAIN':'STUDY CUT-UP'}</button></div></div>`).join('')}<div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+ modalContent.querySelectorAll('.study-report').forEach(b=>b.addEventListener('click',()=>{
+  const id=b.dataset.report;if(!careerState.filmNotes.includes(id))careerState.filmNotes.push(id);
+  if(id==='early-downs')careerState.prepBonus.run=Math.max(careerState.prepBonus.run,.35);
+  if(id==='pass-game')careerState.prepBonus.coverage=Math.max(careerState.prepBonus.coverage,.45);
+  if(id==='defense-front')careerState.prepBonus.protection=Math.max(careerState.prepBonus.protection,.012);
+  if(id==='red-zone')careerState.prepBonus.situational=Math.max(careerState.prepBonus.situational,.012);
+  markCareerTaskDone('film');saveCareerState();toast('Film notes saved to the weekly scouting report.');filmStudyPanel();
+ }));closeButton();
+}
+
+function gamePlanPanel(){
+ const gp=careerState.gamePlan;
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly game plan</h2><p class="muted">Set the identity your coordinators will build around. Your choices provide small situational advantages in the scrimmage simulation.</p><div class="career-subtitle">OFFENSIVE IDENTITY</div><select id="gpOffense" class="career-select"><option value="balanced" ${gp.offense==='balanced'?'selected':''}>Balanced · Mix run and pass</option><option value="ground" ${gp.offense==='ground'?'selected':''}>Ground game · Establish the run</option><option value="quick-pass" ${gp.offense==='quick-pass'?'selected':''}>Quick passing · Rhythm and spacing</option><option value="play-action" ${gp.offense==='play-action'?'selected':''}>Play action · Use run looks to create shots</option></select><div class="career-subtitle">DEFENSIVE IDENTITY</div><select id="gpDefense" class="career-select"><option value="zone" ${gp.defense==='zone'?'selected':''}>Zone discipline · Keep eyes on the quarterback</option><option value="man" ${gp.defense==='man'?'selected':''}>Man coverage · Challenge receivers</option><option value="pressure" ${gp.defense==='pressure'?'selected':''}>Pressure · Attack the pocket</option></select><div class="career-subtitle">WEEKLY SITUATIONAL FOCUS</div><select id="gpFocus" class="career-select"><option value="third-down" ${gp.focus==='third-down'?'selected':''}>Third-down execution</option><option value="red-zone" ${gp.focus==='red-zone'?'selected':''}>Red-zone efficiency</option><option value="ball-security" ${gp.focus==='ball-security'?'selected':''}>Ball security and turnover margin</option><option value="finish-drives" ${gp.focus==='finish-drives'?'selected':''}>Finishing drives</option></select><div class="career-subtitle">SCOUTING NOTES ON FILE</div><p class="muted">${careerState.filmNotes.length?careerState.filmNotes.map(v=>v.replaceAll('-',' ')).join(' · '):'No opponent cut-ups reviewed yet. Visit the film room to add scouting notes.'}</p><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="saveGamePlan">SAVE WEEKLY GAME PLAN</button></div>`);
+ modalContent.querySelector('#saveGamePlan').addEventListener('click',()=>{
+  careerState.gamePlan={offense:$('gpOffense').value,defense:$('gpDefense').value,focus:$('gpFocus').value};careerState.gameReady=false;markCareerTaskDone('gameplan');saveCareerState();closePanel();toast('Weekly game plan saved. Coordinators have been notified.');
+ });closeButton();
+}
+
+function gamePrepPanel(){
+ const checks=[
+  ['Staff meeting',isTaskDone('meeting',0)],
+  ['Opponent film reviewed',careerState.filmNotes.length>0],
+  ['Practice work completed',currentWeekTaskCount('practice')>0],
+  ['Weekly game plan saved',careerState.completed[dayTaskKey(1,'gameplan')]||careerState.completed[dayTaskKey(4,'gameplan')]],
+  ['Depth chart reviewed',careerState.completed[dayTaskKey(2,'roster')]||careerState.completed[dayTaskKey(4,'roster')]],
+  ['Walkthrough completed',isTaskDone('walkthrough',5)]
+ ];
+ const ready=checks.filter(c=>c[1]).length,percent=Math.round(ready/checks.length*100);
+ openPanel(`<div class="eyebrow">SUNDAY · GAME-DAY OPERATIONS</div><h2>Final game-day readiness</h2><p class="muted">Review the week's preparation before the team heads into the matchup with the Iron City Riveters.</p><div class="career-subtitle">TEAM READINESS · ${percent}%</div><div class="readiness"><span style="width:${percent}%"></span></div>${checks.map(([label,done])=>`<div class="career-task"><b>${label}</b><span class="career-status ${done?'done':''}">${done?'COMPLETE':'NOT COMPLETE'}</span></div>`).join('')}<p class="muted">Final readiness is a summary of the preparation you've completed. This prototype does not yet simulate a full NFL season game.</p><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="finalizeGameWeek">${careerState.gameReady?'GAME WEEK READY':'FINALIZE GAME PREPARATION'}</button></div>`);
+ modalContent.querySelector('#finalizeGameWeek').addEventListener('click',()=>{careerState.gameReady=true;markCareerTaskDone('gameprep');saveCareerState();closePanel();toast(`Game week finalized · ${percent}% preparation completed.`);});closeButton();
+}
+
+function walkthroughPanel(){
+ const scripts=[['opening','Opening 15 · Script the first series'],['third-down','Third-down situations · Convert and defend'],['red-zone','Red-zone period · Finish drives'],['two-minute','Two-minute operation · Clock management']];
+ openPanel(`<div class="eyebrow">SATURDAY · ON-FIELD WALKTHROUGH</div><h2>Situational walkthrough</h2><p class="muted">Choose one final situation for the team to rehearse. The walkthrough adds a small preparation bonus for the next scrimmage.</p>${scripts.map(([id,label])=>`<div class="career-task"><b>${label}</b><button class="btn secondary walkthrough-choice" data-value="${id}">REHEARSE</button></div>`).join('')}<div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+ modalContent.querySelectorAll('.walkthrough-choice').forEach(b=>b.addEventListener('click',()=>{careerState.prepBonus.situational=Math.min(.05,(careerState.prepBonus.situational||0)+.018);careerState.walkthrough=b.dataset.value;markCareerTaskDone('walkthrough');saveCareerState();closePanel();toast(`Walkthrough complete: ${b.dataset.value.replaceAll('-',' ')}.`);}));closeButton();
+}
+
+function launchCareerActivity(type){switch(type){case'film':filmStudyPanel();break;case'meeting':meetingPanel();break;case'gameplan':gamePlanPanel();break;case'practice':practicePanel();break;case'roster':rosterPanel();break;case'walkthrough':walkthroughPanel();break;case'gameprep':gamePrepPanel();break;}}
+
+function resetGameTeamsForRosterChange(){
+ if(scrim.active)return;
+ const oldPlayers=[...(scrim.teams.forge?.all||[]),...(scrim.teams.riveters?.all||[])];
+ const oldModels=new Set(oldPlayers.map(p=>p.model));
+ for(const p of oldPlayers)scene.remove(p.model.group);
+ for(let i=characterAnimations.length-1;i>=0;i--)if(oldModels.has(characterAnimations[i]))characterAnimations.splice(i,1);
+ scrim.teams={forge:{offense:[],defense:[],all:[]},riveters:{offense:[],defense:[],all:[]}};
+ if(scrim.ball){scene.remove(scrim.ball);scrim.ball=null;}
+}
 function buildGameTeams(){
  if(scrim.teams.forge.all.length)return;
  const defs=[['forge',teamRosters.forge,0x28618e],['riveters',teamRosters.riveters,0xb84850]];
@@ -935,8 +1146,8 @@ function setupPlayAnimation(playName){
  const coverage=[...cbs,...safeties,...lbs];
  const receivers=offense.filter(p=>p.role==='WR'||p.role==='TE').sort((a,b)=>a.model.group.position.x-b.model.group.position.x);
  const avgOL=ol.reduce((a,p)=>a+p.rating,0)/Math.max(1,ol.length);
- const avgDL=dl.reduce((a,p)=>a+p.rating,0)/Math.max(1,dl.length);
- const avgCoverage=coverage.reduce((a,p)=>a+p.rating,0)/Math.max(1,coverage.length);
+ const avgDL=dl.reduce((a,p)=>a+p.rating,0)/Math.max(1,dl.length)+(scrim.offense!=='forge'&&careerState.gamePlan.defense==='pressure'?.8:0);
+ const avgCoverage=coverage.reduce((a,p)=>a+p.rating,0)/Math.max(1,coverage.length)+(scrim.offense!=='forge'?(careerState.prepBonus.coverage||0)+(careerState.gamePlan.defense==='zone'?.45:careerState.gamePlan.defense==='man'?.25:0):0);
  const avgLB=lbs.reduce((a,p)=>a+p.rating,0)/Math.max(1,lbs.length);
  const boxCount=(['Goal Line','Double A-Gap Blitz','Cover 0'].includes(defenseCall)?2.15:(blitz?1.35:1));
 
@@ -1018,7 +1229,7 @@ function setupPlayAnimation(playName){
    const rbSkill=(rb.rating-82)*.16;
    const lineSkill=(avgOL-82)*.19;
    const frontSkill=((avgDL+avgLB)/2-82)*.15;
-   runGain=Math.round(THREE.MathUtils.clamp(base+rbSkill+lineSkill-frontSkill-(boxCount-1)*.85+(Math.random()*4.8-2.0),-2,14));
+   runGain=Math.round(THREE.MathUtils.clamp(base+rbSkill+lineSkill-frontSkill-(boxCount-1)*.85+(Math.random()*4.8-2.0)+(scrim.offense==='forge'?(careerState.prepBonus.run||0)+(careerState.gamePlan.offense==='ground'?.55:0):0),-2,14));
    if(call==='QB Sneak')runGain=Math.min(3,Math.max(0,runGain));
    carrier=call==='QB Sneak'?qb:rb;
    const lane=(call==='Outside Zone'||call==='Stretch Zone'||call==='Toss Crack')?(scrim.playIndex%2===0?5.4:-5.4):call==='Counter'?-3.0:call==='Power O'?2.4:call==='Trap'?-1.3:(scrim.playIndex%2===0?1.0:-1.0);
@@ -1042,9 +1253,9 @@ function setupPlayAnimation(playName){
    }).sort((a,b)=>b.score-a.score);
    target=scored[0]?.player||receivers[0];
    const targetInfo=scored[0]||{separation:4,depth:8};
-   const pressureChance=THREE.MathUtils.clamp(.105+(avgDL-avgOL)*.008+(blitz?.095:0),.055,.34);
+   const pressureChance=THREE.MathUtils.clamp(.105+(avgDL-avgOL)*.008+(blitz?.095:0)-(scrim.offense==='forge'?(careerState.prepBonus.protection||0)+(careerState.gamePlan.offense==='quick-pass'?.008:0):0),.055,.34);
    const depthPenalty=targetInfo.depth>18?.11:targetInfo.depth>13?.055:targetInfo.depth<5?-.025:0;
-   const completion=THREE.MathUtils.clamp(.51+(qb.rating-82)*.006+(target.rating-82)*.004+(targetInfo.separation-4)*.018-(avgCoverage-82)*.003-depthPenalty+(man&&['Mesh Concept','Slants','Stick'].includes(call)?.035:0),.30,.79);
+   const completion=THREE.MathUtils.clamp(.51+(qb.rating-82)*.006+(target.rating-82)*.004+(targetInfo.separation-4)*.018-(avgCoverage-82)*.003-depthPenalty+(man&&['Mesh Concept','Slants','Stick'].includes(call)?.035:0)+(scrim.offense==='forge'?(careerState.prepBonus.pass||0)+(careerState.gamePlan.offense==='quick-pass'?.018:careerState.gamePlan.offense==='play-action'&&call.startsWith('PA')?.018:0)+(scrim.down>=3&&careerState.gamePlan.focus==='third-down'?.012:0):0),.30,.79);
    const interceptionChance=THREE.MathUtils.clamp(.035+(avgCoverage-target.rating)*.0011+(depthPenalty>0?.018:0)+(defenseCall==='Press Man'?.012:0),.02,.085);
    const roll=Math.random();
    if(roll<pressureChance){
@@ -1313,15 +1524,16 @@ function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet
 function startScrimmage(){
  buildGameTeams();scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
  scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
- closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
+ closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
  camera.position.set(25.8,8.7,scrim.lineZ-scrim.direction*5.2);camera.lookAt(0,1.1,scrim.lineZ+scrim.direction*3.8);camera.fov=57;camera.updateProjectionMatrix();
  setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent='Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
 }
 function exitScrimmage(){
- if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('location').textContent='PRACTICE FIELD';
+ if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
  scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;toast('Returned to the practice field.');
 }
+$('careerHubButton').addEventListener('click',weekSchedulePanel);
 $('openGameSheet').addEventListener('click',openGamePlaybook);
 $('snapGamePlay').addEventListener('click',snapPlay);
 $('nextGamePlay').addEventListener('click',nextScrimmagePlay);
@@ -1367,7 +1579,7 @@ document.addEventListener('keydown',e=>{
  if(scrim.active&&!panelOpen&&!sheetOpen&&e.code==='Space'){e.preventDefault();if(scrim.running)return;snapPlay();}
 });
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
-window.addEventListener('nfl:enter-facility',()=>{ if(window.__nflGameReady) requestLock(); });
+window.addEventListener('nfl:enter-facility',()=>{ if(window.__nflGameReady){updateCareerObjective();requestLock();} });
 renderer.domElement.addEventListener('click',()=>{
  if(sheetOpen)return;
  if(!scrim.active&&!locked&&!panelOpen&&$('start').style.display==='none')requestLock();
