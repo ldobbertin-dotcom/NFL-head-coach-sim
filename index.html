@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V9</title>
+<title>NFL HEAD COACH — Milwaukee Forge V10</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -25,7 +25,7 @@
 #sheetHint b{color:#f6d7ad}
 #sheetHint.visible{display:block}
 
-/* V9: clean in-view call sheet. No hand or arm is rendered yet. */
+/* V10: clean in-view call sheet. No hand or arm is rendered yet. */
 #heldSheetUI{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;}
 #heldSheetUI.visible{display:block}
 #heldClipboard{position:absolute;left:50%;bottom:2.0vh;transform:translateX(-50%);width:min(448px,calc(100vw - 34px));height:min(620px,70vh);padding:12px;background:linear-gradient(135deg,#344b60,#1d3043);border:4px solid #172633;border-radius:10px;box-shadow:0 24px 55px #0009, inset 0 0 0 2px #8e9ba4;pointer-events:auto;z-index:2;}
@@ -71,7 +71,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V9</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V10</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <div id="crosshair"></div>
   <div id="prompt" class="glass"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
@@ -127,7 +127,7 @@ const M={
   skin1:mat(0xc58f70),skin2:mat(0x895b43),skin3:mat(0xe0b394),skin4:mat(0x68452f),
   hair1:mat(0x211b19),hair2:mat(0x594331),hair3:mat(0x302b27),shirt:mat(0x1d3046)
 };
-// The play sheet is a foreground UI prop; no hand or arm model is rendered in V9.
+// The play sheet is a foreground UI prop; no hand or arm model is rendered in V10.
 const staticColliders=[];
 function box(w,h,d,material,x,y,z,opts={}){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);
@@ -357,88 +357,141 @@ function localSphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){
 function localCapsule(parent,radius,length,material,x,y,z){
   const m=new THREE.Mesh(new THREE.CapsuleGeometry(radius,length,5,10),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function limbPivot(parent,x,y,z,radius,length,material){
-  const pivot=new THREE.Group();pivot.position.set(x,y,z);
-  localCapsule(pivot,radius,length,material,0,-length/2-radius*.7,0);parent.add(pivot);return pivot;
+function localRod(parent,a,b,radius,material){
+  const start=new THREE.Vector3(a[0],a[1],a[2]),end=new THREE.Vector3(b[0],b[1],b[2]);
+  const delta=end.clone().sub(start),len=delta.length();
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius*.84,radius,len,10),material);
+  mesh.position.copy(start).add(end).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}
+function limbPivot(parent,x,y,z){
+  const pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);return pivot;
+}
+function jerseyNumberTexture(number){
+  const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
+  ctx.clearRect(0,0,256,256);ctx.font='900 170px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=13;ctx.strokeStyle='#24384b';ctx.strokeText(String(number),128,130);
+  ctx.fillStyle='#fffaf0';ctx.fillText(String(number),128,130);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
 function makeCharacter(config){
-  const {name,x,z,kind='coach',skin=M.skin1,hair=M.hair1,teamColor=0x203954,number=''}=config;
-  const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=config.rotation??0;
-  const jacket=mat(teamColor,.72),pants=mat(kind==='player'?0x2c455d:0x394b5b),boots=mat(0x263442,.5),glove=mat(0x303b46,.65);
+  const {name,x,z,kind='coach',skin=M.skin1,hair=M.hair1,teamColor=0x203954,number='',position='coach'}=config;
+  const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=config.rotation??0;
+  const player=kind==='player';
+  const linePlayer=['OL','DL'].includes(position),bigPlayer=['OL','DL','TE','LB'].includes(position);
   const bodyScale=config.scale||1;
-  const torso=new THREE.Group();torso.position.y=1.16;torso.scale.set(bodyScale,bodyScale,bodyScale);g.add(torso);
-  // Torso, with rounded shoulders and separate garment detail.
-  localCapsule(torso,kind==='player'?.38:.34,kind==='player'?.68:.62,jacket,0,.1,0);
-  if(kind==='player'){
-    const pads=localSphere(torso,.42,jacket,0,.39,0,1.28,.57,1.0);
+  const bodyWidth=linePlayer?1.17:(bigPlayer?1.06:(player?.98:1));
+  const jersey=mat(teamColor,.82,.02),pants=mat(player?0x34485c:0x354555,.86),bootMat=mat(0x17232e,.56),soleMat=mat(0x0b1118,.72);
+  const sleeveMat=player?jersey:mat(teamColor,.78),skinMat=skin,gloveMat=mat(player?0xeee9df:0x5a6976,.68);
+  const torso=new THREE.Group();torso.position.y=1.14;torso.scale.set(bodyScale*bodyWidth,bodyScale,bodyScale);group.add(torso);
+  // Layered chest, abdomen and pelvis create a more natural human silhouette than one capsule.
+  localSphere(torso,.36,jersey,0,.27,0,1.05,1.08,.82);
+  localSphere(torso,.30,jersey,0,-.13,.008,.98,.78,.82);
+  localSphere(torso,.31,pants,0,-.36,0,1.03,.56,.88);
+  localSphere(torso,.405,jersey,0,.48,0,1.12,.58,.88);
+  localSphere(torso,.135,skinMat,0,.78,.005,.78,.68,.78); // neck above collar
+  if(player){
+    // Padded shoulders sit beneath the jersey; sleeve caps and piping add fabric structure.
     for(const side of [-1,1]){
-      const sleeve=localCapsule(torso,.16,.3,jacket,side*.44,.22,0);sleeve.rotation.z=side*.48;
-      localBox(torso,.13,.055,.23,M.copperBright,side*.46,.31,-.02,{castShadow:false});
+      localSphere(torso,.205,jersey,side*.405,.43,0,1.06,.8,1.0);
+      const sleeve=localCapsule(torso,.145,.25,sleeveMat,side*.45,.27,0);sleeve.rotation.z=side*.38;
+      localBox(torso,.22,.045,.255,M.copperBright,side*.47,.31,-.025,{castShadow:false});
+      localBox(torso,.045,.035,.28,M.cream,side*.47,.11,-.01,{castShadow:false});
     }
-    // Team shoulder piping and jersey hem.
-    localBox(torso,.48,.055,.045,M.copperBright,0,-.25,-.31,{castShadow:false});
+    // Jersey collar, belt and pants side stripe.
+    localSphere(torso,.15,M.black,0,.67,0,1,.28,.72);
+    localBox(torso,.56,.055,.055,M.copperBright,0,-.31,-.285,{castShadow:false});
+    for(const side of [-1,1])localBox(torso,.055,.33,.025,M.copperBright,side*.29,-.12,-.255,{castShadow:false});
+    if(number){
+      const tex=jerseyNumberTexture(number),material=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false});
+      const front=new THREE.Mesh(new THREE.PlaneGeometry(.34,.36),material);front.position.set(0,.22,-.302);torso.add(front);
+      const back=new THREE.Mesh(new THREE.PlaneGeometry(.34,.36),material);back.position.set(0,.22,.302);back.rotation.y=Math.PI;torso.add(back);
+      const sleeveNum=new THREE.Mesh(new THREE.PlaneGeometry(.13,.13),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));sleeveNum.position.set(-.53,.28,-.015);sleeveNum.rotation.y=-Math.PI/2;torso.add(sleeveNum);
+    }
   }else{
-    // Quarter-zip jacket details.
-    localBox(torso,.036,.68,.026,M.copperBright,0,.08,-.326,{castShadow:false});
-    localBox(torso,.44,.09,.28,M.cream,0,.39,-.02,{castShadow:false});
-    localBox(torso,.47,.05,.025,M.copper,0,-.28,-.30,{castShadow:false});
+    // Coach quarter-zip, collar, cuffs and chest badge.
+    localBox(torso,.035,.63,.025,M.copperBright,0,.12,-.301,{castShadow:false});
+    localBox(torso,.19,.075,.04,M.cream,0,.66,-.29,{castShadow:false});
+    localBox(torso,.46,.07,.04,M.copper,0,-.31,-.29,{castShadow:false});
+    localBox(torso,.16,.12,.025,M.copperBright,-.22,.38,-.28,{castShadow:false});
+    for(const side of [-1,1])localBox(torso,.13,.055,.24,M.navyDark,side*.36,-.20,0,{castShadow:false});
   }
-  if(number){
-    const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');
-    ctx.fillStyle='#fff';ctx.font='bold 150px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(number),128,134);
-    const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
-    const num=new THREE.Mesh(new THREE.PlaneGeometry(.38,.43),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));num.position.set(0,.1,-.365);torso.add(num);
-  }
-  // Neck and head are part of the character hierarchy (no loose scene-level primitives).
-  localCapsule(g,.105,.17,skin,0,1.75,0);
-  const headGroup=new THREE.Group();headGroup.position.set(0,2.04,0);g.add(headGroup);
-  localSphere(headGroup,.255,skin,0,0,0,.92,1.08,.92);
-  // Individual face details, all oriented toward the character's local -Z front.
+  // Head, ears, face planes and hair. Players keep the face beneath the helmet.
+  const headGroup=new THREE.Group();headGroup.position.set(0,2.02,0);group.add(headGroup);
+  localSphere(headGroup,.245,skinMat,0,0,0,.92,1.08,.92);
   for(const side of [-1,1]){
-    localSphere(headGroup,.062,skin,side*.235,.01,0,.75,1,.7);
-    localSphere(headGroup,.027,mat(0xf0e8df),side*.085,.035,-.226,.9,1,.5);
-    localSphere(headGroup,.012,mat(0x211d1a),side*.085,.035,-.247,1,1,1);
-    localBox(headGroup,.09,.024,.025,hair,side*.085,.102,-.245,{castShadow:false});
+    localSphere(headGroup,.055,skinMat,side*.225,.005,0,.78,1,.72);
+    localSphere(headGroup,.029,mat(0xf2e9df),side*.083,.035,-.216,.9,1,.5);
+    localSphere(headGroup,.012,mat(0x211d1a),side*.083,.035,-.239,1,1,1);
+    localBox(headGroup,.085,.022,.023,hair,side*.083,.09,-.238,{castShadow:false});
+    localBox(headGroup,.09,.027,.023,hair,side*.083,.113,-.235,{castShadow:false});
   }
-  localSphere(headGroup,.037,skin,0,-.035,-.255,.8,1.25,1);
-  localBox(headGroup,.075,.014,.018,mat(0x673d37),0,-.105,-.246,{castShadow:false});
-  localSphere(headGroup,.255,hair,0,.105,.012,1.03,.58,1.02);
-  if(config.hairStyle==='short'){
-    localSphere(headGroup,.22,hair,0,-.005,.11,1.02,.8,.8);
-  }else if(config.hairStyle==='fade'){
-    for(const side of [-1,1])localSphere(headGroup,.11,hair,side*.2,.035,0,.5,.75,.85);
-  }else if(config.hairStyle==='curly'){
-    for(let i=0;i<9;i++){const a=i*Math.PI*2/9;localSphere(headGroup,.07,hair,Math.cos(a)*.17,.15,Math.sin(a)*.17,.95,.9,.95);}
+  localSphere(headGroup,.032,skinMat,0,-.018,-.239,.62,.8,1.12); // nose
+  localSphere(headGroup,.105,skinMat,0,-.115,-.16,.95,.62,.78); // jaw
+  localBox(headGroup,.075,.012,.014,mat(0x70443e),0,-.135,-.246,{castShadow:false});
+  if(!player){
+    localSphere(headGroup,.255,hair,0,.105,.012,1.02,.58,1.02);
+    if(config.hairStyle==='short')localSphere(headGroup,.22,hair,0,-.005,.11,1.02,.8,.8);
+    else if(config.hairStyle==='fade')for(const side of [-1,1])localSphere(headGroup,.11,hair,side*.2,.035,0,.5,.75,.85);
+    else if(config.hairStyle==='curly')for(let i=0;i<10;i++){const a=i*Math.PI*2/10;localSphere(headGroup,.065,hair,Math.cos(a)*.17,.15,Math.sin(a)*.17,.95,.9,.95);}
+    // Headset cups, top band and boom mic.
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.267,.026,7,24,Math.PI),M.black);band.rotation.x=Math.PI/2;band.position.y=.045;headGroup.add(band);
+    for(const side of [-1,1])localSphere(headGroup,.065,M.black,side*.245,-.005,0,1,.92,.8);
+    const mic=localCapsule(headGroup,.018,.18,M.black,.23,-.11,-.19);mic.rotation.z=-.82;
+  }else{
+    // Two-piece helmet shell, crown stripe, ear pads and a multi-bar metal facemask.
+    const helmet=mat(teamColor,.32,.16),mask=mat(0xc4cbd0,.34,.58),helmetDark=mat(0x1d2a37,.42,.2);
+    localSphere(headGroup,.295,helmet,0,.075,.015,1.13,1.0,1.18);
+    localSphere(headGroup,.19,helmetDark,0,-.105,.01,1.12,.45,1.05);
+    localBox(headGroup,.035,.015,.47,M.copperBright,0,.365,.005,{castShadow:false});
+    for(const side of [-1,1]){
+      localSphere(headGroup,.075,helmetDark,side*.255,-.045,.005,1,.82,.72);
+      localRod(headGroup,[side*.235,-.02,-.18],[side*.235,-.285,-.37],.023,mask);
+      localRod(headGroup,[side*.235,-.12,-.32],[side*.235,-.30,-.34],.018,mask);
+    }
+    localRod(headGroup,[-.245,-.105,-.35],[.245,-.105,-.35],.022,mask);
+    localRod(headGroup,[-.235,-.205,-.37],[.235,-.205,-.37],.022,mask);
+    localRod(headGroup,[0,-.02,-.38],[0,-.255,-.39],.019,mask);
+    localSphere(headGroup,.09,helmetDark,0,-.265,-.285,1.15,.42,.6);
   }
-  if(kind==='player'&&config.helmet){
-    const helmet=mat(teamColor,.34,.18);localSphere(headGroup,.31,helmet,0,.09,.015,1.16,1.0,1.12);
-    localBox(headGroup,.35,.035,.12,M.copperBright,0,.23,-.13,{castShadow:false});
-    // Facemask bars at the front of the helmet.
-    for(const side of [-1,1]){const bar=localCapsule(headGroup,.023,.32,M.steel,side*.21,-.09,-.245);bar.rotation.z=side*.15;}
-    const cross=localCapsule(headGroup,.022,.34,M.steel,0,-.14,-.275);cross.rotation.z=Math.PI/2;
-    localBox(headGroup,.18,.055,.045,M.black,0,-.25,-.18,{castShadow:false});
-  }else if(kind==='coach'){
-    const band=new THREE.Mesh(new THREE.TorusGeometry(.275,.028,7,22,Math.PI),M.black);band.rotation.x=Math.PI/2;band.position.y=.045;headGroup.add(band);
-    localSphere(headGroup,.045,M.black,.26,0,-.03,.9,1,.7);
-    const mic=localCapsule(headGroup,.022,.2,M.black,.23,-.12,-.2);mic.rotation.z=-.8;
-  }
-  // Arms: upper sleeves, forearms/hands and natural idle swing pivots.
-  const arms=[];
+  // Articulated arms: upper sleeve, elbow pivot, forearm and hand are separate meshes.
+  const arms=[],elbows=[];
   for(const side of [-1,1]){
-    const arm=limbPivot(torso,side*.39,.33,0,.115,.48,jacket);arm.rotation.z=side*.13;arms.push(arm);
-    localSphere(arm,.09,skin,0,-.63,-.015,.85,1,.82);
-    if(kind==='player')localSphere(arm,.095,glove,0,-.62,-.02,1,1,1);
+    const upper=limbPivot(torso,side*.43,.43,0);upper.rotation.z=side*.12;
+    localCapsule(upper,.125,.31,sleeveMat,0,-.205,0);
+    if(player)localSphere(upper,.145,jersey,0,-.06,.005,1.0,.83,.92);
+    const elbow=limbPivot(upper,0,-.39,0);elbows.push(elbow);
+    localSphere(elbow,.095,skinMat,0,-.015,0,1,1,1);
+    localCapsule(elbow,.095,.32,player?skinMat:sleeveMat,0,-.205,0);
+    localSphere(elbow,.075,player?gloveMat:skinMat,0,-.405,-.012,1.05,.92,1.15);
+    if(player){
+      localBox(elbow,.13,.025,.12,gloveMat,0,-.405,-.015,{castShadow:false});
+      localBox(elbow,.10,.09,.11,M.copperBright,0,-.455,-.012,{castShadow:false});
+    }
+    arms.push(upper);
   }
-  // Legs and footwear, independently articulated for warm-up movement.
-  const legs=[];
+  // Anatomical legs: padded thighs, kneecaps, articulated calves, socks and cleated boots.
+  const legs=[],knees=[];
   for(const side of [-1,1]){
-    const leg=limbPivot(g,side*.17,.84,0,.14,.69,pants);legs.push(leg);
-    localBox(leg,.29,.14,.43,boots,0,-1.0,-.08,{castShadow:false});
-    localBox(leg,.24,.045,.19,M.copperBright,0,-.925,-.17,{castShadow:false});
+    const leg=limbPivot(group,side*.18,.83,0);legs.push(leg);
+    localCapsule(leg,.15,.39,pants,0,-.27,0);
+    localSphere(leg,.145,pants,0,-.48,-.005,1,.9,.98);
+    const knee=limbPivot(leg,0,-.52,0);knees.push(knee);
+    localCapsule(knee,.108,.38,pants,0,-.215,.005);
+    localBox(knee,.16,.34,.035,M.navyMid,0,-.22,-.102,{castShadow:false});
+    localCapsule(knee,.085,.16,player?M.cream: pants,0,-.44,0);
+    localBox(knee,.29,.145,.46,bootMat,0,-.56,-.075);
+    localBox(knee,.30,.045,.47,soleMat,0,-.635,-.075);
+    for(let stud=0;stud<4;stud++)localBox(knee,.045,.045,.055,M.black,-.10+stud*.065,-.67,-.21,{castShadow:false});
   }
-  localBox(g,.56,.08,.33,kind==='player'?M.copper:M.black,0,.85,0,{castShadow:false});
-  const model={group:g,arms,legs,kind,phase:characterAnimations.length*1.37,name};
-  characterAnimations.push(model);scene.add(g);return model;
+  // Small fabric seams and a rear nameplate provide detail when players turn away from camera.
+  if(player){
+    localBox(torso,.48,.045,.03,M.copperBright,0,.47,.29,{castShadow:false});
+    localBox(torso,.28,.055,.026,M.cream,0,.39,.307,{castShadow:false});
+  }
+  const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0};
+  characterAnimations.push(model);scene.add(group);return model;
 }
 // Coordinators and one player/staff group at the field. Each character gets unique features.
 const characters=[];
@@ -578,7 +631,7 @@ function buildGameTeams(){
  for(const [team,groups,color] of defs){
   const makeUnit=(unit)=>groups[unit].map((r,i)=>{
    const [name,number,role,rating,skin,hair,hairStyle]=r;
-   const model=makeCharacter({name,x:0,z:0,kind:'player',helmet:true,number,teamColor:color,skin,hair,hairStyle,scale:['OL','DL'].includes(role)?1.05:1,rotation:0});
+   const model=makeCharacter({name,x:0,z:0,kind:'player',helmet:true,number,teamColor:color,skin,hair,hairStyle,position:role,scale:['OL','DL'].includes(role)?1.05:1,rotation:0});
    model.group.visible=false;
    return {team,name,number,role,rating,model,plan:null,pos:new THREE.Vector3(),isRunning:false};
   });
@@ -714,8 +767,24 @@ function updateScrimmage(t){
   const eased=p*p*(3-2*p);
   const offense=scrim.teams[scrim.offense].offense,defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
   for(const pl of [...offense,...defense]){
-    if(!pl.plan)continue;pl.model.gameRunning=true;const point=pathAt(pl.plan,p);pl.model.group.position.x=point.x;pl.model.group.position.z=point.z;
-    const step=pl.isRunning?Math.sin(t*13+(pl.number%7))*.45:0;pl.model.legs.forEach((leg,i)=>leg.rotation.x=step*(i===0?1:-1));pl.model.arms.forEach((arm,i)=>arm.rotation.x=-step*(i===0?1:-1)*.65);
+    if(!pl.plan)continue;
+    const model=pl.model;model.gameRunning=true;
+    const point=pathAt(pl.plan,p);
+    const before=pathAt(pl.plan,Math.max(0,p-.025)),after=pathAt(pl.plan,Math.min(1,p+.025));
+    const dx=after.x-before.x,dz=after.z-before.z;
+    model.group.position.x=point.x;model.group.position.z=point.z;
+    if(Math.hypot(dx,dz)>.035){
+      const facing=Math.atan2(-dx,-dz);
+      let delta=Math.atan2(Math.sin(facing-model.group.rotation.y),Math.cos(facing-model.group.rotation.y));
+      model.group.rotation.y+=delta*.24;
+    }
+    if(pl.role==='OL')model.action='block';
+    else if(pl.role==='DL')model.action='rush';
+    else if(pl.role==='QB')model.action=(scrim.outcome.kind!=='run'&&p>.22&&p<.49)?'throw':'dropback';
+    else if(pl.role==='RB'&&scrim.outcome.kind==='run')model.action='carry';
+    else if(scrim.throwTarget===pl&&p>.72)model.action='catch';
+    else if(['CB','S','LB'].includes(pl.role))model.action='pursuit';
+    else model.action='route';
   }
   const qb=offense.find(q=>q.role==='QB');
   if(scrim.outcome.kind==='run'){
@@ -841,12 +910,55 @@ function updateInteraction(){
   if(z<-27&&scrim.active)$('location').textContent='PRACTICE FIELD';else if(x>5.5&&z>0)$('location').textContent='HEAD COACH OFFICE';else if(x<-5.5&&z>0)$('location').textContent='COACHES FILM ROOM';else if(x<-5.5&&z<=0)$('location').textContent='PLAYER LOCKER ROOM';else if(x>5.5&&z<=0)$('location').textContent='PERFORMANCE CENTER';else $('location').textContent='TRAINING FACILITY';
 }
 
-// Gentle idle and warm-up animations keep characters from looking frozen.
-function animateCharacters(t){for(const c of characterAnimations){if(!c.group.visible)continue;const warm=c.kind==='player';c.group.position.y=Math.sin(t*1.7+c.phase)*.012;if(warm&&c.gameRunning){c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*11+c.phase+i*Math.PI)*.48);c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+c.phase+i*Math.PI)*.52);}else if(warm){c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*2.3+c.phase+i*Math.PI)*.13);c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*2.3+c.phase+i*Math.PI)*.08);}else{c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.25+c.phase+i)*.035);}}}
+// Layered animation: natural idle breathing, sprint cycles, blocking, throwing, catching and pursuit.
+function animateCharacters(t){
+ for(const c of characterAnimations){
+  if(!c.group.visible)continue;
+  const phase=t*11.6+c.phase,run=Math.sin(phase),runOpp=Math.sin(phase+Math.PI);
+  c.group.position.y=c.baseY+(c.gameRunning?Math.max(0,Math.sin(phase*2))*.025:Math.sin(t*1.7+c.phase)*.008);
+  if(c.kind==='player'&&c.gameRunning){
+   c.torso.rotation.x=0;c.torso.rotation.z=0;
+   c.legs.forEach((leg,i)=>leg.rotation.x=run*(i===0?1:-1)*.48);
+   c.knees.forEach((k,i)=>k.rotation.x=Math.max(0,run*(i===0?1:-1))*.62);
+   c.arms.forEach((arm,i)=>{arm.rotation.x=-run*(i===0?1:-1)*.38;arm.rotation.z=(i===0?-.10:.10);});
+   c.elbows.forEach((el,i)=>{el.rotation.x=.18+Math.max(0,run*(i===0?1:-1))*.32;});
+   if(c.action==='block'){
+    c.torso.rotation.x=-.13;c.legs.forEach((l,i)=>l.rotation.x=i===0?-.12:.10);
+    c.arms.forEach((a,i)=>{a.rotation.x=-.82;a.rotation.z=i===0?-.28:.28;});
+    c.elbows.forEach(e=>e.rotation.x=-.42);
+   }else if(c.action==='rush'||c.action==='pursuit'){
+    c.torso.rotation.x=.08;c.arms.forEach((a,i)=>a.rotation.x=-run*(i===0?1:-1)*.52);
+   }else if(c.action==='carry'){
+    c.torso.rotation.x=.12;c.arms[0].rotation.x=-.95;c.arms[0].rotation.z=-.35;c.elbows[0].rotation.x=-.55;
+    c.arms[1].rotation.x=.40;c.elbows[1].rotation.x=.22;
+   }else if(c.action==='throw'){
+    c.torso.rotation.y=.16;c.torso.rotation.x=-.06;
+    c.arms[1].rotation.x=-1.35;c.arms[1].rotation.z=-.48;c.elbows[1].rotation.x=-1.0;
+    c.arms[0].rotation.x=-.38;c.elbows[0].rotation.x=-.3;
+   }else if(c.action==='catch'){
+    c.arms.forEach((a,i)=>{a.rotation.x=-1.12;a.rotation.z=i===0?-.34:.34;});
+    c.elbows.forEach(e=>e.rotation.x=-.36);c.torso.rotation.x=-.05;
+   }else if(c.action==='dropback'){
+    c.arms[1].rotation.x=-.42;c.arms[1].rotation.z=-.12;c.elbows[1].rotation.x=-.62;
+   }
+  }else if(c.kind==='player'){
+   c.torso.rotation.x=0;c.torso.rotation.z=0;
+   c.legs.forEach(l=>l.rotation.x=Math.sin(t*2.2+c.phase)*.025);
+   c.knees.forEach(k=>k.rotation.x=0);
+   c.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*2.0+c.phase+i*Math.PI)*.045;a.rotation.z=i===0?-.08:.08;});
+   c.elbows.forEach(e=>e.rotation.x=.08);
+  }else{
+   // Coaches breathe naturally and shift their weight slightly while watching practice.
+   c.torso.rotation.x=Math.sin(t*1.15+c.phase)*.012;
+   c.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*1.25+c.phase+i)*.025;a.rotation.z=i===0?-.10:.10;});
+   c.elbows.forEach(e=>e.rotation.x=.12);
+  }
+ }
+}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updateScrimmage(clock.elapsedTime);renderer.render(scene,camera);}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
 </script>
-<!-- V9: first-person sideline play sheet, interior doors, fan-free practice field. -->
+<!-- V10: detailed modular player models and football-specific movement animations. -->
 </body>
 </html>
