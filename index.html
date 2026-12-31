@@ -1137,7 +1137,9 @@ function setupPlayAnimation(playName){
  scrim.ballMode=runPlay?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='sack'?'sack':'incomplete';
  scrim.ballStart={x:0,z:line};scrim.ballTarget={x:qbStart.x,z:qbStart.z};
  $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';
- $('gameStatus').textContent=userOnOffense?`${call} vs ${defenseCall} · assignments set, ball snapped`:`Riveters ${call} against your ${defenseCall}`;
+ $('gameStatus').textContent=userOnOffense?`${call} vs ${defenseCall} · ball snapped — play in progress`:`Riveters ${call} against your ${defenseCall}`;
+ // V17 FIX: mark the snap live so updateScrimmage advances player paths and the ball.
+ scrim.running=true;
 }
 
 function snapPlay(){if(!scrim.active||scrim.running)return;setupPlayAnimation(chosenPlay);scrim.playIndex++;}
