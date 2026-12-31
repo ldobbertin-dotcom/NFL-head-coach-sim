@@ -1069,7 +1069,7 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,quarterLengthSeconds:300,clock:300,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:27.8,firstHalfReceiver:null,secondHalfReceiver:null,coinTossWinner:null};
+const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,quarterLengthSeconds:300,clock:300,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:27.8,firstHalfReceiver:null,secondHalfReceiver:null,coinTossWinner:null,tackleState:null};
 const teamRosters={
  forge:{
   offense:[
@@ -1799,7 +1799,7 @@ function setFormation(){
  offense.forEach((pl,i)=>{
   const slot=offSlots[i],[x,off]=offMap[slot],z=line+dir*off;
   pl.slot=slot;pl.role=['OL','OL','OL','OL','OL','TE','WR','WR','WR','QB','RB'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
  });
  const defCall=scrim.activeDefenseCall||(scrim.offense==='forge'?chooseCpuDefenseCall():chosenPlay);
  const isGoalLine=defCall==='Goal Line';
@@ -1817,7 +1817,7 @@ function setFormation(){
  defense.forEach((pl,i)=>{
   const slot=defSlots[i],[x,off]=defMap[slot],depth=Math.max(.95,Math.abs(off)),z=line+dir*depth;
   pl.slot=slot;pl.role=['DL','DL','DL','DL','LB','LB','LB','CB','CB','S','S'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=backDir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=backDir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
  });
  // Exactly 22 active players: reserves remain off the practice field.
  const bench=scrim.teams[scrim.offense].defense.concat(scrim.teams[scrim.offense==='forge'?'riveters':'forge'].offense);
@@ -1832,6 +1832,59 @@ function pathAt(path,p){
  const last=path[path.length-1];return {x:last[1],z:last[2]};
 }
 function setPlan(pl,path,turnTo){pl.plan=path;pl.turnTo=turnTo;pl.isRunning=true;pl.model.gameRunning=true;}
+
+// V25: visible tackle resolution. A selected defender closes to the carrier,
+// makes contact, and the carrier is stopped/falls before the play is recorded.
+function scheduleTackle(carrier,defenders,result,isPass=false){
+ if(!carrier||!carrier.plan||!defenders?.length)return null;
+ const original=carrier.plan.map(p=>p.slice());
+ const sample=isPass ? 0.89 : 0.72;
+ const meeting=pathAt(original,sample);
+ let tackler=null,bestDist=Infinity;
+ for(const defender of defenders){
+  if(!defender||defender.team===carrier.team||defender===carrier)continue;
+  const pos=defender.model.group.position;
+  const dist=Math.hypot(pos.x-meeting.x,pos.z-meeting.z);
+  const ratingPenalty=((carrier.rating||80)-(defender.rating||80))*.018;
+  const score=dist+ratingPenalty;
+  if(score<bestDist){bestDist=score;tackler=defender;}
+ }
+ if(!tackler)return null;
+ const tackleRating=tackler.rating||80,carrierRating=carrier.rating||80;
+ const successChance=THREE.MathUtils.clamp(.81+(tackleRating-carrierRating)*.009,.64,.94);
+ const success=Math.random()<successChance;
+ const contactProgress=isPass ? 0.965 : THREE.MathUtils.clamp(.60+bestDist*.011,.66,.86);
+ const contact=pathAt(original,contactProgress);
+ const start=tackler.model.group.position.clone();
+ const side=start.x<=contact.x?-1:1;
+ const contactX=THREE.MathUtils.clamp(contact.x+side*.36,-23.4,23.4);
+ const contactZ=contact.z+scrim.direction*.16;
+ const midP=Math.max(.25,contactProgress*.62);
+ const midX=start.x+(contactX-start.x)*.64;
+ const midZ=start.z+(contactZ-start.z)*.64;
+ if(success){
+  setPlan(tackler,[[0,start.x,start.z],[midP,midX,midZ],[contactProgress,contactX,contactZ],[1,contactX,contactZ]]);
+  tackler.pursueCarrier=false;tackler.coverTarget=null;tackler.zoneDrop=false;tackler.breakTarget=null;
+  // Truncate the runner's route at the contact point so forward progress stops at the tackle.
+  const stopped=original.filter(p=>p[0]<contactProgress);
+  if(!stopped.length||stopped[0][0]!==0)stopped.unshift([0,original[0][1],original[0][2]]);
+  stopped.push([contactProgress,contact.x,contact.z],[1,contact.x,contact.z]);
+  carrier.plan=stopped;
+  result.gain=Math.round((contact.z-scrim.lineZ)/scrim.direction/.85);
+  if(result.kind==='run')result.description=`${carrier.name} is wrapped up by ${tackler.name} for ${result.gain} yards.`;
+  else result.description=`${carrier.name} catches the pass and is brought down by ${tackler.name} for ${result.gain} yards.`;
+  result.tackler=tackler;
+ }else{
+  // Missed tackle: defender overruns the runner and the original play continues.
+  const missX=contact.x+side*1.9,missZ=contact.z+scrim.direction*1.0;
+  setPlan(tackler,[[0,start.x,start.z],[midP,midX,midZ],[contactProgress,missX,missZ],[1,missX,missZ+scrim.direction*1.2]]);
+  tackler.model.action='tackleMiss';
+  result.description += ` ${tackler.name} misses the tackle.`;
+  result.tackler=null;
+ }
+ scrim.tackleState={carrier,tackler,success,contactProgress,startProgress:Math.max(.18,contactProgress-.23),contact:{x:contact.x,z:contact.z},contactX,contactZ};
+ return scrim.tackleState;
+}
 function targetEnd(x,z,dx,dz){return [x+dx,z+dz];}
 function receiverRoute(call,index,startX,startZ,dir){
  const outside=index===0||index===2,inside=index===1||index===3;
@@ -2059,6 +2112,7 @@ function setupPlayAnimation(playName){
    setPlan(pl,[[0,st.x,st.z],[.42,st.x+(zp.x-st.x)*.55,st.z+dir*2.2],[1,zp.x,zp.z]]);
  });
 
+ scrim.tackleState=null;
  if(runPlay){
    scrim.carrier=carrier;scrim.throwTarget=null;scrim.interceptor=null;
    const chasePlayers=[...coverage,...dl.filter(p=>p!==result.tackler)];
@@ -2078,10 +2132,13 @@ function setupPlayAnimation(playName){
    });
    if(result.kind==='complete')result.tackler=nearestCoverageTo(pathAt(target.plan,.88));
  }
+ if((result.kind==='run'||result.kind==='complete')&&scrim.carrier){
+   scheduleTackle(scrim.carrier,coverage,result,result.kind==='complete');
+ }
 
  scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;
  scrim.outcome=result;
- scrim.playDuration=runPlay?5.0:(result.kind==='sack'?4.2:5.65);
+ scrim.playDuration=runPlay?5.65:(result.kind==='sack'?4.75:6.15);
  scrim.playTime=clock.elapsedTime;scrim.lastUpdate=scrim.playTime;
  scrim.ballMode=runPlay?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='sack'?'sack':'incomplete';
  scrim.ballStart={x:0,z:line};scrim.ballTarget={x:qbStart.x,z:qbStart.z};
@@ -2091,7 +2148,7 @@ function setupPlayAnimation(playName){
  scrim.running=true;
 }
 
-function snapPlay(){if(!scrim.active||scrim.running||scrim.breakActive||scrim.gameOver)return;setupPlayAnimation(chosenPlay);scrim.playIndex++;scrim.playClock=40;}
+function snapPlay(){if(!scrim.active||scrim.running||scrim.breakActive||scrim.gameOver)return;scrim.tackleState=null;setupPlayAnimation(chosenPlay);scrim.playIndex++;scrim.playClock=40;}
 function updateScrimmage(t){
  if(!scrim.active||!scrim.running)return;
  const p=THREE.MathUtils.clamp((t-scrim.playTime)/scrim.playDuration,0,1);
@@ -2138,6 +2195,11 @@ function updateScrimmage(t){
   else if(pl.coverTarget||pl.pursueCarrier||pl.zoneDrop||pl.breakTarget)model.action='pursuit';
   else model.action='route';
   if(p>.94&&pl===scrim.outcome.tackler)model.action='tackle';
+  const ts=scrim.tackleState;
+  if(ts?.success){
+   if(pl===ts.carrier)model.action=p<ts.contactProgress-.07?'carry':p<ts.contactProgress+.08?'hit':'fall';
+   if(pl===ts.tackler)model.action=p<ts.startProgress?'pursuit':p<ts.contactProgress-.045?'tackleApproach':'wrap';
+  }
  }
  const qb=offense.find(q=>q.role==='QB');
  const getPos=(player,progress)=>player?.plan?pathAt(player.plan,progress):{x:player?.model.group.position.x||0,z:player?.model.group.position.z||scrim.lineZ};
@@ -2178,6 +2240,8 @@ function updateScrimmage(t){
  }else{
    attach(qb,.18);
  }
+ const tackle=scrim.tackleState;
+ if(tackle?.success&&p>=tackle.contactProgress+.055){ball.position.set(tackle.contact.x+.28,.20,tackle.contact.z);}
  ball.rotation.x+=.12;ball.rotation.z+=.04;
  if(p>=1)finishPlay();
 }
@@ -2206,7 +2270,8 @@ function goalLineFor(direction){return direction===-1?-119:-34;}
 function yardsToGoal(z,direction){return Math.max(1,Math.ceil(Math.abs(goalLineFor(direction)-z)/.85));}
 function finishPlay(){
  scrim.running=false;
- for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){pl.model.gameRunning=false;pl.plan=null;pl.coverTarget=null;pl.pursueCarrier=false;pl.zoneDrop=false;pl.breakTarget=null;pl.blockTarget=null;pl.rushTarget=null;}
+ for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){pl.model.gameRunning=false;pl.plan=null;pl.coverTarget=null;pl.pursueCarrier=false;pl.zoneDrop=false;pl.breakTarget=null;pl.blockTarget=null;pl.rushTarget=null;pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;}
+ scrim.tackleState=null;
  const result=scrim.outcome,oldLine=scrim.lineZ,oldDown=scrim.down,oldToGo=scrim.toGo;
  let changePossession=false,turnoverSpot=oldLine,touchdown=false;
  if(result.kind==='interception'){
@@ -2325,7 +2390,7 @@ function startScrimmage(){
  scrim.isSeasonGame=!!pendingSeasonGame;scrim.gameOver=false;
  if(scrim.isSeasonGame&&activeSeasonFixture){scrim.opponentTeamId=activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home;}else{scrim.opponentTeamId='icr';}
  buildGameTeams();buildGameSidelines(scrim.opponentTeamId);pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
- scrim.active=true;scrim.running=false;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.quarterLengthSeconds||300;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.firstHalfReceiver=null;scrim.secondHalfReceiver=null;scrim.coinTossWinner=null;scrim.activeDefenseCall=chooseCpuDefenseCall();
+ scrim.active=true;scrim.running=false;scrim.tackleState=null;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.quarterLengthSeconds||300;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.firstHalfReceiver=null;scrim.secondHalfReceiver=null;scrim.coinTossWinner=null;scrim.activeDefenseCall=chooseCpuDefenseCall();
  closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent=scrim.isSeasonGame?'FOUNDRY FIELD · SIDELINE':'PRACTICE SIDELINE';
  gameDayRoot.visible=scrim.isSeasonGame;sidelineRoot.visible=scrim.isSeasonGame;practiceFenceGroup.visible=!scrim.isSeasonGame;setGameDayBoard(scrim.isSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home):null);
  scrim.cameraSide=(scrim.isSeasonGame&&activeSeasonFixture&&activeSeasonFixture.home!=='forge')?-1:1;scrim.cameraX=27.8;
@@ -2432,11 +2497,11 @@ function updateInteraction(){
 function animateCharacters(t){
  for(const c of characterAnimations){
   if(!c.group.visible)continue;
-  const phase=t*11.6+c.phase,run=Math.sin(phase),runOpp=Math.sin(phase+Math.PI);
+  const phase=t*13.2+c.phase,run=Math.sin(phase),runOpp=Math.sin(phase+Math.PI);
   c.group.position.y=c.baseY+(c.gameRunning?Math.max(0,Math.sin(phase*2))*.025:Math.sin(t*1.7+c.phase)*.008);
   if(c.kind==='player'&&c.gameRunning){
-   c.torso.rotation.x=0;c.torso.rotation.z=0;
-   c.legs.forEach((leg,i)=>leg.rotation.x=run*(i===0?1:-1)*.48);
+   c.torso.rotation.x=.10+Math.max(0,run)*.045;c.torso.rotation.z=Math.sin(phase*.5+c.phase)*.025;
+   c.legs.forEach((leg,i)=>leg.rotation.x=run*(i===0?1:-1)*.58);
    c.knees.forEach((k,i)=>k.rotation.x=Math.max(0,run*(i===0?1:-1))*.62);
    c.arms.forEach((arm,i)=>{arm.rotation.x=-run*(i===0?1:-1)*.38;arm.rotation.z=(i===0?-.10:.10);});
    c.elbows.forEach((el,i)=>{el.rotation.x=.18+Math.max(0,run*(i===0?1:-1))*.32;});
@@ -2446,6 +2511,28 @@ function animateCharacters(t){
     c.elbows.forEach(e=>e.rotation.x=-.42);
    }else if(c.action==='rush'||c.action==='pursuit'){
     c.torso.rotation.x=.08;c.arms.forEach((a,i)=>a.rotation.x=-run*(i===0?1:-1)*.52);
+   }else if(c.action==='block'){
+    const handFight=Math.sin(t*8+c.phase)*.13;
+    c.torso.rotation.x=-.18+Math.sin(t*4+c.phase)*.035;
+    c.legs.forEach((l,i)=>{l.rotation.x=(i===0?-.10:.12)+Math.sin(t*7+c.phase+i)*.08;});
+    c.knees.forEach((k,i)=>k.rotation.x=.18+Math.max(0,Math.sin(t*7+c.phase+i))*.18);
+    c.arms.forEach((a,i)=>{a.rotation.x=-.72+handFight*(i===0?1:-1);a.rotation.z=i===0?-.30:.30;});
+    c.elbows.forEach((e,i)=>{e.rotation.x=-.48+Math.sin(t*8+c.phase+i)*.12;});
+   }else if(c.action==='tackleApproach'){
+    c.torso.rotation.x=-.32;c.legs.forEach((l,i)=>l.rotation.x=i===0?-.55:.38);
+    c.knees.forEach((k,i)=>k.rotation.x=i===0?.72:.12);
+    c.arms.forEach((a,i)=>{a.rotation.x=-1.20;a.rotation.z=i===0?-.32:.32;});
+    c.elbows.forEach(e=>e.rotation.x=-.72);
+   }else if(c.action==='wrap'){
+    c.torso.rotation.x=-.42;c.torso.rotation.z=.10;
+    c.arms.forEach((a,i)=>{a.rotation.x=-1.35;a.rotation.z=i===0?-.50:.50;});
+    c.elbows.forEach(e=>e.rotation.x=-.95);
+    c.legs.forEach((l,i)=>l.rotation.x=i===0?-.28:.42);
+   }else if(c.action==='brace'||c.action==='hit'){
+    c.torso.rotation.x=c.action==='hit'?.42:-.20;c.torso.rotation.z=.14;
+    c.arms.forEach((a,i)=>{a.rotation.x=c.action==='hit'?.72:-.45;a.rotation.z=i===0?-.38:.38;});
+    c.elbows.forEach(e=>e.rotation.x=-.25);
+    c.legs.forEach((l,i)=>l.rotation.x=i===0?-.48:.62);
    }else if(c.action==='carry'){
     c.torso.rotation.x=.12;c.arms[0].rotation.x=-.95;c.arms[0].rotation.z=-.35;c.elbows[0].rotation.x=-.55;
     c.arms[1].rotation.x=.40;c.elbows[1].rotation.x=.22;
@@ -2477,7 +2564,35 @@ function animateCharacters(t){
    c.arms.forEach((a,i)=>{a.rotation.x=Math.sin(t*1.25+c.phase+i)*.025;a.rotation.z=i===0?-.10:.10;});
    c.elbows.forEach(e=>e.rotation.x=.12);
   }
- }
+  // A successful tackle visibly takes the runner to the turf. The root rotates
+  // around the feet so the whole body falls, rather than only posing the arms.
+  const ts=scrim.tackleState;
+  if(c.kind==='player'&&ts?.success&&scrim.running&&c===ts.carrier.model){
+   const impactAt=scrim.playTime+ts.contactProgress*scrim.playDuration;
+   const fall=THREE.MathUtils.clamp((t-impactAt)/.34,0,1);
+   if(t>=impactAt){
+    c.group.rotation.x=scrim.direction*1.18*fall;
+    c.group.rotation.z=.16*fall;
+    c.group.position.y=Math.max(.035,.18*(1-fall));
+    c.torso.rotation.x=-.24;c.torso.rotation.z=.10;
+    c.arms.forEach((a,i)=>{a.rotation.x=-.55+fall*.75;a.rotation.z=i===0?-.62:.62;});
+    c.elbows.forEach(e=>e.rotation.x=-.42);
+    c.legs.forEach((l,i)=>l.rotation.x=i===0?-.72:.58);
+    c.knees.forEach((k,i)=>k.rotation.x=.72);
+   }
+  }
+  // Quarterback sacks use the same fall response even when the ball carrier is the QB.
+  if(c.kind==='player'&&scrim.running&&scrim.outcome?.kind==='sack'&&scrim.outcome.target?.model===c){
+   const impactAt=scrim.playTime+.79*scrim.playDuration;
+   const fall=THREE.MathUtils.clamp((t-impactAt)/.30,0,1);
+   if(t>=impactAt){
+    c.group.rotation.x=scrim.direction*1.12*fall;c.group.rotation.z=-.12*fall;
+    c.group.position.y=Math.max(.035,.18*(1-fall));
+    c.torso.rotation.x=-.25;c.arms.forEach((a,i)=>{a.rotation.x=-.62;a.rotation.z=i===0?-.6:.6;});
+    c.legs.forEach((l,i)=>l.rotation.x=i===0?-.68:.5);c.knees.forEach(k=>k.rotation.x=.7);
+   }
+  }
+ } 
 }
 function updateGameSidelineCamera(dt){
  if(!scrim.active)return;
