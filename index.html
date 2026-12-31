@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V34</title>
+<title>NFL HEAD COACH — Milwaukee Forge V35</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -157,7 +157,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V34</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V35</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -822,20 +822,23 @@ function addCoachGear(rig,bones,cfg){
   // V33: the old full torus was rotated into a horizontal ring through the skull.
   // Use a half-arc in the head's upright XY plane, from ear to ear over the crown.
   const headset=makeImportedMat(0x151d25,.43,.13);
+  // V35 placement correction: the GLB Head bone sits low in the skull. In its
+  // local space the ear line is around y=.09 and the crown reaches y=.223.
+  // Keep the headset size unchanged; raise the entire assembly to those landmarks.
   const band=new THREE.Mesh(new THREE.TorusGeometry(.124,.009,8,28,Math.PI),headset);
-  band.position.set(0,.038,.008);
+  band.position.set(0,.098,.008);
   band.castShadow=true;band.receiveShadow=true;bones.head.add(band);
   for(const side of [-1,1]){
     const cup=new THREE.Mesh(new THREE.BoxGeometry(.038,.082,.058),headset);
-    cup.position.set(side*.128,-.037,.008);
+    cup.position.set(side*.104,.096,.008);
     cup.castShadow=true;cup.receiveShadow=true;bones.head.add(cup);
     const pad=new THREE.Mesh(new THREE.BoxGeometry(.009,.056,.042),makeImportedMat(0x303b45,.8,.02));
-    pad.position.set(side*.151,-.037,.008);bones.head.add(pad);
+    pad.position.set(side*.126,.096,.008);bones.head.add(pad);
   }
-  // Boom mic sits just off the left ear and angles toward the mouth, in front of the face.
-  localRod(bones.head,[-.148,-.045,-.012],[-.126,-.091,-.094],.0045,headset);
+  // Boom mic starts beside the left ear and slopes forward/down toward the mouth.
+  localRod(bones.head,[-.126,.074,-.012],[-.112,.034,-.105],.0045,headset);
   const micTip=new THREE.Mesh(new THREE.SphereGeometry(.007,10,8),headset);
-  micTip.position.set(-.126,-.091,-.094);bones.head.add(micTip);
+  micTip.position.set(-.112,.034,-.105);bones.head.add(micTip);
 }
 function applyImportedHumanModel(model){
   if(!importedHumanTemplate||!cloneSkinnedScene||model.importedRig)return false;
@@ -1005,10 +1008,13 @@ function makeCharacter(config){
     if(config.hairStyle==='short')localSphere(headGroup,.22,hair,0,-.005,.11,1.02,.8,.8);
     else if(config.hairStyle==='fade')for(const side of [-1,1])localSphere(headGroup,.11,hair,side*.2,.035,0,.5,.75,.85);
     else if(config.hairStyle==='curly')for(let i=0;i<10;i++){const a=i*Math.PI*2/10;localSphere(headGroup,.065,hair,Math.cos(a)*.17,.15,Math.sin(a)*.17,.95,.9,.95);}
-    // Headset cups, top band and boom mic.
+    // V35: keep the existing headband size, but align its ear cups with the
+    // actual ear height. The old y=-.027 placed them below the jaw line.
     const band=new THREE.Mesh(new THREE.TorusGeometry(.215,.018,8,28,Math.PI),M.black);band.position.set(0,.038,.008);headGroup.add(band);
-    for(const side of [-1,1])localBox(headGroup,.052,.09,.067,M.black,side*.218,-.027,.008,{castShadow:true});
-    const mic=localCapsule(headGroup,.009,.112,M.black,-.218,-.068,-.098);mic.rotation.z=.62;
+    for(const side of [-1,1])localBox(headGroup,.052,.09,.067,M.black,side*.218,.018,.008,{castShadow:true});
+    // Mic boom runs from the raised left ear cup toward the mouth, outside the cheek.
+    localRod(headGroup,[-.218,.018,-.018],[-.125,-.085,-.215],.009,M.black);
+    localSphere(headGroup,.011,M.black,-.125,-.085,-.215);
   }else{
     // Two-piece helmet shell, crown stripe, ear pads and a multi-bar metal facemask.
     const helmet=mat(teamColor,.32,.16),mask=mat(0xc4cbd0,.34,.58),helmetDark=mat(0x1d2a37,.42,.2);
