@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V10</title>
+<title>NFL HEAD COACH — Milwaukee Forge V11</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -25,10 +25,10 @@
 #sheetHint b{color:#f6d7ad}
 #sheetHint.visible{display:block}
 
-/* V10: clean in-view call sheet. No hand or arm is rendered yet. */
+/* V11: in-view call sheet. No hand or arm is rendered yet. */
 #heldSheetUI{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;}
 #heldSheetUI.visible{display:block}
-#heldClipboard{position:absolute;left:50%;bottom:2.0vh;transform:translateX(-50%);width:min(448px,calc(100vw - 34px));height:min(620px,70vh);padding:12px;background:linear-gradient(135deg,#344b60,#1d3043);border:4px solid #172633;border-radius:10px;box-shadow:0 24px 55px #0009, inset 0 0 0 2px #8e9ba4;pointer-events:auto;z-index:2;}
+#heldClipboard{position:absolute;left:50%;bottom:1.2vh;transform:translateX(-50%);width:min(480px,calc(100vw - 28px));height:min(760px,82vh);padding:12px;background:linear-gradient(135deg,#344b60,#1d3043);border:4px solid #172633;border-radius:10px;box-shadow:0 24px 55px #0009, inset 0 0 0 2px #8e9ba4;pointer-events:auto;z-index:2;}
 #heldSheetPaper{height:100%;overflow:auto;background:#f7f5ee;color:#243447;border:1px solid #c9c5b9;border-radius:4px;padding:12px 13px 10px;box-shadow:inset 0 0 15px #d7d2c6;}
 .sheet-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:3px solid #b87545;padding:3px 2px 9px;margin-bottom:8px;}
 .sheet-head strong{display:block;font-size:14px;letter-spacing:1.1px;color:#1d344b;}
@@ -38,7 +38,7 @@
 .sheet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 1px 7px;}
 .sheet-section{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#9b613d;}
 .sheet-toggle{border:1px solid #9aa8af;background:#e8edf0;color:#29445f;border-radius:4px;padding:6px 8px;font-size:9px;font-weight:900;cursor:pointer;}
-.sheet-play{display:flex;width:100%;align-items:center;gap:9px;min-height:61px;margin:6px 0;padding:6px 8px;text-align:left;border:1px solid #c7cdd0;border-radius:5px;background:#fffefa;color:#25384a;cursor:pointer;}
+.sheet-play{display:flex;width:100%;align-items:center;gap:9px;min-height:55px;margin:5px 0;padding:6px 8px;text-align:left;border:1px solid #c7cdd0;border-radius:5px;background:#fffefa;color:#25384a;cursor:pointer;}
 .sheet-play:hover{background:#f2e5d6;border-color:#b87545;}
 .sheet-play.selected{background:#f8e9d9;border:2px solid #b87545;padding:5px 7px;}
 .sheet-num{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;background:#294762;color:#fff;font-size:12px;font-weight:900;}
@@ -51,7 +51,7 @@
 
 .sheet-help{position:absolute;left:50%;bottom:1.1vh;transform:translateX(-50%);padding:6px 10px;border-radius:4px;background:#172b3edc;color:#fff;font-size:9px;letter-spacing:.4px;white-space:nowrap;pointer-events:none;z-index:4;}
 #sheetHint{display:none!important}
-@media(max-width:650px){#heldClipboard{height:68vh;width:calc(100vw - 24px);bottom:2vh;padding:9px}.sheet-diagram{width:82px;flex-basis:82px}.sheet-help{font-size:8px}}
+@media(max-width:650px){#heldClipboard{height:78vh;width:calc(100vw - 24px);bottom:1vh;padding:9px}.sheet-diagram{width:82px;flex-basis:82px}.sheet-help{font-size:8px}}
 
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:18px}#controls{font-size:9px;max-width:175px}}
 
@@ -66,6 +66,20 @@
 #gameStatus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:rgba(28,49,69,.84);font-size:11px;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
 #gamePlayHint{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:6px;font-size:10px;line-height:1.6}
 @media(max-width:700px){#gameScore{min-width:255px;font-size:10px}#gameScore .teams{font-size:14px}#gameControls{max-width:calc(100vw - 20px);right:10px;bottom:10px}#gameStatus{bottom:78px;font-size:10px}#gameSituation{top:78px;left:10px}}
+
+
+/* V11 coaches-room meeting dialogue */
+.meeting-table{display:grid;grid-template-columns:185px 1fr;gap:13px;margin:18px 0 10px;align-items:stretch}
+.meeting-nameplate{display:flex;flex-direction:column;justify-content:flex-end;min-height:145px;padding:14px;border-radius:7px;background:linear-gradient(150deg,#5c7790,#263e55);border:1px solid #ffffff28;font-size:15px;font-weight:900;color:#fff;box-shadow:inset 0 -35px 60px #0b1824a0}
+.meeting-nameplate small{display:block;color:#f6d7ad;font-size:9px;letter-spacing:1.1px;margin-top:6px}
+.meeting-dialogue{padding:16px;border-radius:7px;background:#172c40;border:1px solid #ffffff25;display:flex;flex-direction:column;justify-content:center}
+.dialogue-tag{font-size:9px;letter-spacing:1.5px;font-weight:900;color:#f6d7ad}
+.meeting-dialogue p{font-size:13px;line-height:1.7;color:#f3f5f6;margin:10px 0 0}
+.meeting-progress{display:flex;gap:6px;margin:13px 0}.meeting-progress span{height:4px;flex:1;border-radius:4px;background:#ffffff25}.meeting-progress span.done{background:#d69a68}
+.meeting-choice{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;margin:7px 0;padding:12px 14px;border:1px solid #ffffff2c;border-radius:6px;background:#ffffff0b;color:#fff;cursor:pointer;font-size:12px}
+.meeting-choice:hover{background:#ffffff18;border-color:#d69a68}.meeting-choice span{font-size:20px;color:#f6d7ad}
+.meeting-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.meeting-summary div{padding:12px;border-radius:6px;background:#ffffff0b;border:1px solid #ffffff20}.meeting-summary small{display:block;font-size:8px;letter-spacing:1px;color:#f6d7ad}.meeting-summary b{display:block;margin-top:8px;font-size:11px;color:#fff;text-transform:capitalize;overflow-wrap:anywhere}
+@media(max-width:600px){.meeting-table{grid-template-columns:1fr}.meeting-nameplate{min-height:65px}.meeting-summary{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -82,7 +96,7 @@
 <div id="sheetHint" aria-hidden="true"><b>PLAY SHEET IN HAND</b><br>Click a play on the clipboard or press <b>1–6</b> to choose it.<br>Press <b>E</b>, <b>TAB</b>, or <b>ESC</b> to put it away.</div>
 <div id="heldSheetUI" aria-hidden="true">
   <div id="heldClipboard"><div id="heldSheetPaper"></div></div>
-  <div class="sheet-help">CLICK A PLAY OR PRESS 1–6 · TAB / E / ESC TO LOWER THE SHEET</div>
+  <div class="sheet-help">CLICK A PLAY OR PRESS 1–9 · TAB / E / ESC TO LOWER THE SHEET</div>
 </div>
 <div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for its first season.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn">ENTER THE FACILITY</button></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. WASD / arrows move · mouse looks · TAB raises your physical play sheet · E interacts.</p></div></div>
 <div id="modal" class="screen" style="display:none"><div id="modalContent" class="panel"></div></div>
@@ -90,14 +104,14 @@
 <div id="gameHUD">
   <div id="gameScore" class="glass"><div class="teams"><span id="forgeScore">MIL 0</span><span>—</span><span id="rivetScore">ICR 0</span></div><small id="gameClock">1ST QUARTER · 15:00</small></div>
   <div id="gameSituation" class="glass"><b id="possessionLabel">MILWAUKEE FORGE BALL</b><br><span id="downLabel">1ST & 10</span><br><span id="fieldPosition">OWN 25</span></div>
-  <div id="gamePlayHint" class="glass">SIDELINE COACH VIEW<br><b>TAB</b> Hold play sheet · <b>1–6</b> Choose · <b>SPACE</b> Snap</div>
+  <div id="gamePlayHint" class="glass">ELEVATED SIDELINE VIEW<br><b>TAB</b> Play sheet · <b>1–9</b> Quick call · <b>SPACE</b> Snap</div>
   <div id="gameControls" class="glass">
     <button id="openGameSheet" class="btn secondary">HOLD PLAY SHEET</button>
     <button id="snapGamePlay" class="btn">SNAP PLAY</button>
     <button id="nextGamePlay" class="btn secondary" style="display:none">NEXT PLAY</button>
     <button id="exitScrimmage" class="btn secondary">EXIT SCRIMMAGE</button>
   </div>
-  <div id="gameStatus" class="glass">Choose a play, then snap the ball.</div>
+  <div id="gameStatus" class="glass">Choose a play sheet call, then snap the ball.</div>
 </div>
 
 <script type="module">
@@ -300,13 +314,49 @@ for(let i=0;i<8;i++){
 }
 table(-13.1,-14.1,6.8,1.25,M.wood,true);for(const x of [-15.3,-13.1,-10.9])chair(x,-16.0,0);
 wallArt('FORGE FOOTBALL',-21.68,4.2,-14.0,Math.PI/2,3.0,1.6);
-// Performance center: weight racks, benches and treatment table on right side.
+// V11 performance center: weight equipment is built from the floor upward, with visible feet and grounded plates.
+const rackSteel=mat(0x87939b,.42,.55),rubber=mat(0x1c252d,.86),chrome=mat(0xb9c4ca,.24,.72),plateAccent=mat(0xc47d49,.48,.25);
 for(let i=0;i<3;i++){
-  const x=9.0+i*4.0;box(2.1,.18,1.65,M.black,x,.8,-14.0,{block:true});
-  box(.13,1.55,.13,M.steel,x-0.9,1.52,-14.0);box(.13,1.55,.13,M.steel,x+.9,1.52,-14.0);box(2.0,.1,.1,M.steel,x,2.18,-14.0);
-  for(const dx of [-1.05,1.05])cylinder(.32,.32,.15,M.black,x+dx,1.82,-14.0,18);
+  const x=9.1+i*4.0, z=-14.0;
+  // Rubber lifting platform and four feet meet the floor (top surface y=0.0).
+  box(2.55,.12,2.0,rubber,x,.06,z,{block:true});
+  for(const dx of [-.95,.95]){
+    box(.14,2.55,.14,rackSteel,x+dx,1.335,z-.42);
+    box(.14,2.55,.14,rackSteel,x+dx,1.335,z+.42);
+    box(.42,.10,.42,rubber,x+dx,.11,z-.42);
+    box(.42,.10,.42,rubber,x+dx,.11,z+.42);
+  }
+  // Crossbar and J-hooks are supported by both uprights.
+  box(2.1,.13,.13,chrome,x,1.92,z-.42);
+  box(.22,.28,.18,plateAccent,x-.93,1.78,z-.42);
+  box(.22,.28,.18,plateAccent,x+.93,1.78,z-.42);
+  // Bench: floor-contact feet, lower frame, then padded top.
+  box(1.35,.12,2.1,rackSteel,x,.37,z+.88);
+  for(const dx of [-.55,.55])for(const dz of [-.82,.82])box(.10,.43,.10,rackSteel,x+dx,.215,z+.88+dz);
+  box(1.4,.30,2.2,M.navyMid,x,.58,z+.88);
+  box(1.50,.12,2.3,cream,x,.79,z+.88);
+  // Plates are stored horizontally on short, visible pegs instead of floating in mid-air.
+  for(const side of [-1,1]){
+    const peg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,12),chrome);peg.rotation.z=Math.PI/2;peg.position.set(x+side*.95,1.32,z+.1);scene.add(peg);
+    for(let j=0;j<2;j++){
+      const plate=new THREE.Mesh(new THREE.CylinderGeometry(.30,.30,.10,20),rubber);plate.rotation.z=Math.PI/2;plate.position.set(x+side*(1.17+j*.13),1.32,z+.1);plate.castShadow=true;scene.add(plate);
+      cylinder(.075,.075,.105,plateAccent,x+side*(1.17+j*.13),1.32,z+.1,12);
+    }
+  }
 }
-box(3.1,.7,1.0,M.navyMid,17.5,1.0,-20.2);box(3.15,.12,1.05,M.cream,17.5,1.4,-20.2);
+// Dumbbells and medicine balls rest on a low floor-level storage tray.
+box(4.2,.16,.72,rackSteel,16.6,.10,-18.3);
+for(let i=0;i<5;i++){
+  const x=15.0+i*.8;
+  cylinder(.12,.12,.38,M.black,x,.31,-18.3,12);
+  cylinder(.23,.23,.12,M.steel,x-.22,.31,-18.3,14);
+  cylinder(.23,.23,.12,M.steel,x+.22,.31,-18.3,14);
+}
+for(const [x,col] of [[9.1,0xb84f46],[11.0,0x3d7896],[12.9,0x78964b]])sphere(.42,mat(col,.72),x,.42,-20.3);
+// Recovery table has four legs that meet the floor and a padded top.
+box(3.0,.16,1.0,M.navyMid,17.4,.86,-21.5,{block:true});
+for(const dx of [-1.25,1.25])for(const dz of [-.35,.35])box(.12,.78,.12,rackSteel,17.4+dx,.39,-21.5+dz);
+box(3.1,.12,1.05,cream,17.4,1.0,-21.5);
 wallArt('TRAIN HARD · PLAY FAST',21.68,4.2,-14.0,-Math.PI/2,3.2,1.6);
 // Plants and trophy console in the central corridor. The corridor remains wide open.
 function plant(x,z){cylinder(.36,.43,.62,mat(0x4c4035),x,.31,z,16);for(let i=0;i<6;i++)sphere(.25,mat(0x42684d),x+Math.cos(i*1.05)*.24,1.0+(i%3)*.11,z+Math.sin(i*1.05)*.24,.7,1.35,.7);}
@@ -316,29 +366,38 @@ box(4.4,.16,1.05,M.navyMid,0,.9,21.8);box(4.1,.08,.92,M.wood,0,1.02,21.8);
 // ================================================================
 // Practice field and stylized stands
 // ================================================================
-box(62,.34,96,M.turf,0,-.35,-76.5);
+box(46,.34,96,M.turf,0,-.35,-76.5);
 const fieldWhite=mat(0xf1eee5,.9);
-for(const x of [-28,28])box(.16,.03,88,fieldWhite,x,-.165,-76.5,{castShadow:false});
-for(let z=-34;z>=-119;z-=8.5)box(56,.025,.11,fieldWhite,0,-.16,z,{castShadow:false});
+for(const x of [-22.8,22.8])box(.16,.03,85,fieldWhite,x,-.165,-76.5,{castShadow:false});
+for(let z=-34;z>=-119;z-=8.5)box(45.5,.025,.11,fieldWhite,0,-.16,z,{castShadow:false});
 box(56,.035,8.5,mat(0x35618a),0,-.15,-34);box(56,.035,8.5,mat(0x35618a),0,-.15,-119);
 function fieldNumber(n,x,z,rot=0){const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#f2eee5';ctx.font='bold 110px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),128,128);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,-.125,z);scene.add(m);}
-for(const [z,n] of [[-42,10],[-51,20],[-59,30],[-68,40],[-76,50],[-85,40],[-94,30],[-102,20],[-111,10]]){fieldNumber(n,-22,z);fieldNumber(n,22,z,Math.PI);}
+for(const [z,n] of [[-42,10],[-51,20],[-59,30],[-68,40],[-76,50],[-85,40],[-94,30],[-102,20],[-111,10]]){fieldNumber(n,-19.4,z);fieldNumber(n,19.4,z,Math.PI);}
+// V11 field details: sidelines, hash marks, and live coaching markers.
+for(const x of [-22.8,22.8]) box(.18,.035,85,fieldWhite,x,-.145,-76.5,{castShadow:false});
+for(let z=-34.425;z>=-118.575;z-=.85){
+  for(const x of [-4.8,4.8]) box(.82,.028,.075,fieldWhite,x,-.142,z,{castShadow:false});
+}
+const lineMarker=box(45.5,.035,.16,mat(0x39b9df,.45,.18),0,-.128,-76.5,{castShadow:false});
+const gainMarker=box(45.5,.032,.16,mat(0xf2cc50,.48,.1),0,-.132,-68.0,{castShadow:false});
+lineMarker.visible=false;gainMarker.visible=false;
+
 const midCanvas=document.createElement('canvas');midCanvas.width=512;midCanvas.height=256;const midCtx=midCanvas.getContext('2d');midCtx.fillStyle='#eee8dc';midCtx.font='bold 90px Arial';midCtx.textAlign='center';midCtx.textBaseline='middle';midCtx.fillText('FORGE',256,130);const midTex=new THREE.CanvasTexture(midCanvas);midTex.colorSpace=THREE.SRGBColorSpace;const midMesh=new THREE.Mesh(new THREE.PlaneGeometry(13,5),new THREE.MeshBasicMaterial({map:midTex,transparent:true,depthWrite:false}));midMesh.rotation.x=-Math.PI/2;midMesh.position.set(0,-.12,-76.5);scene.add(midMesh);
 // Goalpost at the far end.
-cylinder(.16,.2,9,M.copper,0,4.5,-124,16);box(15,.22,.22,M.copper,0,9,-124);box(.22,5,.22,M.copper,-7.4,11.4,-124);box(.22,5,.22,M.copper,7.4,11.4,-124);
+cylinder(.12,.15,7.4,M.copper,0,3.7,-124,16);box(6.2,.16,.16,M.copper,0,7.4,-124);box(.16,4.2,.16,M.copper,-3.0,9.5,-124);box(.16,4.2,.16,M.copper,3.0,9.5,-124);
 // Outdoor practice facility: no fans or spectator stands during practice.
 // A low, open safety fence defines the training-field perimeter without creating a stadium crowd.
 const practiceFence=mat(0x87939a,.7,.22);
 for(const side of [-1,1]){
-  const fx=side*32.8;
+  const fx=side*27.2;
   box(.12,.12,91,practiceFence,fx,.78,-76.5,{castShadow:false});
   box(.12,.12,91,practiceFence,fx,1.55,-76.5,{castShadow:false});
   for(let z=-121;z<=-31;z+=7.5)box(.14,2.0,.14,practiceFence,fx,1.0,z,{castShadow:false});
 }
 for(const z of [-31,-122]){
-  box(65,.12,.12,practiceFence,0,.78,z,{castShadow:false});
-  box(65,.12,.12,practiceFence,0,1.55,z,{castShadow:false});
-  for(let x=-32;x<=32;x+=7.5)box(.14,2.0,.14,practiceFence,x,1.0,z,{castShadow:false});
+  box(55,.12,.12,practiceFence,0,.78,z,{castShadow:false});
+  box(55,.12,.12,practiceFence,0,1.55,z,{castShadow:false});
+  for(let x=-27;x<=27;x+=7.5)box(.14,2.0,.14,practiceFence,x,1.0,z,{castShadow:false});
 }
 // Practice-center field clock and team sign; no spectator seating or fans.
 box(18,5,.7,M.navyDark,0,13,-128);box(17.2,4.2,.08,mat(0x3d6485),0,13,-127.58,{castShadow:false});
@@ -518,12 +577,16 @@ function closePanel(){modal.style.display='none';panelOpen=false;}
 function closeButton(){modalContent.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanel));}
 let sheetOpen=false,sheetDefense=false,sheetReturnCamera=null,clipboardResumeLock=false;
 const offensiveCalls=[
- ['Inside Zone','Balanced interior run','RUN'],['Outside Zone','Stretch the defense to the edge','RUN'],['Duo','Downhill power concept','RUN'],
- ['Mesh Concept','Crossing routes underneath','PASS'],['PA Boot','Play action and moving pocket','PASS'],['Four Verticals','Attack deep coverage','PASS']
+ ['Inside Zone','Balanced interior run','RUN'],['Outside Zone','Stretch the defense laterally','RUN'],['Duo','Downhill double-team run','RUN'],['Power O','Pulling guard leads the runner','RUN'],['Counter','Backfield misdirection with pullers','RUN'],['Toss Crack','Quick pitch with perimeter blocks','RUN'],['HB Draw','Pass look into a delayed handoff','RUN'],['Trap','Quick interior kick-out block','RUN'],['QB Sneak','Quarterback follows the center','RUN'],['Stretch Zone','Wide zone aiming point to the edge','RUN'],
+ ['Mesh Concept','Crossing routes at shallow depth','PASS'],['Stick','Quick option route for an easy throw','PASS'],['Slants','Fast inside-breaking routes','PASS'],['Flood','Three-level stretch to one sideline','PASS'],['Levels','Crossers at different depths','PASS'],['Dagger','Clear-out route with an inside dig','PASS'],['Four Verticals','Four receivers attack deep zones','PASS'],['Quick Outs','Fast outside-breaking routes','PASS'],['Curl Flats','Outside curls with flat control','PASS'],['Deep Cross','Deep over route across the field','PASS'],['Screen','Invite pressure, then throw behind it','PASS'],['RB Screen','Running back releases behind blockers','PASS'],['PA Boot','Run fake with quarterback rollout','PASS'],['PA Crossers','Play action with crossing routes','PASS'],['PA Shot','Play action and an aggressive deep route','PASS'],['RPO Glance','Run-pass option with a glance route','RPO'],['RPO Bubble','Run-pass option with a quick screen','RPO'],['Quick Game','Fast rhythm throws and short spacing','PASS']
 ];
 const defensiveCalls=[
- ['Cover 2','Two deep safeties · zone','ZONE'],['Cover 3','Three deep defenders · zone','ZONE'],['Man Blitz','Tight man coverage · pressure','BLITZ'],['Zone Blitz','Rotating zone · pressure','BLITZ']
+ ['Cover 0','No deep safety help · all-out pressure','BLITZ'],['Cover 1 Robber','Man coverage with a low-hole robber','MAN'],['Cover 2','Two deep safeties · underneath zones','ZONE'],['Tampa 2','Two deep safeties with a middle runner','ZONE'],['Cover 3','Three deep zones · four underneath','ZONE'],['Cover 4 Quarters','Four deep defenders split the field','ZONE'],['Cover 6','Quarter-quarter-half split-field coverage','ZONE'],['2-Man','Man underneath with two deep safeties','MAN'],['Press Man','Tight press leverage across the formation','MAN'],['Nickel Cover 3','Five defensive backs · three-deep zone','ZONE'],['Dime Prevent','Six defensive backs · protect deep space','ZONE'],['Fire Zone Blitz','Five-man pressure with a zone rotation','BLITZ'],['Double A-Gap Blitz','Inside linebacker pressure through both A gaps','BLITZ'],['Edge Blitz','Outside pressure off the edge','BLITZ'],['Goal Line','Heavy front to stop short-yardage runs','ZONE']
 ];
+const runPlayNames=new Set(['Inside Zone','Outside Zone','Duo','Power O','Counter','Toss Crack','HB Draw','Trap','QB Sneak','Stretch Zone']);
+const rpoPlayNames=new Set(['RPO Glance','RPO Bubble']);
+function chooseCpuOffenseCall(){const pool=['Inside Zone','Duo','Power O','Outside Zone','Mesh Concept','Stick','Flood','PA Boot','Quick Game','RB Screen'];return pool[Math.floor(Math.random()*pool.length)];}
+function chooseCpuDefenseCall(){const pool=['Cover 2','Cover 3','Cover 1 Robber','Cover 4 Quarters','Nickel Cover 3'];return pool[Math.floor(Math.random()*pool.length)];}
 function closeHeldSheet(resume=true){
  if(!sheetOpen)return;
  sheetOpen=false;
@@ -543,7 +606,7 @@ function closeHeldSheet(resume=true){
 }
 function selectSheetCall(name){
  chosenPlay=name;closeHeldSheet(true);
- if(scrim.active){$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';}
+ if(scrim.active){scrim.activeDefenseCall=scrim.offense==='forge'?chooseCpuDefenseCall():chosenPlay;setFormation();$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';}
  else toast(`Play sheet call selected: ${chosenPlay}`);
 }
 function miniPlayDiagram(index,defense){
@@ -563,16 +626,16 @@ function miniPlayDiagram(index,defense){
   '<path d="M25 26L45 5L60 26M110 26L92 5L78 26" stroke="#c35d55"/><path d="M68 4V26" stroke="#5b936b"/>'
  ];
  const paths=defense?defensePaths:offense;
- const n=Math.min(index,paths.length-1);
+ const n=index%paths.length;
  return `<svg class="sheet-diagram" viewBox="0 0 140 52" aria-hidden="true">${common}<g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${paths[n]}</g><g fill="#294762"><circle cx="48" cy="26" r="3"/><circle cx="58" cy="26" r="3"/><circle cx="68" cy="26" r="3"/><circle cx="78" cy="26" r="3"/><circle cx="88" cy="26" r="3"/></g></svg>`;
 }
 function renderHeldSheet(){
  const calls=sheetDefense?defensiveCalls:offensiveCalls;
  const paper=$('heldSheetPaper');
  paper.innerHTML=`<div class="sheet-head"><div><strong>MILWAUKEE FORGE</strong><small>SIDELINE PLAY CALL SHEET · WEEK 1</small></div><div class="sheet-clip"></div></div>
- <div class="sheet-toolbar"><span class="sheet-section">${sheetDefense?'DEFENSIVE CALLS':'OFFENSIVE CALLS'}</span><button class="sheet-toggle" id="sheetToggle">SWITCH TO ${sheetDefense?'OFFENSE':'DEFENSE'}</button></div>
+ <div class="sheet-toolbar"><span class="sheet-section">${sheetDefense?'DEFENSIVE CALLS':'OFFENSIVE CALLS'}</span><button class="sheet-toggle" id="sheetToggle" style="display:${scrim.active?'none':'inline-block'}">SWITCH TO ${sheetDefense?'OFFENSE':'DEFENSE'}</button></div>
  ${calls.map(([name,desc,tag],i)=>`<button class="sheet-play ${name===chosenPlay?'selected':''}" data-sheet-index="${i}"><span class="sheet-num">${i+1}</span><span class="sheet-call"><b>${name.toUpperCase()}</b><small>${desc}</small><em>${tag}</em></span>${miniPlayDiagram(i,sheetDefense)}</button>`).join('')}
- <div class="sheet-foot">CURRENT CALL: ${chosenPlay.toUpperCase()}<br>Choose a row to call it. The sheet lowers after selection.</div>`;
+ <div class="sheet-foot">CURRENT CALL: ${chosenPlay.toUpperCase()}<br>Choose any row to call it. Keys 1–9 select the first nine calls. The sheet lowers after selection.</div>`;
  paper.querySelectorAll('[data-sheet-index]').forEach(button=>button.addEventListener('click',()=>{const call=calls[Number(button.dataset.sheetIndex)];if(call)selectSheetCall(call[0]);}));
  paper.querySelector('#sheetToggle').addEventListener('click',()=>{sheetDefense=!sheetDefense;renderHeldSheet();});
 }
@@ -583,7 +646,7 @@ function openHeldSheet(defense=false){
  // The sheet is shown in front of the coach; no hand/arm art is rendered in this version.
  if(scrim.active){
    sheetReturnCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
-   camera.position.set(30.7,1.72,-76.5);
+   camera.position.set(25.2,1.72,-76.5);
    camera.lookAt(0,1.55,-76.5);
    camera.fov=72;camera.updateProjectionMatrix();
    yaw=camera.rotation.y;pitch=camera.rotation.x;
@@ -596,7 +659,25 @@ function playbookPanel(){openHeldSheet(false);}
 const staff=[['Head Coach','You','Team leader and final decision-maker'],['Offensive Coordinator','Marcus Bell','Offensive game plan and play calls'],['Defensive Coordinator','Andre Whitaker','Defensive structure and adjustments'],['Quarterbacks Coach','Rafael Ortiz','Quarterback development'],['Special Teams Coordinator','Darren Cole','Kicking and field position']];
 const roster=[['QB','Jalen Cross','#12',86],['RB','Malik Turner','#22',83],['WR','DeShawn Price','#11',89],['WR','Evan Rourke','#84',80],['TE','Cole Brennan','#87',82],['LT','Omar Hayes','#71',84],['C','Nick Dalton','#62',78],['LG','Theo Grant','#65',80],['RT','Patrick Moss','#75',81],['DL','Isaiah Banks','#94',88],['LB','Terrence Ward','#54',85],['CB','Devon Ellis','#2',87],['S','Micah Reed','#31',82]];
 function rosterPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBALL OPERATIONS</div><h2>Coaching staff & roster</h2><p class="muted">Your initial staff and starter group. Full contracts, a 53-player roster, scouting, and transactions will be added as the career systems grow.</p><div class="tag">COACHING STAFF</div><table><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><div class="tag">STARTER GROUP</div><table><thead><tr><th>POS</th><th>PLAYER</th><th>NUMBER</th><th>OVR</th></tr></thead><tbody>${roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
-function meetingPanel(){openPanel(`<div class="eyebrow">COACHES MEETING · PRESEASON DAY 1</div><h2>Establish the team's identity</h2><p class="muted">Your coordinators are ready for direction. Choose the opening emphasis for the Milwaukee Forge.</p>${[['physical','Establish the run','Build around physical football and a strong run game.'],['offense','Start fast on offense','Emphasize timing, spacing, and explosive passing.'],['defense','Win with the defense','Prioritize tackling, pressure, and coverage communication.']].map(([v,t,d])=>`<div class="play-row"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary priority" data-value="${v}">SELECT</button></div>`).join('')}<p class="muted">Current identity: <b style="color:#f0c49c">${teamPriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);modalContent.querySelectorAll('.priority').forEach(b=>b.addEventListener('click',()=>{teamPriority=b.dataset.value;toast('Team identity set: '+teamPriority);closePanel();$('objectiveTitle').textContent='Team identity established';$('objectiveText').textContent='Next, inspect the roster and set your first practice emphasis.';}));closeButton();}
+let meetingStep=0,meetingNotes=[];
+function meetingPanel(){
+ meetingStep=0;meetingNotes=[];openPanel('');renderMeetingStep();
+}
+function renderMeetingStep(){
+ const steps=[
+  {speaker:'Marcus Bell',role:'OFFENSIVE COORDINATOR',line:'Coach, I have the opening offensive install ready. Our offensive line is experienced, and Malik Turner gives us a chance to control the game on the ground. I want to build the early plan around inside zone, duo, and play-action off those looks.',choices:[['run','Make the run game our foundation.'],['balanced','Keep the offense balanced.'],['pass','Use the run to set up an aggressive passing attack.']]},
+  {speaker:'Andre Whitaker',role:'DEFENSIVE COORDINATOR',line:'On defense, we need a clear identity too. The front can generate pressure, but our coverage communication has to stay disciplined. We can play more split-safety zone, lean on man coverage, or bring pressure on passing downs.',choices:[['zone','Prioritize disciplined zone coverage.'],['man','Play more man coverage and challenge receivers.'],['pressure','Be aggressive and send pressure.']]},
+  {speaker:'Rafael Ortiz',role:'QUARTERBACKS COACH',line:'I agree with the direction. I would also like to emphasize situational football: third down, red zone, and two-minute decisions. Those details are what make the game plan hold up when things get tight.',choices:[['situational','Make situational execution a weekly priority.'],['development','Prioritize player development and fundamentals.'],['finish','Focus on finishing drives and closing games.']]}
+ ];
+ if(meetingStep<steps.length){
+  const st=steps[meetingStep];
+  modalContent.innerHTML=`<div class="eyebrow">MILWAUKEE FORGE · COACHES ROOM · MEETING ${meetingStep+1} OF 3</div><h2>Weekly staff meeting</h2><div class="meeting-table"><div class="meeting-nameplate">${st.speaker}<small>${st.role}</small></div><div class="meeting-dialogue"><div class="dialogue-tag">COORDINATOR BRIEFING</div><p>${st.line}</p></div></div><div class="meeting-progress"><span class="${meetingStep>=0?'done':''}"></span><span class="${meetingStep>=1?'done':''}"></span><span class="${meetingStep>=2?'done':''}"></span></div><div class="tag">YOUR RESPONSE</div>${st.choices.map(([v,t])=>`<button class="meeting-choice" data-value="${v}">${t}<span>›</span></button>`).join('')}<div class="actions"><button class="btn secondary" data-close>END MEETING</button></div>`;
+  modalContent.querySelectorAll('.meeting-choice').forEach(b=>b.addEventListener('click',()=>{meetingNotes[meetingStep]=b.dataset.value;if(meetingStep===0)teamPriority=b.dataset.value;if(meetingStep===1)teamPriority+=' / '+b.dataset.value;if(meetingStep===2)teamPriority+=' / '+b.dataset.value;meetingStep++;renderMeetingStep();}));closeButton();
+ }else{
+  modalContent.innerHTML=`<div class="eyebrow">MILWAUKEE FORGE · STAFF MEETING COMPLETE</div><h2>Game-plan priorities set</h2><p class="muted">Your coordinators have aligned the opening plan around your decisions. These priorities will be used as the current coaching identity for this prototype.</p><div class="meeting-summary"><div><small>OFFENSIVE IDENTITY</small><b>${meetingNotes[0]}</b></div><div><small>DEFENSIVE IDENTITY</small><b>${meetingNotes[1]}</b></div><div><small>TEAM EMPHASIS</small><b>${meetingNotes[2]}</b></div></div><p class="muted">Marcus Bell: “We'll build the practice script around it, Coach.”</p><div class="actions"><button class="btn" id="finishMeeting">BACK TO FACILITY</button></div>`;
+  $('finishMeeting').addEventListener('click',()=>{closePanel();$('objectiveTitle').textContent='Coaching staff aligned';$('objectiveText').textContent='Your offensive, defensive, and team priorities have been set.';toast('Staff meeting complete.');});
+ }
+}
 function playersPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · PLAYER OPERATIONS</div><h2>Player facilities</h2><p class="muted">The locker room and performance center are open. The practice field stays behind the glass doors until you deliberately start the 11-on-11 team period.</p><div class="grid"><div class="tile"><b>LOCKER ROOM</b><span>Individual lockers, team benches, and player meeting space.</span></div><div class="tile"><b>PERFORMANCE CENTER</b><span>Strength racks, conditioning equipment, and recovery area.</span></div><div class="tile"><b>PLAYER DEVELOPMENT</b><span>Position coaching and individual improvement plans.</span></div></div><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
 function practicePanel(){openPanel(`<div class="eyebrow">PRACTICE PLANNING</div><h2>First team practice</h2><p class="muted">Choose what the team should emphasize. Full practice drills and player progression are planned for a later build.</p>${[['offense','Offensive fundamentals','Run concepts, route timing, and pass protection.'],['defense','Defensive fundamentals','Run fits, tackling angles, and coverage communication.'],['special','Special teams','Kicking operation, coverage, and field position.']].map(([v,t,d])=>`<div class="play-row"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary practice" data-value="${v}">SELECT</button></div>`).join('')}<p class="muted">Practice emphasis: <b style="color:#f0c49c">${practicePriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);modalContent.querySelectorAll('.practice').forEach(b=>b.addEventListener('click',()=>{practicePriority=b.dataset.value;toast('Practice emphasis saved: '+practicePriority);closePanel();$('objectiveTitle').textContent='Practice emphasis saved';$('objectiveText').textContent='Your first practice plan is ready for the team.';}));closeButton();}
 function fieldPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OUTDOOR PRACTICE</div><h2>11-on-11 team period</h2><p class="muted">The glass field doors stay closed while you prepare. Select START SCRIMMAGE to move to the sideline and begin the 11-on-11 team period; simply walking up to the doors will not start or enter the field.</p><div class="grid"><div class="tile"><b>OFFENSE</b><span>11 players · run and pass concepts · empty practice facility.</span></div><div class="tile"><b>DEFENSE</b><span>11 defenders · pass rush, coverage, pursuit, and tackles.</span></div><div class="tile"><b>COACHING</b><span>Call plays, watch the action, and adjust on the next snap.</span></div></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="startScrimmage">START 11-ON-11 SCRIMMAGE</button></div>`);closeButton();$('startScrimmage').addEventListener('click',startScrimmage);} 
@@ -645,7 +726,7 @@ function buildGameTeams(){
  ballGroup.visible=false;scene.add(ballGroup);scrim.ball=ballGroup;
 }
 const OFF_POS={
- LT:[-3.1,0],LG:[-1.55,0],C:[0,0],RG:[1.55,0],RT:[3.1,0],TE:[5.1,0],WRL:[-10.5,.25],WRR:[10.5,.25],WR3:[7.7,-.15],QB:[0,3.5],RB:[-2.5,5.4]
+ LT:[-3.1,0],LG:[-1.55,0],C:[0,0],RG:[1.55,0],RT:[3.1,0],TE:[5.1,0],WRL:[-18.2,.25],WRR:[18.2,.25],WR3:[13.2,-.15],QB:[0,3.5],RB:[-2.5,5.4]
 };
 function roleSlot(player,idx){
  const map={OL:['LT','LG','C','RG','RT'],DL:['DL1','DL2','DL3','DL4'],LB:['LB1','LB2','LB3'],CB:['CB1','CB2'],S:['S1','S2']};
@@ -656,24 +737,37 @@ function setFormation(){
  const offense=scrim.teams[scrim.offense].offense;
  const defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
  const dir=scrim.direction,line=scrim.lineZ;
- const offMap={LT:[-3.1,0],LG:[-1.55,0],C:[0,0],RG:[1.55,0],RT:[3.1,0],TE:[5.1,0],WRL:[-10.5,.25],WRR:[10.5,.25],WR3:[7.7,-.15],QB:[0,-3.5],RB:[-2.5,-5.4]};
+ // 11 personnel: five OL, one TE, three WR, QB and RB.
+ const offMap={LT:[-3.1,0],LG:[-1.55,0],C:[0,0],RG:[1.55,0],RT:[3.1,0],TE:[5.1,0],WRL:[-18.2,.25],WRR:[18.2,.25],WR3:[13.2,-.15],QB:[0,-3.5],RB:[-2.5,-5.4]};
  const offSlots=['LT','LG','C','RG','RT','TE','WRL','WRR','WR3','QB','RB'];
  offense.forEach((pl,i)=>{
   const slot=offSlots[i],[x,off]=offMap[slot],z=line+dir*off;
   pl.slot=slot;pl.role=['OL','OL','OL','OL','OL','TE','WR','WR','WR','QB','RB'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.isRunning=false;pl.model.gameRunning=false;
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';
  });
- const defMap={DL1:[-3.4,3.0],DL2:[-1.15,3.0],DL3:[1.15,3.0],DL4:[3.4,3.0],LB1:[-5.0,7.1],LB2:[0,7.8],LB3:[5.0,7.1],CB1:[-10.5,3.6],CB2:[10.5,3.6],S1:[-5.5,11.5],S2:[5.5,11.5]};
+ const defCall=scrim.activeDefenseCall||(scrim.offense==='forge'?chooseCpuDefenseCall():chosenPlay);
+ const isGoalLine=defCall==='Goal Line';
+ const isBlitz=defCall.includes('Blitz')||defCall==='Cover 0'||defCall==='Double A-Gap Blitz'||defCall==='Edge Blitz';
+ const isMan=defCall.includes('Man')||['Press Man','Cover 0','Cover 1 Robber','2-Man'].includes(defCall);
+ const isTwoHigh=['Cover 2','Tampa 2','Cover 4 Quarters','Cover 6','2-Man','Dime Prevent'].includes(defCall);
+ const backDir=-dir;
+ const defMap={
+  DL1:[-3.4,1.15],DL2:[-1.15,1.15],DL3:[1.15,1.15],DL4:[3.4,1.15],
+  LB1:[isGoalLine?-3.5:-5.0,isGoalLine?2.0:(isBlitz?3.6:4.8)],LB2:[0,isGoalLine?2.3:(isBlitz?3.8:5.5)],LB3:[isGoalLine?3.5:5.0,isGoalLine?2.0:(isBlitz?3.6:4.8)],
+  CB1:[isGoalLine?-11.5:-17.0,isGoalLine?2.2:(isMan?1.8:(isTwoHigh?6.0:4.8))],CB2:[isGoalLine?11.5:17.0,isGoalLine?2.2:(isMan?1.8:(isTwoHigh?6.0:4.8))],
+  S1:[isGoalLine?-3.5:(isTwoHigh?-6.0:0),isGoalLine?4.2:(isTwoHigh?12.5:9.5)],S2:[isGoalLine?3.5:(isTwoHigh?6.0:5.5),isGoalLine?4.2:(isTwoHigh?12.5:8.0)]
+ };
  const defSlots=['DL1','DL2','DL3','DL4','LB1','LB2','LB3','CB1','CB2','S1','S2'];
  defense.forEach((pl,i)=>{
   const slot=defSlots[i],[x,off]=defMap[slot],z=line+dir*off;
   pl.slot=slot;pl.role=['DL','DL','DL','DL','LB','LB','LB','CB','CB','S','S'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?Math.PI:0;pl.model.group.visible=true;pl.plan=null;pl.isRunning=false;pl.model.gameRunning=false;
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=backDir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';
  });
- // Hide the unused personnel group on the sidelines; exactly 22 players are on the field.
+ // Exactly 22 active players: reserves remain off the practice field.
  const bench=scrim.teams[scrim.offense].defense.concat(scrim.teams[scrim.offense==='forge'?'riveters':'forge'].offense);
  bench.forEach(pl=>pl.model.group.visible=false);
  scrim.ball.position.set(0,.45,line);scrim.ball.visible=true;
+ updateGameLabels();
 }
 function lerpPoint(a,b,t){return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t};}
 function pathAt(path,p){
@@ -683,119 +777,193 @@ function pathAt(path,p){
 }
 function setPlan(pl,path,turnTo){pl.plan=path;pl.turnTo=turnTo;pl.isRunning=true;pl.model.gameRunning=true;}
 function targetEnd(x,z,dx,dz){return [x+dx,z+dz];}
+function receiverRoute(call,index,startX,startZ,dir){
+ const outside=index===0||index===2,inside=index===1||index===3;
+ const go=(depth,dx=0)=>[[0,startX,startZ],[.34,startX,startZ+dir*depth*.38],[1,startX+dx,startZ+dir*depth]];
+ const out=(depth=7)=>[[0,startX,startZ],[.38,startX,startZ+dir*depth*.58],[1,startX+(startX<0?-4.3:4.3),startZ+dir*depth]];
+ const slant=()=>[[0,startX,startZ],[.27,startX,startZ+dir*2.2],[.68,startX+(startX<0?4.0:-4.0),startZ+dir*7.5],[1,startX+(startX<0?5.2:-5.2),startZ+dir*10]];
+ switch(call){
+  case 'Mesh Concept': return [[0,startX,startZ],[.28,startX,startZ+dir*2.8],[.72,(index%2===0?5.5:-5.5),startZ+dir*7],[1,(index%2===0?6.2:-6.2),startZ+dir*8.5]];
+  case 'Stick': return inside?[[0,startX,startZ],[.42,startX,startZ+dir*5],[1,startX+(startX<0?1.5:-1.5),startZ+dir*5]]:[[0,startX,startZ],[.4,startX,startZ+dir*5],[1,startX+(startX<0?-2.0:2.0),startZ+dir*5]];
+  case 'Slants': return slant();
+  case 'Flood': return index===0?go(16):index===1?out(8):[[0,startX,startZ],[.35,startX,startZ+dir*3],[1,startX+(startX<0?-3:3),startZ+dir*4]];
+  case 'Levels': return [[0,startX,startZ],[.4,startX,startZ+dir*(index%2?4:7)],[1,startX+(index%2?5:-5),startZ+dir*(index%2?7:11)]];
+  case 'Dagger': return index===0?go(17):[[0,startX,startZ],[.34,startX,startZ+dir*7],[.7,startX+(startX<0?4:-4),startZ+dir*10],[1,startX+(startX<0?5:-5),startZ+dir*12]];
+  case 'Four Verticals': return go(21,(index-1)*.5);
+  case 'Quick Outs': return out(5.5);
+  case 'Curl Flats': return inside?[[0,startX,startZ],[.58,startX,startZ+dir*8],[1,startX+(startX<0?-.8:.8),startZ+dir*7]]:[[0,startX,startZ],[.45,startX,startZ+dir*2.5],[1,startX+(startX<0?-4:4),startZ+dir*2.5]];
+  case 'Deep Cross': case 'PA Crossers': return [[0,startX,startZ],[.32,startX,startZ+dir*8],[.72,(index%2===0?8:-8),startZ+dir*12],[1,(index%2===0?9:-9),startZ+dir*14]];
+  case 'Screen': case 'RB Screen': return [[0,startX,startZ],[.25,startX,startZ+dir*1],[.62,startX+(startX<0?-4:4),startZ+dir*2],[1,startX+(startX<0?-7:7),startZ+dir*4]];
+  case 'PA Boot': return [[0,startX,startZ],[.35,startX,startZ+dir*5],[.7,startX+(startX<0?-3:3),startZ+dir*8],[1,startX+(startX<0?-4:4),startZ+dir*11]];
+  case 'PA Shot': return index===0?go(22):index===1?go(18):out(6);
+  case 'RPO Glance': return index===0?slant():go(5);
+  case 'RPO Bubble': return index===0?out(3):go(5);
+  case 'Quick Game': return inside?[[0,startX,startZ],[.4,startX,startZ+dir*4],[1,startX+(startX<0?2:-2),startZ+dir*4]]:out(4.5);
+  default: return go(12,(index-1)*1.2);
+ }
+}
 function setupPlayAnimation(playName){
+ const userOnOffense=scrim.offense==='forge';
  const offense=scrim.teams[scrim.offense].offense,defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
  const dir=scrim.direction,line=scrim.lineZ;
- const userOnOffense=scrim.offense==='forge';
- const defenseCall=userOnOffense?'Base 4-3':playName;
- const call=userOnOffense?playName:['Inside Zone','Mesh Concept','PA Boot','Outside Zone'][Math.floor(Math.random()*4)];
- const runPlay=['Inside Zone','Outside Zone','Duo'].includes(call);
- const passPlay=!runPlay;
+ const call=userOnOffense?playName:chooseCpuOffenseCall();
+ const defenseCall=userOnOffense?chooseCpuDefenseCall():playName;
+ scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;
+ const runPlay=runPlayNames.has(call),rpo=rpoPlayNames.has(call),passPlay=!runPlay;
  const qb=offense.find(p=>p.role==='QB'),rb=offense.find(p=>p.role==='RB');
- const wrs=offense.filter(p=>p.role==='WR'||p.role==='TE');
- // Determine the simulated result from player ratings and play type.
- const receiver=wrs[scrim.playIndex%wrs.length];
+ const receivers=offense.filter(p=>p.role==='WR'||p.role==='TE');
+ const wrs=receivers;
+ const target=(call==='RB Screen'||call==='Screen')?rb:receivers[scrim.playIndex%receivers.length];
+ const avgOL=offense.filter(p=>p.role==='OL').reduce((a,p)=>a+p.rating,0)/5;
+ const avgDL=defense.filter(p=>p.role==='DL').reduce((a,p)=>a+p.rating,0)/4;
+ const avgCoverage=defense.filter(p=>['CB','S','LB'].includes(p.role)).reduce((a,p)=>a+p.rating,0)/7;
+ const blitz=defenseCall.includes('Blitz')||defenseCall.includes('A-Gap')||defenseCall.includes('Edge')||defenseCall==='Cover 0';
+ const man=defenseCall.includes('Man')||defenseCall==='Press Man'||defenseCall==='Cover 0';
+ const boxCount=['Goal Line','Double A-Gap Blitz','Cover 0'].includes(defenseCall)?2.1:1;
  let result;
  if(runPlay){
-   let gain=call==='Outside Zone'?4+Math.round(Math.random()*5):call==='Duo'?3+Math.round(Math.random()*5):2+Math.round(Math.random()*6);
-   gain+=Math.round((rb.rating-82)*.12);if(!userOnOffense&&(defenseCall==='Man Blitz'||defenseCall==='Zone Blitz'))gain-=1;gain=Math.max(-1,Math.min(11,gain));
-   result={kind:'run',gain,description:`${rb.name} carries on ${call}.`};
+  const base=({'Inside Zone':4.0,'Outside Zone':4.6,'Duo':3.8,'Power O':4.4,'Counter':4.2,'Toss Crack':5.0,'HB Draw':4.1,'Trap':4.8,'QB Sneak':1.4,'Stretch Zone':4.7})[call]||4;
+  let gain=base+(avgOL-82)*.16+(rb.rating-82)*.13+(Math.random()*6-2.8)-(avgDL-82)*.13-(boxCount-1)*.7;
+  if(call==='QB Sneak')gain=Math.min(3,gain);
+  gain=Math.round(THREE.MathUtils.clamp(gain,-2,15));
+  result={kind:'run',gain,description:`${call}: ${call==='QB Sneak'?qb.name:rb.name} carries for ${gain} yards.`,target:call==='QB Sneak'?qb:rb};
  }else{
-   const defensivePenalty=!userOnOffense?(defenseCall==='Cover 2'?.10:defenseCall==='Cover 3'?.12:defenseCall==='Man Blitz'?.17:defenseCall==='Zone Blitz'?.15:0):0;
-   const success=.58+(receiver.rating-80)*.006+(call==='Mesh Concept'?.06:0)-(call==='Four Verticals'?.12:0)-defensivePenalty;
-   const roll=Math.random();
-   if(roll<success){let gain=(call==='Four Verticals'?9:call==='PA Boot'?7:5)+Math.round(Math.random()*7)+(receiver.rating>85?1:0);result={kind:'complete',gain,description:`${qb.name} completes the pass to ${receiver.name}.`,receiver};}
-   else if(roll<success+.045){result={kind:'interception',gain:0,description:`The defense intercepts the pass.`,receiver};}
-   else result={kind:'incomplete',gain:0,description:`The pass falls incomplete.`,receiver};
+  const quick=['Stick','Slants','Quick Outs','Curl Flats','Quick Game','RPO Bubble','RPO Glance'].includes(call);
+  const deep=['Four Verticals','Dagger','Deep Cross','PA Shot'].includes(call);
+  const screen=['Screen','RB Screen'].includes(call);
+  let completion=.57+(qb.rating-82)*.006+(target.rating-82)*.004-(avgCoverage-82)*.003-(blitz?.025:0)+(quick?.055:0)-(deep?.11:0)+(screen?.05:0);
+  if(man&&['Mesh Concept','Slants','Stick'].includes(call))completion+=.025;
+  completion=THREE.MathUtils.clamp(completion,.34,.78);
+  const pressure=.11+(avgDL-avgOL)*.009+(blitz?.085:0)-(avgOL-82)*.004;
+  const roll=Math.random();
+  if(roll<pressure*.55){const loss=4+Math.floor(Math.random()*5);result={kind:'sack',gain:-loss,description:`${qb.name} is sacked for a loss of ${loss}.`,target:qb};}
+  else if(roll<pressure*.55+completion){
+    const base=screen?5:quick?5:deep?14:call.startsWith('PA')?10:8;
+    const gain=Math.round(THREE.MathUtils.clamp(base+(target.rating-82)*.16+Math.random()*9-(avgCoverage-82)*.09,1,27));
+    result={kind:'complete',gain,description:`${qb.name} completes ${call} to ${target.name} for ${gain} yards.`,receiver:target,target};
+  }else if(roll<pressure*.55+completion+.055){result={kind:'interception',gain:0,description:`${defense.find(p=>p.role==='CB').name} breaks on the throw and intercepts the pass.`,receiver:target,target};}
+  else result={kind:'incomplete',gain:0,description:`The pass to ${target.name} falls incomplete.`,receiver:target,target};
+ }
+ if(rpo&&Math.random()<.48){
+   result={kind:'run',gain:Math.round(2+Math.random()*5+(avgOL-82)*.12),description:`The quarterback gives the RPO read to ${rb.name}.`,target:rb};
  }
  scrim.outcome=result;
- const duration=runPlay?4.6:5.15;scrim.playDuration=duration;scrim.playTime=clock.elapsedTime;scrim.running=true;
- // Offensive line engages the four defensive linemen.
- offense.forEach((pl,i)=>{
+ scrim.playDuration=runPlay?5.2:5.7;scrim.playTime=clock.elapsedTime;scrim.running=true;
+ scrim.carrier=runPlay?result.target:(rpo&&result.kind==='run'?rb:null);
+ scrim.throwTarget=(!runPlay&&result.kind==='complete')?target:null;
+ scrim.ballMode=runPlay||result.kind==='sack'?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='incomplete'?'incomplete':'pass';
+ // Set receiver routes with distinct concepts; outside receivers retain width and inside routes attack landmarks.
+ receivers.forEach((pl,i)=>{
    const st=pl.model.group.position;
-   if(pl.role==='OL'){
-     const d=defense.filter(q=>q.role==='DL').sort((a,b)=>Math.abs(a.pos.x-pl.pos.x)-Math.abs(b.pos.x-pl.pos.x))[0];
-     const ex=st.x+(Math.max(-.55,Math.min(.55,d.pos.x-st.x)));
-     setPlan(pl,[[0,st.x,st.z],[.36,ex,st.z+dir*.45],[.88,ex,st.z+dir*.8],[1,ex,st.z+dir*.8]]);
-   }else if(pl.role==='QB'){
-     setPlan(pl,[[0,st.x,st.z],[.32,st.x+(runPlay?0:0.15),st.z-dir*(runPlay?1.2:2.7)],[.72,st.x,st.z-dir*(runPlay?1.2:2.7)],[1,st.x,st.z-dir*(runPlay?1.2:2.7)]]);
-   }else if(pl.role==='RB'){
-     if(runPlay){
-       const targetX=call==='Outside Zone'?5.2:call==='Duo'?-.5:.6;
-       const endZ=line+dir*(Math.max(0,scrim.outcome.gain)*.83);
-       setPlan(pl,[[0,st.x,st.z],[.23,st.x*.35,st.z+dir*1.8],[.48,targetX,line+dir*1.8],[.88,targetX,endZ],[1,targetX,endZ]]);
-     }else setPlan(pl,[[0,st.x,st.z],[.4,st.x-1,st.z-dir*1.3],[1,st.x-1,st.z-dir*1.3]]);
-   }else if(pl.role==='TE'||pl.role==='WR'){
-     let idx=wrs.indexOf(pl),x=st.x;
-     if(runPlay){setPlan(pl,[[0,x,st.z],[.45,x*.8,line+dir*2.5],[1,x*.75,line+dir*3.7]]);}
-     else if(call==='Mesh Concept'){
-       const cross=idx%2===0?6:-6;setPlan(pl,[[0,x,st.z],[.35,x,st.z+dir*3.2],[.8,cross,st.z+dir*7.5],[1,cross,st.z+dir*8.5]]);
-     }else if(call==='PA Boot'){
-       if(pl.role==='TE')setPlan(pl,[[0,x,st.z],[.45,x,st.z+dir*4],[.82,x+2,st.z+dir*6],[1,x+2,st.z+dir*6]]);
-       else setPlan(pl,[[0,x,st.z],[.42,x,st.z+dir*7],[1,x+(idx===0?-2:2),st.z+dir*11]]);
-     }else setPlan(pl,[[0,x,st.z],[.45,x,st.z+dir*8],[1,x+(idx-1)*1.4,st.z+dir*14]]);
-   }
- });
- // Defensive front attacks the pocket or flows to the run fit; coverage players stay attached to routes.
- defense.forEach((pl,i)=>{
-   const st=pl.model.group.position;
-   if(pl.role==='DL'){
-     setPlan(pl,[[0,st.x,st.z],[.48,st.x*.5,st.z-dir*2.2],[.9,runPlay?st.x*.3:0,st.z-dir*(runPlay?3.2:5.2)],[1,runPlay?st.x*.3:0,st.z-dir*(runPlay?3.2:5.2)]]);
-   }else if(pl.role==='LB'){
-     const tx=runPlay?(rb.pos.x*.5):(i===0?-3:i===1?0:3);
-     setPlan(pl,[[0,st.x,st.z],[.48,tx,st.z-dir*2],[.92,tx,st.z-dir*5],[1,tx,st.z-dir*5]]);
-   }else if(pl.role==='CB'){
-     const target=wrs[i%wrs.length];const targetPos=target.model.group.position;
-     setPlan(pl,[[0,st.x,st.z],[.55,st.x+(targetPos.x-st.x)*.45,st.z+dir*4],[1,targetPos.x,targetPos.z-dir*1.1]]);
+   if(runPlay){
+     const depth=call==='Toss Crack'||call==='Outside Zone'||call==='Stretch Zone'?4:3.1;
+     setPlan(pl,[[0,st.x,st.z],[.42,st.x+(st.x<0?-1.2:1.2),st.z+dir*depth],[1,st.x+(st.x<0?-1.8:1.8),st.z+dir*(depth+1.5)]]);
    }else{
-     setPlan(pl,[[0,st.x,st.z],[.48,st.x*.6,st.z-dir*3],[1,runPlay?0:receiver.model.group.position.x,st.z-dir*(runPlay?8:5)]]);
+     let routeCall=call;
+     if(call==='Screen'||call==='RB Screen')routeCall='Screen';
+     setPlan(pl,receiverRoute(routeCall,i,st.x,st.z,dir));
    }
  });
- // Football starts with the quarterback and moves to the runner or through the air on a pass.
- scrim.carrier=runPlay?rb:null;
- scrim.throwTarget=passPlay?receiver:null;
- scrim.ballStart={x:qb.model.group.position.x,z:qb.model.group.position.z-dir*.35};
- scrim.ballTarget=runPlay?{x:rb.model.group.position.x,z:rb.model.group.position.z}:{x:receiver.model.group.position.x,z:receiver.model.group.position.z+dir*6};
+ // The back either takes the handoff, protects, or releases to the screen/route landmark.
+ const rbStart=rb.model.group.position;
+ if(result.kind==='run'&&result.target===qb){setPlan(qb,[[0,qb.model.group.position.x,qb.model.group.position.z],[.25,0,qb.model.group.position.z+dir*1],[1,0,line+dir*Math.max(1,result.gain)*.83]]);}
+ else if(result.kind==='run'&&result.target===rb){
+   const lane=call==='Outside Zone'||call==='Stretch Zone'||call==='Toss Crack'?5.4:call==='Counter'?-3.2:call==='Power O'?2.2:call==='Trap'?-1.2:.7;
+   const endZ=line+dir*Math.max(0,result.gain)*.83;
+   setPlan(rb,[[0,rbStart.x,rbStart.z],[.18,rbStart.x*.5,rbStart.z+dir*1.8],[.42,lane,line+dir*2.2],[.84,lane,endZ],[1,lane,endZ]]);
+ }else if(call==='Screen'||call==='RB Screen'){
+   setPlan(rb,[[0,rbStart.x,rbStart.z],[.25,rbStart.x-1,rbStart.z-dir*1.3],[.55,rbStart.x-3.0,rbStart.z+dir*1.2],[1,rbStart.x-4.5,rbStart.z+dir*4.2]]);
+ }else{
+   setPlan(rb,[[0,rbStart.x,rbStart.z],[.3,rbStart.x-1.2,rbStart.z-dir*1.4],[.58,rbStart.x-1.4,rbStart.z-dir*2.0],[1,rbStart.x-1.4,rbStart.z-dir*2.0]]);
+ }
+ // Quarterback drop, play-action fake, or quick set. The ball is snapped from the center first.
+ const qbStart=qb.model.group.position;
+ if(result.kind==='run'&&result.target===qb){setPlan(qb,[[0,qbStart.x,qbStart.z],[.2,qbStart.x,qbStart.z+dir*1.0],[.65,qbStart.x,qbStart.z+dir*3.0],[1,qbStart.x,qbStart.z+dir*4.0]]);}else{setPlan(qb,[[0,qbStart.x,qbStart.z],[.12,qbStart.x,qbStart.z+dir*.45],[.38,qbStart.x+(call.includes('Boot')||call.includes('PA')?2.4:0),qbStart.z-dir*(call==='PA Boot'?2.6:2.4)],[1,qbStart.x+(call.includes('Boot')||call.includes('PA')?2.4:0),qbStart.z-dir*(call==='PA Boot'?2.6:2.4)]]);}
+ // Offensive line: each blocker engages a different adjacent interior defender where possible.
+ const ol=offense.filter(p=>p.role==='OL'),dl=defense.filter(p=>p.role==='DL');
+ ol.forEach((pl,i)=>{
+   const st=pl.model.group.position,d=dl[Math.min(i,dl.length-1)],pushX=THREE.MathUtils.clamp(d.model.group.position.x-st.x,-.65,.65);
+   setPlan(pl,[[0,st.x,st.z],[.22,st.x+pushX,st.z+dir*.45],[.65,st.x+pushX,st.z+dir*.9],[1,st.x+pushX,st.z+dir*1.0]]);
+ });
+ // Defensive line rushes assigned gaps; linebackers read run/pass and blitz only when called.
+ dl.forEach((pl,i)=>{
+   const st=pl.model.group.position,blocker=ol[Math.min(i,ol.length-1)],gapX=(st.x+blocker.model.group.position.x)*.5;
+   setPlan(pl,[[0,st.x,st.z],[.32,gapX,st.z-dir*1.1],[.72,gapX+(Math.random()-.5)*.55,st.z-dir*2.0],[1,gapX,st.z-dir*(result.kind==='sack'?3.2:2.5)]]);
+ });
+ const runTarget=result.target===qb?qb:rb;
+ const carrierEnd=runPlay?{x:(call==='Outside Zone'||call==='Stretch Zone'||call==='Toss Crack'?5.4:call==='Counter'?-3.2:call==='Power O'?2.2:call==='Trap'?-1.2:.7),z:line+dir*Math.max(0,result.gain)*.83}:{x:target.model.group.position.x,z:target.model.group.position.z+dir*Math.max(0,result.gain)*.55};
+ const coverage=defense.filter(p=>['CB','S','LB'].includes(p.role));
+ coverage.forEach((pl,i)=>{
+   const st=pl.model.group.position;
+   if(runPlay){
+     const aimX=carrierEnd.x+(i%2===0?-1.3:1.3),aimZ=carrierEnd.z-dir*.3;
+     setPlan(pl,[[0,st.x,st.z],[.38,st.x+(aimX-st.x)*.38,st.z+(aimZ-st.z)*.25],[.78,aimX,aimZ],[1,aimX,aimZ]]);
+   }else if(defenseCall.includes('Blitz')&&pl.role==='LB'&&i===2){
+     setPlan(pl,[[0,st.x,st.z],[.4,st.x*.5,st.z-dir*1.5],[1,qb.model.group.position.x,qb.model.group.position.z]]);
+   }else if(man&&i<2){
+     const receiver=receivers[i];setPlan(pl,[[0,st.x,st.z],[.45,st.x+(receiver.model.group.position.x-st.x)*.5,st.z+(receiver.model.group.position.z-st.z)*.5],[1,receiver.model.group.position.x,receiver.model.group.position.z-dir*1.2]]);
+   }else{
+     const zoneX=pl.role==='CB'?(i===0?-13:13):pl.role==='S'?(i%2===0?-7:7):(i===2?-5.5:i===3?0:5.5);
+     const zoneDepth=pl.role==='S'?14:pl.role==='CB'?7:5.5;
+     setPlan(pl,[[0,st.x,st.z],[.38,zoneX,st.z+dir*zoneDepth*.6],[1,zoneX,st.z+dir*zoneDepth]]);
+   }
+ });
+ // Ball state: snap from center to QB, then handoff or forward pass.
+ const centerZ=line;
+ scrim.ballStart={x:0,z:centerZ};scrim.ballTarget={x:qbStart.x,z:qbStart.z};scrim.ballSnapTime=.12;
  $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';
- scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;$('gameStatus').textContent=userOnOffense?`${call} · players are executing your call`:`Riveters ${call} against your ${defenseCall}`;
+ $('gameStatus').textContent=userOnOffense?`${call} vs ${defenseCall} · players are executing your call`:`Riveters ${call} against your ${defenseCall}`;
 }
 function snapPlay(){if(!scrim.active||scrim.running)return;setupPlayAnimation(chosenPlay);scrim.playIndex++;}
 function updateScrimmage(t){
- if(!scrim.active)return;
- if(scrim.running){
-  const p=THREE.MathUtils.clamp((t-scrim.playTime)/scrim.playDuration,0,1);
-  const eased=p*p*(3-2*p);
-  const offense=scrim.teams[scrim.offense].offense,defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
-  for(const pl of [...offense,...defense]){
-    if(!pl.plan)continue;
-    const model=pl.model;model.gameRunning=true;
-    const point=pathAt(pl.plan,p);
-    const before=pathAt(pl.plan,Math.max(0,p-.025)),after=pathAt(pl.plan,Math.min(1,p+.025));
-    const dx=after.x-before.x,dz=after.z-before.z;
-    model.group.position.x=point.x;model.group.position.z=point.z;
-    if(Math.hypot(dx,dz)>.035){
-      const facing=Math.atan2(-dx,-dz);
-      let delta=Math.atan2(Math.sin(facing-model.group.rotation.y),Math.cos(facing-model.group.rotation.y));
-      model.group.rotation.y+=delta*.24;
-    }
-    if(pl.role==='OL')model.action='block';
-    else if(pl.role==='DL')model.action='rush';
-    else if(pl.role==='QB')model.action=(scrim.outcome.kind!=='run'&&p>.22&&p<.49)?'throw':'dropback';
-    else if(pl.role==='RB'&&scrim.outcome.kind==='run')model.action='carry';
-    else if(scrim.throwTarget===pl&&p>.72)model.action='catch';
-    else if(['CB','S','LB'].includes(pl.role))model.action='pursuit';
-    else model.action='route';
-  }
-  const qb=offense.find(q=>q.role==='QB');
-  if(scrim.outcome.kind==='run'){
-    const rb=scrim.carrier.model.group.position;scrim.ball.position.set(rb.x+.22,.72,rb.z-.1*scrim.direction);
-  }else{
-    const target=scrim.throwTarget.model.group.position;
-    if(p<.43){scrim.ball.position.set(qb.model.group.position.x+.22,.82,qb.model.group.position.z-.2*scrim.direction);}
-    else {const tball=THREE.MathUtils.clamp((p-.43)/.38,0,1);const sx=qb.model.group.position.x,sz=qb.model.group.position.z-.2*scrim.direction;const ex=target.x,ez=target.z;const x=sx+(ex-sx)*tball,z=sz+(ez-sz)*tball,y=.75+Math.sin(tball*Math.PI)*3.1;scrim.ball.position.set(x,y,z);}
-  }
-  if(p>=1){finishPlay();}
+ if(!scrim.active||!scrim.running)return;
+ const p=THREE.MathUtils.clamp((t-scrim.playTime)/scrim.playDuration,0,1);
+ const offense=scrim.teams[scrim.offense].offense,defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
+ for(const pl of [...offense,...defense]){
+  if(!pl.plan)continue;
+  const model=pl.model,point=pathAt(pl.plan,p);
+  const before=pathAt(pl.plan,Math.max(0,p-.018)),after=pathAt(pl.plan,Math.min(1,p+.018));
+  const dx=after.x-before.x,dz=after.z-before.z;
+  model.group.position.x=point.x;model.group.position.z=point.z;
+  if(Math.hypot(dx,dz)>.025){const facing=Math.atan2(-dx,-dz);let delta=Math.atan2(Math.sin(facing-model.group.rotation.y),Math.cos(facing-model.group.rotation.y));model.group.rotation.y+=delta*.28;}
+  if(pl.role==='OL')model.action='block';
+  else if(pl.role==='DL')model.action='rush';
+  else if(pl.role==='QB')model.action=(scrim.outcome.kind==='sack'?'dropback':(p>.30&&p<.57?'throw':'dropback'));
+  else if(pl.role==='RB'&&scrim.outcome.kind==='run')model.action='carry';
+  else if(scrim.throwTarget===pl&&p>.70)model.action='catch';
+  else if(['CB','S','LB'].includes(pl.role))model.action='pursuit';
+  else model.action='route';
  }
+ const qb=offense.find(q=>q.role==='QB'),rb=offense.find(q=>q.role==='RB');
+ const snapP=THREE.MathUtils.clamp(p/.12,0,1);
+ const qbp=qb.model.group.position;
+ if(scrim.outcome.kind==='run'&&scrim.outcome.target===qb){
+   if(p<.12){const u=p/.12;scrim.ball.position.set(0+(qbp.x-0)*u,.45+(.75-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}
+   else scrim.ball.position.set(qbp.x+.22,.75,qbp.z-.15*scrim.direction);
+ }else if(scrim.outcome.kind==='run'){
+   const rbp=rb.model.group.position;
+   if(p<.12){const u=p/.12;scrim.ball.position.set(qbp.x*u,.45+(.76-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}
+   else if(p<.28){const tball=THREE.MathUtils.clamp((p-.12)/.16,0,1);scrim.ball.position.set(qbp.x+(rbp.x-qbp.x)*tball,.76,qbp.z+(rbp.z-qbp.z)*tball);}
+   else scrim.ball.position.set(rbp.x+.25,.76,rbp.z-.14*scrim.direction);
+ }else if(scrim.outcome.kind==='complete'){
+   const target=scrim.throwTarget||scrim.outcome.target;
+   const tp=target.model.group.position;
+   if(p<.12){const u=p/.12;scrim.ball.position.set(qbp.x*u,.45+(.83-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}
+   else if(p<.45)scrim.ball.position.set(qbp.x+.22,.83,qbp.z-.18*scrim.direction);
+   else {const u=THREE.MathUtils.clamp((p-.45)/.43,0,1),sx=qbp.x+.22,sz=qbp.z-.18*scrim.direction;const ex=tp.x,ez=tp.z;const x=sx+(ex-sx)*u,z=sz+(ez-sz)*u,y=.83+Math.sin(u*Math.PI)*Math.max(1.5,Math.abs(ez-sz)*.22);scrim.ball.position.set(x,y,z);}
+ }else if(scrim.outcome.kind==='interception'){
+   const pick=defense.find(p=>p.role==='CB')||defense[0],pp=pick.model.group.position;
+   if(p<.12){const u=p/.12;scrim.ball.position.set(qbp.x*u,.45+(.83-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}
+   else if(p<.55)scrim.ball.position.set(qbp.x+.22,.83,qbp.z-.18*scrim.direction);
+   else {const u=THREE.MathUtils.clamp((p-.55)/.35,0,1);scrim.ball.position.set(qbp.x+(pp.x-qbp.x)*u,.85+Math.sin(u*Math.PI)*2.1,qbp.z+(pp.z-qbp.z)*u);}
+ }else if(scrim.outcome.kind==='sack'){
+   if(p<.12){const u=p/.12;scrim.ball.position.set(qbp.x*u,.45+(.72-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}else scrim.ball.position.set(qbp.x+.18,.72,qbp.z-.1*scrim.direction);
+ }else{
+   if(p<.12){const u=p/.12;scrim.ball.position.set(qbp.x*u,.45+(.83-.45)*u,scrim.lineZ+(qbp.z-scrim.lineZ)*u);}
+   else if(p<.48)scrim.ball.position.set(qbp.x+.22,.83,qbp.z-.18*scrim.direction);
+   else {const target=scrim.outcome.target.model.group.position,u=THREE.MathUtils.clamp((p-.48)/.4,0,1);scrim.ball.position.set(qbp.x+(target.x-qbp.x)*u,.75+Math.sin(u*Math.PI)*2.6,qbp.z+(target.z-qbp.z)*u);}
+ }
+ if(p>=1)finishPlay();
 }
 function updateGameLabels(){
  const offName=scrim.offense==='forge'?'MILWAUKEE FORGE':'IRON CITY RIVETERS';
@@ -803,40 +971,51 @@ function updateGameLabels(){
  $('possessionLabel').textContent=offName+' BALL';$('downLabel').textContent=`${scrim.down}${scrim.down===1?'ST':scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`;
  const yard=Math.round(scrim.offense==='forge'?((-34-scrim.lineZ)/.85):((scrim.lineZ+119)/.85));
  $('fieldPosition').textContent=`${Math.max(1,Math.min(99,yard))} YARD LINE`;
- const mins=String(Math.floor(scrim.clock/60)).padStart(2,'0'),secs=String(scrim.clock%60).padStart(2,'0');$('gameClock').textContent=`${scrim.quarter===1?'1ST':scrim.quarter===2?'2ND':scrim.quarter===3?'3RD':'4TH'} QUARTER · ${mins}:${secs}`;
+ const mins=String(Math.floor(scrim.clock/60)).padStart(2,'0'),secs=String(Math.floor(scrim.clock%60)).padStart(2,'0');$('gameClock').textContent=`${scrim.quarter===1?'1ST':scrim.quarter===2?'2ND':scrim.quarter===3?'3RD':'4TH'} QUARTER · ${mins}:${secs}`;
+ if(lineMarker&&gainMarker){lineMarker.position.z=scrim.lineZ;gainMarker.position.z=scrim.lineZ+scrim.direction*scrim.toGo*.85;lineMarker.visible=scrim.active;gainMarker.visible=scrim.active;}
 }
 function finishPlay(){
- scrim.running=false;for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all))pl.model.gameRunning=false;const result=scrim.outcome;const oldLine=scrim.lineZ;
+ scrim.running=false;for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){pl.model.gameRunning=false;pl.plan=null;}
+ const result=scrim.outcome,oldLine=scrim.lineZ;let changePossession=false;
  if(result.kind==='interception'){
-   $('gameStatus').textContent='INTERCEPTION! The defense takes possession.';
-   scrim.offense=scrim.offense==='forge'?'riveters':'forge';scrim.direction=scrim.offense==='forge'?-1:1;scrim.lineZ=oldLine;scrim.down=1;scrim.toGo=10;chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';
+  $('gameStatus').textContent='INTERCEPTION! The defense takes possession.';changePossession=true;
  }else{
-   if(result.kind==='complete'||result.kind==='run'){
-     scrim.lineZ+=scrim.direction*result.gain*.83;
-     if(result.gain>=scrim.toGo){scrim.down=1;scrim.toGo=10;$('gameStatus').textContent=`${result.description} FIRST DOWN · ${result.gain} YARDS`;}else{scrim.toGo-=Math.max(0,result.gain);scrim.down++;$('gameStatus').textContent=`${result.description} ${result.gain} YARDS · ${scrim.down<=4?`${scrim.down}${scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`:'FOURTH DOWN'}`;}
-   }else{scrim.down++;$('gameStatus').textContent=result.description+' No gain.';}
-   const touchdown=scrim.direction===-1?scrim.lineZ<=-114:scrim.lineZ>=-39;
-   if(touchdown){scrim.score[scrim.offense]+=6;$('gameStatus').textContent=`TOUCHDOWN ${scrim.offense==='forge'?'MILWAUKEE FORGE':'IRON CITY RIVETERS'}!`;$('gameStatus').style.border='1px solid #c88955';scrim.offense=scrim.offense==='forge'?'riveters':'forge';scrim.direction=scrim.offense==='forge'?-1:1;scrim.lineZ=-76.5;scrim.down=1;scrim.toGo=10;chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';}
-   else if(scrim.down>4){$('gameStatus').textContent='TURNOVER ON DOWNS. The other team takes over.';scrim.offense=scrim.offense==='forge'?'riveters':'forge';scrim.direction=scrim.offense==='forge'?-1:1;scrim.down=1;scrim.toGo=10;chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';}
+  if(result.kind==='complete'||result.kind==='run'||result.kind==='sack'){
+    scrim.lineZ+=scrim.direction*result.gain*.83;
+    if(result.gain>=scrim.toGo){scrim.down=1;scrim.toGo=10;$('gameStatus').textContent=`${result.description} FIRST DOWN · ${result.gain} YARDS`;}
+    else if(result.gain<0){scrim.toGo=Math.max(1,scrim.toGo-result.gain);scrim.down++;$('gameStatus').textContent=`${result.description} · ${scrim.down<=4?`${scrim.down}${scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`:'FOURTH DOWN'}`;}
+    else {scrim.toGo-=Math.max(0,result.gain);scrim.down++;$('gameStatus').textContent=`${result.description} · ${scrim.down<=4?`${scrim.down}${scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`:'FOURTH DOWN'}`;}
+  }else {scrim.down++;$('gameStatus').textContent=result.description+' · '+`${scrim.down<=4?`${scrim.down}${scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`:'FOURTH DOWN'}`;}
+  const touchdown=scrim.direction===-1?scrim.lineZ<=-114:scrim.lineZ>=-39;
+  if(touchdown){scrim.score[scrim.offense]+=6;$('gameStatus').textContent=`TOUCHDOWN ${scrim.offense==='forge'?'MILWAUKEE FORGE':'IRON CITY RIVETERS'}!`;$('gameStatus').style.border='1px solid #c88955';changePossession=true;scrim.lineZ=scrim.direction===-1?-76.5:-76.5;scrim.down=1;scrim.toGo=10;}
+  else if(scrim.down>4){$('gameStatus').textContent='TURNOVER ON DOWNS. The other team takes over.';changePossession=true;}
+ }
+ if(changePossession){
+  scrim.offense=scrim.offense==='forge'?'riveters':'forge';scrim.direction=scrim.offense==='forge'?-1:1;scrim.down=1;scrim.toGo=10;
+  // Place the new drive near its own 25-yard line instead of retaining the prior spot after a score.
+  if(result.kind==='interception'||scrim.score.forge+scrim.score.riveters>0)scrim.lineZ=-76.5;
+  chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';
  }
  scrim.clock=Math.max(0,scrim.clock-12);
- scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ,-112,-42);scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;
+ if(scrim.clock<=0&&scrim.quarter<4){scrim.quarter++;scrim.clock=900;$('gameStatus').textContent+=` · END OF QUARTER ${scrim.quarter-1}`;}
+ scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ,-112,-42);scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;scrim.activeDefenseCall=null;
  $('nextGamePlay').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';updateGameLabels();
 }
 function nextScrimmagePlay(){
  if(!scrim.active||scrim.running)return;
+ if(scrim.offense==='forge'){scrim.activeDefenseCall=chooseCpuDefenseCall();}else{scrim.activeDefenseCall=chosenPlay;}
  setFormation();$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('nextGamePlay').style.display='none';$('snapGamePlay').style.display='inline-block';$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;updateGameLabels();
 }
 function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet();return;}openHeldSheet(scrim.offense!=='forge');}
 function startScrimmage(){
  buildGameTeams();scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
- scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=-76.5;scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;
+ scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=-76.5;scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
  closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
- camera.position.set(34,14,-73);camera.lookAt(0,1.5,-76.5);camera.fov=57;camera.updateProjectionMatrix();
+ camera.position.set(25.8,8.7,-72.5);camera.lookAt(0,1.1,-76.5);camera.fov=57;camera.updateProjectionMatrix();
  setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent='Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
 }
 function exitScrimmage(){
- if(!scrim.active)return;scrim.active=false;scrim.running=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('location').textContent='PRACTICE FIELD';
+ if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
  scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;toast('Returned to the practice field.');
 }
@@ -874,11 +1053,11 @@ document.addEventListener('keydown',e=>{
  if(movement.includes(e.code))e.preventDefault();
  if(sheetOpen){
    if(['Escape','KeyE','Tab'].includes(e.code)){e.preventDefault();closeHeldSheet(true);return;}
-   const digit=/^Digit([1-6])$/.exec(e.code);
+   const digit=/^Digit([1-9])$/.exec(e.code);
    if(digit){e.preventDefault();const calls=sheetDefense?defensiveCalls:offensiveCalls;const call=calls[Number(digit[1])-1];if(call)selectSheetCall(call[0]);return;}
    return; // Do not move or trigger other controls while the clipboard is raised.
  }
- if(e.code==='Tab'&&!panelOpen&&$('start').style.display==='none'){e.preventDefault();openHeldSheet(scrim.active&&scrim.offense!=='forge');return;}
+ if(e.code==='Tab'&&!panelOpen&&$('start').style.display==='none'){e.preventDefault();if(scrim.running){toast('Wait until the play ends to call the next play.');return;}openHeldSheet(scrim.active&&scrim.offense!=='forge');return;}
  keys.add(e.code);
  if(e.code==='KeyE'&&!panelOpen&&!sheetOpen&&currentStation)interact(currentStation);
  if(e.code==='Escape'&&panelOpen)closePanel();
@@ -959,6 +1138,6 @@ function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDel
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
 </script>
-<!-- V10: detailed modular player models and football-specific movement animations. -->
+<!-- V11: expanded playbook, tactical field markers, football assignment and meeting improvements. -->
 </body>
 </html>
