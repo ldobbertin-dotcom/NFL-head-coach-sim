@@ -811,17 +811,14 @@ function addPlayerFootballGear(rig,bones,cfg){
 helmetShell.position.set(0,.070,.012);
 helmetShell.scale.set(1.10,1.40,1.18);
   helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
-  // Compact, thinner football facemask.
-localRod(bones.head,[-.105,-.015,.105],[-.105,-.14,.17],.0055,mask);
-localRod(bones.head,[.105,-.015,.105],[.105,-.14,.17],.0055,mask);
-localRod(bones.head,[-.105,-.085,.17],[.105,-.085,.17],.0065,mask);
-localRod(bones.head,[-.105,-.14,.17],[.105,-.14,.17],.0065,mask);
-localRod(bones.head,[0,-.02,.18],[0,-.15,.18],.0055,mask);
-  localRod(bones.head,[-.125,-.015,.105],[-.125,-.17,.17],.009,mask);
-  localRod(bones.head,[.125,-.015,.105],[.125,-.17,.17],.009,mask);
-  localRod(bones.head,[-.125,-.105,.17],[.125,-.105,.17],.010,mask);
-  localRod(bones.head,[-.125,-.17,.17],[.125,-.17,.17],.010,mask);
-  localRod(bones.head,[0,-.02,.18],[0,-.18,.18],.008,mask);
+  // Properly positioned facemask: raised and in front of the face.
+localRod(bones.head,[-.105,.085,-.105],[-.105,-.045,-.17],.0055,mask);
+localRod(bones.head,[.105,.085,-.105],[.105,-.045,-.17],.0055,mask);
+
+localRod(bones.head,[-.105,.015,-.17],[.105,.015,-.17],.0065,mask);
+localRod(bones.head,[-.105,-.045,-.17],[.105,-.045,-.17],.0065,mask);
+
+localRod(bones.head,[0,.075,-.18],[0,-.045,-.18],.0055,mask);
 }
 function addCoachGear(rig,bones,cfg){
   // The skinned upper-body surface is the quarter-zip color. No oversized
