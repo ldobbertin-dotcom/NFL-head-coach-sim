@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V19</title>
+<title>NFL HEAD COACH — Milwaukee Forge V20</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -113,11 +113,40 @@
 .meeting-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.meeting-summary div{padding:12px;border-radius:6px;background:#ffffff0b;border:1px solid #ffffff20}.meeting-summary small{display:block;font-size:8px;letter-spacing:1px;color:#f6d7ad}.meeting-summary b{display:block;margin-top:8px;font-size:11px;color:#fff;text-transform:capitalize;overflow-wrap:anywhere}
 @media(max-width:600px){.meeting-table{grid-template-columns:1fr}.meeting-nameplate{min-height:65px}.meeting-summary{grid-template-columns:1fr}}
 
+
+#gameScore{min-width:390px;padding:12px 20px;background:linear-gradient(115deg,rgba(13,29,45,.94),rgba(39,62,82,.92));border:1px solid rgba(244,207,165,.52);box-shadow:0 12px 35px #0008}
+#gameScore .teams{font-size:20px;letter-spacing:1.2px}
+#gameMeta{font-size:9px;letter-spacing:1.8px;color:#e8c69f;margin-top:7px;font-weight:900}
+#playClock{position:absolute;right:-100px;top:6px;min-width:82px;padding:10px 8px;border-radius:6px;background:rgba(13,29,45,.94);border:1px solid rgba(244,207,165,.5);font-size:9px;letter-spacing:1px;font-weight:900;color:#f7dfc2}
+#gameCinematic{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:20px;background:linear-gradient(120deg,rgba(7,17,29,.88),rgba(17,39,59,.72)),radial-gradient(ellipse at 50% 25%,rgba(194,126,76,.32),transparent 54%);backdrop-filter:blur(7px)}
+#gameCinematic.visible{display:flex;animation:cineFade .35s ease-out}
+.cine-card{width:min(760px,calc(100vw - 28px));padding:clamp(22px,4vw,42px);text-align:center;border:1px solid rgba(241,196,150,.58);border-radius:12px;background:linear-gradient(145deg,rgba(43,72,98,.97),rgba(14,30,46,.98));box-shadow:0 30px 90px #000b;position:relative;overflow:hidden}
+.cine-card:before{content:'';position:absolute;inset:-35% -20%;background:linear-gradient(115deg,transparent 36%,rgba(255,255,255,.05) 48%,transparent 60%);transform:translateX(-35%);animation:cineSweep 5s linear infinite;pointer-events:none}
+.cine-kicker{font-size:10px;letter-spacing:3px;font-weight:900;color:#f4c99f;position:relative}
+.cine-rule{width:80px;height:3px;margin:18px auto;background:#c47d49;position:relative}
+.cine-card h1{font-size:clamp(30px,6vw,58px);letter-spacing:3px;line-height:1.05;margin:8px 0 12px;position:relative}
+.cine-card p{font-size:clamp(13px,2vw,17px);line-height:1.55;color:#d8e3eb;max-width:620px;margin:0 auto;position:relative}
+.cine-body{margin:20px auto 0;max-width:650px;position:relative;color:#f6eadb;font-size:12px;line-height:1.7}
+.cine-matchup{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;margin:22px auto;max-width:600px;position:relative}
+.cine-team{padding:16px 10px;background:#ffffff0b;border:1px solid #ffffff2b;border-radius:8px}
+.cine-team b{display:block;font-size:clamp(15px,2.5vw,23px);color:#fff;letter-spacing:1px}
+.cine-team small{display:block;font-size:9px;color:#f1c69e;letter-spacing:1.2px;margin-top:5px}
+.cine-vs{font-size:12px;color:#f4c99f;font-weight:900;letter-spacing:2px}
+.cine-adjustments{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.cine-adjustments button{min-height:74px;padding:10px;border:1px solid #ffffff35;border-radius:7px;background:#ffffff0b;color:#fff;cursor:pointer;text-align:left}
+.cine-adjustments button:hover{border-color:#d69a68;background:#ffffff16}
+.cine-adjustments b{display:block;color:#f5c89d;font-size:10px;margin-bottom:5px}
+.cine-adjustments small{display:block;color:#d5e0e9;font-size:9px;line-height:1.4}
+.cine-actions{display:flex;justify-content:center;gap:10px;margin-top:27px;position:relative}
+@keyframes cineFade{from{opacity:0}to{opacity:1}}
+@keyframes cineSweep{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@media(max-width:700px){#gameScore{min-width:260px}#playClock{position:static;display:inline-block;margin-top:7px}.cine-matchup{gap:7px}.cine-adjustments{grid-template-columns:1fr}.cine-card{max-height:92vh;overflow:auto}}
+
 </style>
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V19</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V20</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -210,16 +239,27 @@
 
 
 <div id="gameHUD">
-  <div id="gameScore" class="glass"><div class="teams"><span id="forgeScore">MIL 0</span><span>—</span><span id="rivetScore">ICR 0</span></div><small id="gameClock">1ST QUARTER · 15:00</small></div>
+  <div id="gameScore" class="glass"><div class="teams"><span id="forgeScore">MIL 0</span><span>—</span><span id="rivetScore">ICR 0</span></div><small id="gameClock">1ST QUARTER · 15:00</small><div id="gameMeta">WEEK 1 · FOUNDRY FIELD</div><div id="playClock">PLAY CLOCK · 40</div></div>
   <div id="gameSituation" class="glass"><b id="possessionLabel">MILWAUKEE FORGE BALL</b><br><span id="downLabel">1ST & 10</span><br><span id="fieldPosition">OWN 25</span></div>
-  <div id="gamePlayHint" class="glass">ELEVATED SIDELINE VIEW<br><b>TAB</b> Play sheet · <b>1–9</b> Quick call · <b>SPACE</b> Snap</div>
+  <div id="gamePlayHint" class="glass">FIRST-PERSON SIDELINE · <b>TAB</b> Play sheet · <b>1–9</b> Quick call · <b>SPACE</b> Snap</div>
   <div id="gameControls" class="glass">
     <button id="openGameSheet" class="btn secondary">HOLD PLAY SHEET</button>
     <button id="snapGamePlay" class="btn">SNAP PLAY</button>
     <button id="nextGamePlay" class="btn secondary" style="display:none">NEXT PLAY</button>
+    <button id="callTimeout" class="btn secondary">TIMEOUT · 3</button>
     <button id="exitScrimmage" class="btn secondary">EXIT SCRIMMAGE</button>
   </div>
   <div id="gameStatus" class="glass">Choose a play sheet call, then snap the ball.</div>
+</div>
+<div id="gameCinematic" aria-hidden="true">
+  <div class="cine-card">
+    <div class="cine-kicker" id="cineKicker">GAME DAY</div>
+    <div class="cine-rule"></div>
+    <h1 id="cineTitle">FOUNDRY FIELD</h1>
+    <p id="cineSubtitle">A new chapter begins.</p>
+    <div id="cineBody" class="cine-body"></div>
+    <div class="cine-actions"><button id="cineCancel" class="btn secondary">BACK</button><button id="cineAction" class="btn">CONTINUE</button></div>
+  </div>
 </div>
 
 <script type="module">
@@ -584,16 +624,18 @@ cylinder(.12,.15,7.4,M.copper,0,3.7,-124,16);box(6.2,.16,.16,M.copper,0,7.4,-124
 // Outdoor practice facility: no fans or spectator stands during practice.
 // A low, open safety fence defines the training-field perimeter without creating a stadium crowd.
 const practiceFence=mat(0x87939a,.7,.22);
+const practiceFenceGroup=new THREE.Group();scene.add(practiceFenceGroup);
+function addPracticeFenceBox(...args){const item=box(...args);practiceFenceGroup.add(item);return item;}
 for(const side of [-1,1]){
   const fx=side*27.2;
-  box(.12,.12,91,practiceFence,fx,.78,-76.5,{castShadow:false});
-  box(.12,.12,91,practiceFence,fx,1.55,-76.5,{castShadow:false});
-  for(let z=-121;z<=-31;z+=7.5)box(.14,2.0,.14,practiceFence,fx,1.0,z,{castShadow:false});
+  addPracticeFenceBox(.12,.12,91,practiceFence,fx,.78,-76.5,{castShadow:false});
+  addPracticeFenceBox(.12,.12,91,practiceFence,fx,1.55,-76.5,{castShadow:false});
+  for(let z=-121;z<=-31;z+=7.5)addPracticeFenceBox(.14,2.0,.14,practiceFence,fx,1.0,z,{castShadow:false});
 }
 for(const z of [-31,-122]){
-  box(55,.12,.12,practiceFence,0,.78,z,{castShadow:false});
-  box(55,.12,.12,practiceFence,0,1.55,z,{castShadow:false});
-  for(let x=-27;x<=27;x+=7.5)box(.14,2.0,.14,practiceFence,x,1.0,z,{castShadow:false});
+  addPracticeFenceBox(55,.12,.12,practiceFence,0,.78,z,{castShadow:false});
+  addPracticeFenceBox(55,.12,.12,practiceFence,0,1.55,z,{castShadow:false});
+  for(let x=-27;x<=27;x+=7.5)addPracticeFenceBox(.14,2.0,.14,practiceFence,x,1.0,z,{castShadow:false});
 }
 // Practice-center field clock and team sign; no spectator seating or fans.
 box(18,5,.7,M.navyDark,0,13,-128);box(17.2,4.2,.08,mat(0x3d6485),0,13,-127.58,{castShadow:false});
@@ -748,6 +790,87 @@ function makeCharacter(config){
   const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0};
   characterAnimations.push(model);scene.add(group);return model;
 }
+// V20 GAME-DAY ENVIRONMENT: stadium crowd and both team sidelines.
+// All stadium seating, spectators, benches, and sideline staff remain hidden during practice.
+const gameDayRoot=new THREE.Group();scene.add(gameDayRoot);gameDayRoot.visible=false;
+const stadiumCrowdRoot=new THREE.Group();gameDayRoot.add(stadiumCrowdRoot);
+const sidelineRoot=new THREE.Group();gameDayRoot.add(sidelineRoot);
+function groupedBox(root,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;}
+let stadiumBoardCanvasRef=null,stadiumBoardTextureRef=null;
+function setGameDayBoard(homeTeam){if(!stadiumBoardCanvasRef||!stadiumBoardTextureRef)return;const ctx=stadiumBoardCanvasRef.getContext('2d');const venue=homeTeam?.id==='forge'?'FOUNDRY FIELD':`${homeTeam?.city||'AWAY'} STADIUM`;ctx.fillStyle='#10253a';ctx.fillRect(0,0,1024,320);ctx.fillStyle='#d49a68';ctx.fillRect(0,0,1024,14);ctx.fillStyle='#f6f0e6';ctx.font='900 76px Arial';ctx.textAlign='center';ctx.fillText(venue,512,145);ctx.font='bold 32px Arial';ctx.fillStyle='#efc99f';ctx.fillText(homeTeam?`${homeTeam.city.toUpperCase()} · GAME DAY`:'MILWAUKEE FORGE · PRACTICE',512,225);stadiumBoardTextureRef.needsUpdate=true;}
+function buildGameCrowd(){
+ const standMat=mat(0x263c53,.82),tierMat=mat(0x435b70,.78),railMat=mat(0x9babb7,.5,.35);
+ for(const side of [-1,1]){
+  // Stepped grandstands behind each sideline, well outside the practice-field footprint.
+  for(let tier=0;tier<7;tier++){
+   const x=side*(32.4+tier*1.72),y=.75+tier*.72;
+   groupedBox(stadiumCrowdRoot,3.25,.72,94,tier%2?tierMat:standMat,x,y,-76.5);
+  }
+  groupedBox(stadiumCrowdRoot,.18,1.1,94,railMat,side*30.9,1.55,-76.5);
+  const count=8*27;
+  const bodyGeo=new THREE.BoxGeometry(.42,.58,.30),headGeo=new THREE.SphereGeometry(.145,8,6);
+  const bodies=new THREE.InstancedMesh(bodyGeo,mat(0x526e87),count);
+  const heads=new THREE.InstancedMesh(headGeo,mat(0xc99b7b),count);
+  bodies.instanceMatrix.setUsage(THREE.StaticDrawUsage);heads.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+  const dummy=new THREE.Object3D(),bodyColors=[0x233c59,0x42627c,0x8e493e,0xddd9ca,0x526b57,0x283344,0xb27a4d,0x6f6290];
+  let n=0;
+  for(let row=0;row<8;row++)for(let seat=0;seat<27;seat++){
+   const x=side*(31.9+row*1.72),z=-34.5-seat*3.15+(row%2)*.7,y=1.35+row*.76;
+   dummy.position.set(x,y,z);dummy.rotation.set(0,side<0?Math.PI:0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();bodies.setMatrixAt(n,dummy.matrix);
+   bodies.setColorAt(n,new THREE.Color(bodyColors[(seat*3+row*5+(side>0?1:0))%bodyColors.length]));
+   dummy.position.set(x,y+.40,z);dummy.scale.set(1,1,1);dummy.updateMatrix();heads.setMatrixAt(n,dummy.matrix);n++;
+  }
+  bodies.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;stadiumCrowdRoot.add(bodies,heads);
+ }
+ // End-zone seating and a large stadium video board.
+ for(const endZ of [-28,-125]){
+  groupedBox(stadiumCrowdRoot,58,5,3,standMat,0,3,endZ);
+  groupedBox(stadiumCrowdRoot,58,1,2,tierMat,0,6,endZ);
+ }
+ const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardCanvas.height=320;
+ const boardCtx=boardCanvas.getContext('2d');boardCtx.fillStyle='#10253a';boardCtx.fillRect(0,0,1024,320);
+ boardCtx.fillStyle='#d49a68';boardCtx.fillRect(0,0,1024,14);boardCtx.fillStyle='#f6f0e6';boardCtx.font='900 76px Arial';boardCtx.textAlign='center';boardCtx.fillText('FOUNDRY FIELD',512,145);boardCtx.font='bold 32px Arial';boardCtx.fillStyle='#efc99f';boardCtx.fillText('MILWAUKEE FORGE · GAME DAY',512,225);
+ const boardTex=new THREE.CanvasTexture(boardCanvas);boardTex.colorSpace=THREE.SRGBColorSpace;stadiumBoardCanvasRef=boardCanvas;stadiumBoardTextureRef=boardTex;
+ const board=new THREE.Mesh(new THREE.PlaneGeometry(22,6.8),new THREE.MeshBasicMaterial({map:boardTex}));board.position.set(0,13.2,-128.8);gameDayRoot.add(board);
+ // Stadium light trusses and lamps.
+ for(const side of [-1,1]){
+  groupedBox(stadiumCrowdRoot,.45,.45,91,M.steel,side*44,18,-76.5);
+  for(let z=-35;z>=-121;z-=14){const light=new THREE.PointLight(0xffe6c8,.8,48);light.position.set(side*42,17,z);stadiumCrowdRoot.add(light);}
+ }
+}
+function buildGameSidelines(opponentId){
+ // Remove last game's sideline models from both the scene and animation registry.
+ const oldGroups=new Set(sidelineRoot.children);
+ for(let i=characterAnimations.length-1;i>=0;i--)if(oldGroups.has(characterAnimations[i].group))characterAnimations.splice(i,1);
+ sidelineRoot.clear();
+ const forgeColor=0x28618e,opp=leagueTeamById(opponentId||'icr'),awayColor=opp?.color||0xb84850;
+ const forgeSide=(scrim.isSeasonGame&&activeSeasonFixture&&activeSeasonFixture.home!=='forge')?-1:1;
+ const reservePositions=['QB','RB','WR','WR','TE','OL','OL','DL','DL','LB','LB','CB','CB','S'];
+ const skins=[M.skin1,M.skin2,M.skin3,M.skin4],hairs=[M.hair1,M.hair2,M.hair3];
+ for(const sideInfo of [{side:forgeSide,color:forgeColor,label:'MILWAUKEE FORGE'},{side:-forgeSide,color:awayColor,label:opp?`${opp.city} ${opp.name}`:'VISITORS'}]){
+  const x=sideInfo.side*26.1,zMid=-76.5;
+  groupedBox(sidelineRoot,1.3,.42,18,mat(0x27394a),x+sideInfo.side*.55,.24,zMid);
+  groupedBox(sidelineRoot,1.0,.82,1.0,mat(0xe7e4d9),x+sideInfo.side*.9,.42,-45);
+  groupedBox(sidelineRoot,1.1,.72,1.4,mat(0x9a4f42),x+sideInfo.side*.9,.36,-48);
+  groupedBox(sidelineRoot,1.4,.55,2.4,mat(0x303b47),x+sideInfo.side*.85,.28,-108);
+  // Ten visible reserve players make each sideline feel like a full team unit.
+  for(let i=0;i<10;i++){
+   const pos=reservePositions[i];
+   const model=makeCharacter({name:`${sideInfo.label} RESERVE ${i+1}`,x:x+sideInfo.side*.2,z:-48-i*5.7,kind:'player',helmet:true,number:String(40+i),position:pos,teamColor:sideInfo.color,skin:skins[(i+(sideInfo.side<0?1:0))%skins.length],hair:hairs[i%hairs.length],hairStyle:['short','fade','curly','short','fade'][i%5],scale:.96});
+   sidelineRoot.add(model.group);model.group.visible=true;model.gameRunning=false;model.phase+=i*.7;
+  }
+  // Coordinators, position coaches, and a trainer remain with the bench group.
+  for(let i=0;i<3;i++){
+   const model=makeCharacter({name:`${sideInfo.label} STAFF ${i+1}`,x:x-sideInfo.side*1.7,z:-57-i*18,kind:'coach',teamColor:sideInfo.color,skin:skins[(i+1)%skins.length],hair:hairs[i%hairs.length],hairStyle:i===1?'fade':'short',rotation:sideInfo.side>0?Math.PI/2:-Math.PI/2,scale:.98});
+   sidelineRoot.add(model.group);model.group.visible=true;model.gameRunning=false;
+  }
+  // Equipment cases and water station are grounded at y=0.
+  groupedBox(sidelineRoot,1.15,.7,1.4,mat(0x263748),x+sideInfo.side*1.45,.35,-91);
+  groupedBox(sidelineRoot,.78,.95,.8,mat(0xd8d7ca),x+sideInfo.side*1.45,.475,-94);
+ }
+}
+buildGameCrowd();
+
 // Coordinators and one player/staff group at the field. Each character gets unique features.
 const characters=[];
 characters.push(makeCharacter({name:'Marcus Bell',x:-12.2,z:17.4,skin:M.skin2,hair:M.hair1,hairStyle:'fade',teamColor:0x3b5d7c,kind:'coach',rotation:Math.PI/2}));
@@ -791,13 +914,7 @@ function closeHeldSheet(resume=true){
  sheetOpen=false;
  $('heldSheetUI').classList.remove('visible');$('heldSheetUI').setAttribute('aria-hidden','true');
  sheetHint.classList.remove('visible');sheetHint.setAttribute('aria-hidden','true');
- // While scrimmaging, lower the sheet and return to the elevated play-follow camera.
- if(scrim.active&&sheetReturnCamera){
-   camera.position.copy(sheetReturnCamera.position);
-   camera.rotation.copy(sheetReturnCamera.rotation);
-   camera.fov=sheetReturnCamera.fov;camera.updateProjectionMatrix();
-   yaw=sheetReturnCamera.yaw;pitch=sheetReturnCamera.pitch;
- }
+ // The same first-person sideline camera remains active after lowering the sheet.
  sheetReturnCamera=null;
  if(scrim.active)$('gameControls').style.visibility='visible';
  if(resume&&clipboardResumeLock&&!scrim.active&&!panelOpen)requestLock();
@@ -841,15 +958,7 @@ function renderHeldSheet(){
 function openHeldSheet(defense=false){
  if(panelOpen||sheetOpen)return;
  sheetDefense=!!defense;sheetOpen=true;clipboardResumeLock=locked&&!scrim.active;
- // Save the elevated coaching camera, then step down to a first-person sideline viewpoint.
- // The sheet is shown in front of the coach; no hand/arm art is rendered in this version.
- if(scrim.active){
-   sheetReturnCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
-   camera.position.set(25.2,1.72,scrim.lineZ-scrim.direction*4.2);
-   camera.lookAt(0,1.55,scrim.lineZ+scrim.direction*2.2);
-   camera.fov=72;camera.updateProjectionMatrix();
-   yaw=camera.rotation.y;pitch=camera.rotation.x;
- }
+ // The game remains in first-person sideline view while the play sheet is raised.
  renderHeldSheet();$('heldSheetUI').classList.add('visible');$('heldSheetUI').setAttribute('aria-hidden','false');
  if(scrim.active)$('gameControls').style.visibility='hidden';
  if(document.pointerLockElement)document.exitPointerLock();locked=false;
@@ -941,7 +1050,7 @@ function interact(station){switch(station.type){case'playbook':playbookPanel();b
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,clock:900,score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0};
+const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,clock:900,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:25.2};
 const teamRosters={
  forge:{
   offense:[
@@ -974,7 +1083,19 @@ const weeklyAgenda=[
  {name:'FRI',full:'Friday',focus:'Finalize the plan',tasks:[['gameplan','Finalize game plan','Lock in the calls and situational approach.'],['roster','Final roster check','Confirm the depth chart and player focus.']]},
  {name:'SAT',full:'Saturday',focus:'Walkthrough',tasks:[['walkthrough','Team walkthrough','Rehearse the opening script and situations.']]},
  {name:'SUN',full:'Sunday',focus:'Game day',tasks:[['gameprep','Game-day readiness','Complete the final coaching checklist.']]}
-];
+ ];
+// Most Forge games are Sunday. A few are scheduled Thursday, with one rare Monday night date.
+function kickoffDayIndexForWeek(week){
+ if([5,12].includes(Number(week)))return 3; // Thursday
+ if(Number(week)===16)return 0; // rare Monday night game
+ return 6; // Sunday
+}
+function kickoffDayNameForWeek(week){return weeklyAgenda[kickoffDayIndexForWeek(week)].full;}
+function tasksForDay(dayIndex,week=careerState.week){
+ const tasks=weeklyAgenda[dayIndex].tasks.filter(task=>task[0]!=='gameprep').map(task=>task.slice());
+ if(dayIndex===kickoffDayIndexForWeek(week))tasks.push(['gameprep','Game-day readiness','Review the final checklist, then take the team to the stadium.']);
+ return tasks;
+}
 const reservePool={
  offense:[
   ['Quentin Price',66,'OL',79,M.skin3,M.hair2,'fade'],['Miles Benton',73,'OL',77,M.skin1,M.hair1,'short'],['Aaron Blake',89,'TE',78,M.skin4,M.hair3,'short'],['Jayden Frost',15,'WR',82,M.skin2,M.hair2,'curly'],['Caleb Nash',6,'WR',78,M.skin1,M.hair1,'fade'],['Eli Mercer',16,'QB',80,M.skin3,M.hair3,'short'],['Darnell Cook',26,'RB',81,M.skin4,M.hair1,'fade']
@@ -1001,12 +1122,12 @@ function applySavedDepthChart(){
 }
 applySavedDepthChart();
 const dayTaskKey=(dayIndex,type)=>`W${careerState.week}-D${dayIndex}-${type}`;
-function currentDayTasks(){return weeklyAgenda[careerState.dayIndex].tasks;}
+function currentDayTasks(){return tasksForDay(careerState.dayIndex);}
 function isTaskDone(type,dayIndex=careerState.dayIndex){return !!careerState.completed[dayTaskKey(dayIndex,type)];}
 function markCareerTaskDone(type){if(currentDayTasks().some(t=>t[0]===type)){careerState.completed[dayTaskKey(careerState.dayIndex,type)]=true;saveCareerState();}}
 function currentWeekTaskCount(type){return Object.keys(careerState.completed).filter(k=>k.startsWith(`W${careerState.week}-`)&&k.endsWith('-'+type)&&careerState.completed[k]).length;}
 function totalPlayers(){return [...teamRosters.forge.offense,...teamRosters.forge.defense];}
-function updateCareerObjective(){const day=weeklyAgenda[careerState.dayIndex];$('objectiveTitle').textContent=`Week ${careerState.week} · ${day.full}`;$('objectiveText').textContent=`${day.focus}. Open the weekly schedule to see your coaching responsibilities.`;}
+function updateCareerObjective(){const day=weeklyAgenda[careerState.dayIndex],isGameDay=careerState.dayIndex===kickoffDayIndexForWeek(careerState.week);$('objectiveTitle').textContent=isGameDay?`WEEK ${careerState.week} · GAME DAY`:`Week ${careerState.week} · ${day.full}`;$('objectiveText').textContent=isGameDay?`The Forge play ${forgeOpponentNameForWeek(careerState.week)} today. Complete your final checks and start the game from the weekly schedule.`:`${day.focus}. Open the weekly schedule to see your coaching responsibilities.`;}
 
 // ================================================================
 // V19 fictional 32-team league, 17-week schedule, standings, playoffs
@@ -1205,8 +1326,9 @@ function leaguePanel(view='schedule'){
   if(leagueState.phase==='regular'){
    const f=fixtureForWeek(week),opp=leagueTeamById(f.home==='forge'?f.away:f.home),isHome=f.home==='forge',done=!!leagueState.completedWeeks[week];
    const rows=Array.from({length:17},(_,i)=>{const w=i+1,fx=fixtureForWeek(w),ot=leagueTeamById(fx.home==='forge'?fx.away:fx.home),home=fx.home==='forge',res=leagueState.results.find(r=>r.phase==='regular'&&r.week===w&&(r.home==='forge'||r.away==='forge'));return `<tr><td>W${w}</td><td>${home?'vs':'@'} ${ot.city} ${ot.name}</td><td>${home?'HOME':'AWAY'}</td><td>${res?`${res.home==='forge'?res.homeScore:res.awayScore}-${res.home==='forge'?res.awayScore:res.homeScore}`:'—'}</td><td>${res?(res.homeScore===res.awayScore?'TIE':(res.home==='forge'?res.homeScore>res.awayScore:res.awayScore>res.homeScore)?'W':'L'):'UPCOMING'}</td></tr>`;}).join('');
-   body=`<div class="career-task"><div><b>WEEK ${week} MATCHUP · ${isHome?'HOME':'AWAY'}</b><small>Milwaukee Forge vs ${opp.city} ${opp.name} · Forge record ${teamRecordText('forge')}</small></div><span class="career-status ${done?'done':''}">${done?'FINAL':'UP NEXT'}</span></div>
-   ${done?'<p class="muted">This week has been completed. You can review the result or advance your coaching week.</p>':`<div class="actions"><button class="btn" id="playSeasonGame">PLAY WEEK ${week} GAME</button><button class="btn secondary" id="simSeasonWeek">SIMULATE WEEK ${week}</button></div>`}
+   const kickoffDay=kickoffDayIndexForWeek(week),isKickoffDay=careerState.dayIndex===kickoffDay;
+   body=`<div class="career-task"><div><b>WEEK ${week} MATCHUP · ${isHome?'HOME':'AWAY'}</b><small>Milwaukee Forge vs ${opp.city} ${opp.name} · Forge record ${teamRecordText('forge')} · ${kickoffDayNameForWeek(week)} kickoff</small></div><span class="career-status ${done?'done':''}">${done?'FINAL':isKickoffDay?'GAME DAY':'UP NEXT'}</span></div>
+   ${done?'<p class="muted">This week has been completed. You can review the result or advance your coaching week.</p>':isKickoffDay?`<div class="actions"><button class="btn" id="playSeasonGame">START GAME</button></div>`:`<div class="film-card"><b>GAME DAY IS ${kickoffDayNameForWeek(week).toUpperCase()}</b><p>Keep advancing your weekly coaching schedule. The game controls unlock on the scheduled day.</p></div>`}
    <div class="career-subtitle">MILWAUKEE FORGE · 17-GAME REGULAR-SEASON SCHEDULE</div><table><thead><tr><th>WEEK</th><th>OPPONENT</th><th>VENUE</th><th>SCORE</th><th>RESULT</th></tr></thead><tbody>${rows}</tbody></table>`;
   }else if(leagueState.phase==='playoffs'){
    const games=leagueState.playoffGames.map(g=>`<tr><td>${g.conf}</td><td>${leagueTeamById(g.home).city} ${leagueTeamById(g.home).name}</td><td>${leagueTeamById(g.away).city} ${leagueTeamById(g.away).name}</td></tr>`).join('');
@@ -1231,7 +1353,7 @@ function leaguePanel(view='schedule'){
  openPanel(`<div class="eyebrow">FRANCHISE OFFICE · 32 FICTIONAL FRANCHISES</div><h2>League office</h2><p class="muted">Milwaukee Forge · ${teamRecordText('forge')} · Owner confidence ${leagueState.ownerConfidence}% · Season ${leagueState.season}</p>${nav}${body}<div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button></div>`);
  modalContent.querySelectorAll('[data-league-view]').forEach(b=>b.addEventListener('click',()=>leaguePanel(b.dataset.leagueView)));
  const play=$('playSeasonGame');if(play)play.addEventListener('click',launchSeasonGame);
- const sim=$('simSeasonWeek');if(sim)sim.addEventListener('click',()=>{simulateLeagueWeek(week);toast(`Week ${week} completed. All 16 league results were recorded.`);leaguePanel('schedule');});
+ 
  const playoff=$('simulatePlayoffRound');if(playoff)playoff.addEventListener('click',()=>{simulatePlayoffRound();leaguePanel('schedule');});
  const next=$('nextLeagueSeason');if(next)next.addEventListener('click',startNextLeagueSeason);
  closeButton();
@@ -1241,25 +1363,68 @@ function trophyCasePanel(){
  openPanel(`<div class="eyebrow">MILWAUKEE FORGE · HALL OF HONOR</div><h2>Hallway trophy case</h2><p class="muted">This display updates automatically as the Forge earns awards. Career trophies are saved locally in this browser.</p>${awards.length?awards.map(t=>`<div class="film-card"><b>${t.icon} ${t.title} · ${t.season}</b><p>${t.detail}</p></div>`).join(''):'<div class="film-card"><b>THE CASE IS EMPTY</b><p>Your first division title, playoff appearance, conference championship, or Super Bowl win will appear here and on the hallway wall.</p></div>'}<div class="actions"><button class="btn secondary" id="openLeagueFromTrophy">LEAGUE OFFICE</button><button class="btn secondary" data-close>CLOSE</button></div>`);
  $('openLeagueFromTrophy').addEventListener('click',()=>leaguePanel('schedule'));closeButton();
 }
+function openGameCinematic(config){
+ const root=$('gameCinematic');$('cineKicker').textContent=config.kicker||'GAME DAY';$('cineTitle').textContent=config.title||'FOUNDRY FIELD';$('cineSubtitle').textContent=config.subtitle||'';$('cineBody').innerHTML=config.body||'';$('cineAction').textContent=config.button||'CONTINUE';$('cineCancel').style.display=config.cancel?'inline-block':'none';
+ $('cineAction').onclick=()=>{if(config.onAction)config.onAction();};$('cineCancel').onclick=()=>{if(config.onCancel)config.onCancel();else closeGameCinematic();};root.classList.add('visible');root.setAttribute('aria-hidden','false');
+}
+function closeGameCinematic(){const root=$('gameCinematic');root.classList.remove('visible');root.setAttribute('aria-hidden','true');}
+function showOpeningPresentation(){
+ scrim.breakActive=true;$('gameControls').style.visibility='hidden';
+ const phases=[
+  {kicker:'THE CROWD IS ON ITS FEET',title:'THE FORGE TAKE THE FIELD',subtitle:'The Milwaukee players emerge from the tunnel as the stadium lights sweep across Foundry Field.',body:'The home sideline is active. Coordinators are checking headsets, substitutes are warming up, and the captains are heading toward midfield.',button:'MEET THE OPPONENTS'},
+  {kicker:'PLAYER INTRODUCTIONS',title:'GAME TIME',subtitle:`Milwaukee Forge vs ${forgeOpponentNameForWeek(careerState.week)}`,body:'The captains meet at midfield. The officials complete the coin toss. Both teams return to their sidelines for the opening series.',button:'START FIRST QUARTER'},
+ ];let index=0;
+ const show=()=>{const p=phases[index];openGameCinematic({...p,cancel:false,onAction:()=>{index++;if(index<phases.length){show();}else{closeGameCinematic();scrim.breakActive=false;$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('gameStatus').textContent='FIRST QUARTER · The Forge are ready for the opening snap.';scrim.playClock=40;updateGameLabels();}}});};show();
+}
+function showHalftimePresentation(){
+ scrim.breakActive=true;$('gameControls').style.visibility='hidden';
+ const home=leagueTeamById('forge'),opp=leagueTeamById(scrim.opponentTeamId||'icr');
+ openGameCinematic({kicker:'HALFTIME · LOCKER ROOM',title:'MAKE YOUR ADJUSTMENTS',subtitle:`${home.abbr} ${scrim.score.forge} — ${opp.abbr} ${scrim.score.riveters}`,body:`<div class="cine-adjustments"><button data-adjust="balanced"><b>STAY THE COURSE</b><small>Keep the current plan and trust your preparation.</small></button><button data-adjust="run"><b>LEAN ON THE RUN</b><small>Emphasize the ground game and ball control.</small></button><button data-adjust="pressure"><b>TURN UP PRESSURE</b><small>Ask the defense to play more aggressively.</small></button></div>`,button:'CONTINUE TO THIRD QUARTER',cancel:false,onAction:()=>resumeAfterHalftime('balanced')});
+ $('cineBody').querySelectorAll('[data-adjust]').forEach(b=>b.addEventListener('click',()=>{scrim.halftimeAdjustment=b.dataset.adjust;toast(`Halftime adjustment selected: ${b.dataset.adjust}.`);$('cineBody').querySelectorAll('[data-adjust]').forEach(x=>x.style.borderColor=x===b?'#e0ac7e':'');}));
+ $('cineAction').onclick=()=>resumeAfterHalftime(scrim.halftimeAdjustment||'balanced');
+}
+function resumeAfterHalftime(adjustment){
+ closeGameCinematic();if(adjustment==='run')careerState.prepBonus.run=Math.max(careerState.prepBonus.run||0,.03);if(adjustment==='pressure')careerState.prepBonus.tackling=Math.max(careerState.prepBonus.tackling||0,.03);saveCareerState();
+ scrim.quarter=3;scrim.clock=900;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.breakActive=false;scrim.halftimeAdjustment=adjustment;
+ // Opening second-half kickoff goes to the club that did not receive the first half.
+ scrim.offense='riveters';scrim.direction=1;scrim.lineZ=own25Spot('riveters');scrim.down=1;scrim.toGo=10;chosenPlay='Cover 3';setFormation();$('gameControls').style.visibility='visible';$('openGameSheet').textContent='HOLD DEFENSIVE CALL SHEET';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('gameStatus').textContent=`THIRD QUARTER · ${adjustment.toUpperCase()} ADJUSTMENT · Iron City receives the second-half kickoff.`;updateGameLabels();
+}
+function showOvertimePresentation(){
+ scrim.breakActive=true;$('gameControls').style.visibility='hidden';
+ openGameCinematic({kicker:'THE GAME IS TIED',title:'OVERTIME',subtitle:'One more period to decide it.',body:'The captains meet with the officials. Both sidelines regroup for the extra period.',button:'START OVERTIME',cancel:false,onAction:()=>{closeGameCinematic();scrim.quarter=5;scrim.clock=600;scrim.playClock=40;scrim.timeouts={forge:2,riveters:2};scrim.twoMinuteWarning=false;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;setFormation();$('gameControls').style.visibility='visible';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';$('gameStatus').textContent='OVERTIME · The Forge have the ball.';updateGameLabels();}});
+}
+function showFinalPresentation(result,opponent){
+ const won=result==='WIN';openGameCinematic({kicker:'FINAL · WEEK '+careerState.week,title:won?'FORGE VICTORY':'FINAL WHISTLE',subtitle:`MIL ${scrim.score.forge} — ${opponent.abbr} ${scrim.score.riveters}`,body:`${won?'The Milwaukee Forge defend Foundry Field and leave with a win.':'The game is over. The staff will review the result and prepare for the next week.'} The crowd reacts as both teams meet near midfield.`,button:'RETURN TO SIDELINE',cancel:false,onAction:closeGameCinematic});
+}
+
 function launchSeasonGame(){
  const week=Math.min(17,Math.max(1,careerState.week));
  if(leagueState.phase!=='regular'){toast('The regular season is complete. Use the league office to advance the playoffs.');return;}
  if(leagueState.completedWeeks[week]){toast(`Week ${week} is already complete.`);return;}
- activeSeasonFixture=fixtureForWeek(week);pendingSeasonGame=true;closePanel();startScrimmage();
+ if(careerState.dayIndex!==kickoffDayIndexForWeek(week)){toast(`Game day is ${kickoffDayNameForWeek(week)}. Advance the weekly schedule first.`);return;}
+ activeSeasonFixture=fixtureForWeek(week);pendingSeasonGame=true;closePanel();openSeasonPregame();
+}
+function openSeasonPregame(){
+ const fixture=activeSeasonFixture;if(!fixture)return;
+ const opponent=leagueTeamById(fixture.home==='forge'?fixture.away:fixture.home),home=fixture.home==='forge';
+ openGameCinematic({kicker:`WEEK ${careerState.week} · ${kickoffDayNameForWeek(careerState.week).toUpperCase()} GAME DAY`,title:'FOUNDRY FIELD',subtitle:`${home?'The Forge defend their home field.':'The Forge are on the road.'} The stadium is filling and the teams are preparing to take the field.`,body:`<div class="cine-matchup"><div class="cine-team"><b>MILWAUKEE FORGE</b><small>${home?'HOME':'AWAY'} · ${teamRecordText('forge')}</small></div><div class="cine-vs">VS</div><div class="cine-team"><b>${opponent.city.toUpperCase()} ${opponent.name.toUpperCase()}</b><small>${home?'VISITORS':'HOME'} · ${teamRecordText(opponent.id)}</small></div></div><div>Kickoff presentation · Team introductions · Captains at midfield · National anthem · Coin toss</div>`,button:'TAKE THE FIELD',cancel:true,onCancel:()=>{closeGameCinematic();pendingSeasonGame=false;activeSeasonFixture=null;weekSchedulePanel();},onAction:()=>{closeGameCinematic();startScrimmage();if(scrim.isSeasonGame)showOpeningPresentation();}});
 }
 function currentWeekComplete(){return !!leagueState.completedWeeks[Math.min(17,careerState.week)];}
 
 function weekSchedulePanel(){
- const active=weeklyAgenda[careerState.dayIndex];
- const days=weeklyAgenda.map((day,i)=>{const done=day.tasks.filter(t=>careerState.completed[dayTaskKey(i,t[0])]).length;return `<div class="career-day ${i===careerState.dayIndex?'active':''} ${i<careerState.dayIndex?'past':''}"><b>${day.name}</b><small>${done}/${day.tasks.length} complete</small></div>`;}).join('');
- const tasks=active.tasks.map(([type,title,desc])=>{const done=isTaskDone(type);return `<div class="career-task"><div><b>${title}</b><small>${desc}</small></div><span class="career-status ${done?'done':''}">${done?'COMPLETE':'TO DO'}</span><button class="btn secondary open-career-task" data-type="${type}">${done?'REVIEW':'OPEN'}</button></div>`;}).join('');
- const currentDone=active.tasks.filter(t=>isTaskDone(t[0])).length;
- const allDone=currentDone===active.tasks.length;
- openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly coaching schedule</h2><p class="muted">Upcoming opponent: <b style="color:#f0c49c">${forgeOpponentNameForWeek(careerState.week)}</b> · Current day: <b style="color:#f0c49c">${active.full}</b>. Complete the activities that prepare the team for Sunday.</p><div class="career-days">${days}</div><div class="career-subtitle">${active.full.toUpperCase()} · ${active.focus.toUpperCase()}</div>${tasks}<div class="career-task"><div><b>Daily progress</b><small>${currentDone} of ${active.tasks.length} responsibilities completed.</small></div><span class="career-status ${allDone?'done':''}">${allDone?'READY':'IN PROGRESS'}</span></div><div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button><button class="btn secondary" id="openLeagueOffice">LEAGUE OFFICE</button><button class="btn secondary" id="openTrophyCase">TROPHY CASE</button><button class="btn" id="advanceCareerDay">${careerState.dayIndex===6?'START NEXT WEEK':'ADVANCE DAY'}</button></div>`);
+ const active=weeklyAgenda[careerState.dayIndex],activeTasks=tasksForDay(careerState.dayIndex),kickoffDay=kickoffDayIndexForWeek(careerState.week),gameToday=careerState.dayIndex===kickoffDay&&!leagueState.completedWeeks[careerState.week],gameDone=!!leagueState.completedWeeks[careerState.week];
+ const days=weeklyAgenda.map((day,i)=>{const dayTasks=tasksForDay(i),done=dayTasks.filter(t=>careerState.completed[dayTaskKey(i,t[0])]).length,isGame=i===kickoffDay;return `<div class="career-day ${i===careerState.dayIndex?'active':''} ${i<careerState.dayIndex?'past':''}"><b>${day.name}</b><small>${isGame?'GAME DAY · ':''}${done}/${dayTasks.length} complete</small></div>`;}).join('');
+ const tasks=activeTasks.map(([type,title,desc])=>{const done=isTaskDone(type);return `<div class="career-task"><div><b>${title}</b><small>${desc}</small></div><span class="career-status ${done?'done':''}">${done?'COMPLETE':'TO DO'}</span><button class="btn secondary open-career-task" data-type="${type}">${done?'REVIEW':'OPEN'}</button></div>`;}).join('');
+ const currentDone=activeTasks.filter(t=>isTaskDone(t[0])).length,allDone=currentDone===activeTasks.length;
+ const gameDayCopy=gameDone?'This week’s game is complete. Continue through the remaining week.':`GAME DAY · ${kickoffDayNameForWeek(careerState.week)} · ${careerState.week===16?'Monday Night Football':careerState.week===5||careerState.week===12?'Thursday Night Football':'Sunday Football'}`;
+ const gameButton=gameToday?`<button class="btn" id="startScheduledGame">START GAME · ${kickoffDayNameForWeek(careerState.week).toUpperCase()}</button>`:'';
+ const advanceButton=gameToday?'':`<button class="btn" id="advanceCareerDay">${careerState.dayIndex===6?'START NEXT WEEK':'ADVANCE DAY'}</button>`;
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly coaching schedule</h2><p class="muted">Upcoming opponent: <b style="color:#f0c49c">${forgeOpponentNameForWeek(careerState.week)}</b> · Current day: <b style="color:#f0c49c">${active.full}</b> · Kickoff: <b style="color:#f0c49c">${kickoffDayNameForWeek(careerState.week)}</b>.</p><div class="career-days">${days}</div><div class="career-subtitle">${active.full.toUpperCase()} · ${active.focus.toUpperCase()}</div>${tasks||'<div class="film-card"><b>NO REQUIRED TEAM ACTIVITIES</b><p>Use today to rest, review your notes, or continue to the next day.</p></div>'}<div class="career-task"><div><b>Daily progress</b><small>${currentDone} of ${activeTasks.length} responsibilities completed.</small></div><span class="career-status ${allDone?'done':''}">${allDone?'READY':'IN PROGRESS'}</span></div>${gameToday?`<div class="film-card"><b>${gameDayCopy}</b><p>The game is only available today. Start when you're ready to take the team to Foundry Field.</p></div>`:''}<div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button><button class="btn secondary" id="openLeagueOffice">LEAGUE OFFICE</button><button class="btn secondary" id="openTrophyCase">TROPHY CASE</button>${gameButton}${advanceButton}</div>`);
  modalContent.querySelectorAll('.open-career-task').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.type;closePanel();launchCareerActivity(type);}));
  $('openLeagueOffice').addEventListener('click',()=>leaguePanel('schedule'));$('openTrophyCase').addEventListener('click',trophyCasePanel);
- modalContent.querySelector('#advanceCareerDay').addEventListener('click',()=>{
-   const pending=active.tasks.filter(t=>!isTaskDone(t[0]));
+ const startGame=$('startScheduledGame');if(startGame)startGame.addEventListener('click',launchSeasonGame);
+ const advance=$('advanceCareerDay');if(advance)advance.addEventListener('click',()=>{
+   const pending=activeTasks.filter(t=>!isTaskDone(t[0]));
    if(pending.length&&!window.confirm(`You still have ${pending.length} unfinished responsibility/responsibilities today. Advance anyway?`))return;
    if(careerState.dayIndex<6){careerState.dayIndex++;}
    else{if(leagueState.phase==='regular'&&careerState.week<=17&&!leagueState.completedWeeks[careerState.week]){simulateLeagueWeek(careerState.week);toast(`Week ${careerState.week} was simulated because no game result was recorded.`);}if(careerState.week===17&&leagueState.phase==='regular')finalizeRegularSeason();careerState.week++;careerState.dayIndex=0;careerState.prepBonus={run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0};careerState.filmNotes=[];careerState.gameReady=false;}
@@ -1267,7 +1432,6 @@ function weekSchedulePanel(){
  });
  closeButton();
 }
-
 function filmStudyPanel(){
  const reports=[
   ['early-downs','Early-down tendencies','${forgeOpponentNameForWeek(careerState.week)} leans on inside zone and duo on early downs. Their play-action calls usually follow successful runs.','Adds a small run-fit and play-action scouting edge.'],
@@ -1304,7 +1468,7 @@ function gamePrepPanel(){
   ['Walkthrough completed',isTaskDone('walkthrough',5)]
  ];
  const ready=checks.filter(c=>c[1]).length,percent=Math.round(ready/checks.length*100);
- openPanel(`<div class="eyebrow">SUNDAY · GAME-DAY OPERATIONS</div><h2>Final game-day readiness</h2><p class="muted">Review the week's preparation before the team heads into the matchup with ${forgeOpponentNameForWeek(careerState.week)}.</p><div class="career-subtitle">TEAM READINESS · ${percent}%</div><div class="readiness"><span style="width:${percent}%"></span></div>${checks.map(([label,done])=>`<div class="career-task"><b>${label}</b><span class="career-status ${done?'done':''}">${done?'COMPLETE':'NOT COMPLETE'}</span></div>`).join('')}<p class="muted">Final readiness is a summary of the preparation you've completed. This prototype does not yet simulate a full NFL season game.</p><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="finalizeGameWeek">${careerState.gameReady?'GAME WEEK READY':'FINALIZE GAME PREPARATION'}</button></div>`);
+ openPanel(`<div class="eyebrow">${kickoffDayNameForWeek(careerState.week).toUpperCase()} · GAME-DAY OPERATIONS</div><h2>Final game-day readiness</h2><p class="muted">Review the week's preparation before the team heads into the matchup with ${forgeOpponentNameForWeek(careerState.week)} on ${kickoffDayNameForWeek(careerState.week)}.</p><div class="career-subtitle">TEAM READINESS · ${percent}%</div><div class="readiness"><span style="width:${percent}%"></span></div>${checks.map(([label,done])=>`<div class="career-task"><b>${label}</b><span class="career-status ${done?'done':''}">${done?'COMPLETE':'NOT COMPLETE'}</span></div>`).join('')}<p class="muted">Final readiness is a summary of the preparation you've completed. This prototype does not yet simulate a full NFL season game.</p><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="finalizeGameWeek">${careerState.gameReady?'GAME WEEK READY':'FINALIZE GAME PREPARATION'}</button></div>`);
  modalContent.querySelector('#finalizeGameWeek').addEventListener('click',()=>{careerState.gameReady=true;markCareerTaskDone('gameprep');saveCareerState();closePanel();toast(`Game week finalized · ${percent}% preparation completed.`);});closeButton();
 }
 
@@ -1661,7 +1825,7 @@ function setupPlayAnimation(playName){
  scrim.running=true;
 }
 
-function snapPlay(){if(!scrim.active||scrim.running)return;setupPlayAnimation(chosenPlay);scrim.playIndex++;}
+function snapPlay(){if(!scrim.active||scrim.running||scrim.breakActive||scrim.gameOver)return;setupPlayAnimation(chosenPlay);scrim.playIndex++;scrim.playClock=40;}
 function updateScrimmage(t){
  if(!scrim.active||!scrim.running)return;
  const p=THREE.MathUtils.clamp((t-scrim.playTime)/scrim.playDuration,0,1);
@@ -1763,7 +1927,11 @@ function updateGameLabels(){
  const fieldText=yard===50?'50 YARD LINE':yard<50?`OWN ${yard}`:`OPP ${100-yard}`;
  $('fieldPosition').textContent=fieldText;
  const mins=String(Math.floor(scrim.clock/60)).padStart(2,'0'),secs=String(Math.floor(scrim.clock%60)).padStart(2,'0');
- $('gameClock').textContent=`${scrim.quarter===1?'1ST':scrim.quarter===2?'2ND':scrim.quarter===3?'3RD':'4TH'} QUARTER · ${mins}:${secs}`;
+ const quarterLabel=scrim.quarter===1?'1ST':scrim.quarter===2?'2ND':scrim.quarter===3?'3RD':scrim.quarter===4?'4TH':'OT';
+ $('gameClock').textContent=`${quarterLabel} ${scrim.quarter===5?'OVERTIME':'QUARTER'} · ${mins}:${secs}`;
+ const homeTeam=scrim.isSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home):null;const venueName=!scrim.isSeasonGame?'PRACTICE FIELD':homeTeam?.id==='forge'?'FOUNDRY FIELD':`${homeTeam?.city||'AWAY'} STADIUM`;$('gameMeta').textContent=scrim.isSeasonGame?`WEEK ${careerState.week} · ${venueName} · ${kickoffDayNameForWeek(careerState.week).toUpperCase()}`:'PRACTICE SCRIMMAGE · NO SPECTATORS';
+ $('playClock').textContent=`PLAY CLOCK · ${Math.ceil(scrim.playClock||40).toString().padStart(2,'0')}`;
+ $('callTimeout').textContent=`TIMEOUT · ${scrim.timeouts?.forge??3}`;
  if(lineMarker&&gainMarker){lineMarker.position.z=scrim.lineZ;gainMarker.position.z=THREE.MathUtils.clamp(scrim.lineZ+scrim.direction*scrim.toGo*.85,-119,-34);lineMarker.visible=scrim.active;gainMarker.visible=scrim.active;}
 }
 
@@ -1816,14 +1984,23 @@ function finishPlay(){
  // Advance a realistic amount of game time for the snap, route, and dead-ball reset.
  const elapsed=Math.round((scrim.isSeasonGame?20:6)+scrim.playDuration*(scrim.isSeasonGame?2.0:1.7)+Math.random()*(scrim.isSeasonGame?10:5));
  scrim.clock=Math.max(0,scrim.clock-elapsed);
- if(scrim.clock<=0&&scrim.quarter<4){scrim.quarter++;scrim.clock=scrim.isSeasonGame?300:900;$('gameStatus').textContent+=' · END OF QUARTER';}
- else if(scrim.clock<=0&&scrim.quarter===4){$('gameStatus').textContent+=' · FINAL WHISTLE';}
+ let showHalf=false,showOT=false,showFinal=false;
+ if(scrim.clock<=0){
+  if(scrim.isSeasonGame){
+   if(scrim.quarter===1||scrim.quarter===3){scrim.quarter++;scrim.clock=900;scrim.playClock=40;scrim.twoMinuteWarning=false;$('gameStatus').textContent+=' · END OF QUARTER';toast(`END OF ${scrim.quarter-1===1?'FIRST':'THIRD'} QUARTER`);}
+   else if(scrim.quarter===2){scrim.breakActive=true;scrim.clock=0;showHalf=true;$('gameStatus').textContent='HALFTIME · THE TEAMS HEAD TO THE LOCKER ROOM';}
+   else if(scrim.quarter===4){if(scrim.score.forge===scrim.score.riveters){scrim.breakActive=true;scrim.clock=0;showOT=true;$('gameStatus').textContent='REGULATION COMPLETE · THE GAME IS TIED';}else{showFinal=true;$('gameStatus').textContent='FINAL WHISTLE';}}
+   else if(scrim.quarter===5){if(scrim.score.forge===scrim.score.riveters){scrim.breakActive=true;scrim.clock=0;showOT=true;$('gameStatus').textContent='OVERTIME IS STILL TIED';}else{showFinal=true;$('gameStatus').textContent='FINAL WHISTLE';}}
+  }else if(scrim.quarter<4){scrim.quarter++;scrim.clock=900;$('gameStatus').textContent+=' · END OF PERIOD';}
+ }
  scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ,-118.6,-34.4);
- scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;scrim.interceptor=null;scrim.activeDefenseCall=null;
- $('nextGamePlay').style.display='inline-block';$('snapGamePlay').style.display='none';
+ scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;scrim.interceptor=null;scrim.activeDefenseCall=null;scrim.playClock=40;
+ $('nextGamePlay').style.display=showHalf||showOT||showFinal?'none':'inline-block';$('snapGamePlay').style.display='none';
  $('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';
  updateGameLabels();
- if(scrim.isSeasonGame&&scrim.quarter===4&&scrim.clock<=0)finishSeasonGame();
+ if(showHalf)showHalftimePresentation();
+ else if(showOT)showOvertimePresentation();
+ else if(showFinal&&scrim.isSeasonGame)finishSeasonGame();
 }
 
 function finishSeasonGame(){
@@ -1835,11 +2012,11 @@ function finishSeasonGame(){
  const result=forgeScore>opponentScore?'WIN':forgeScore<opponentScore?'LOSS':'TIE';
  markCareerTaskDone('gameprep');careerState.gameReady=true;saveCareerState();
  $('gameStatus').textContent=`FINAL · MILWAUKEE FORGE ${forgeScore} – ${opponent.city.toUpperCase()} ${opponentScore} · ${result}`;
- $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('openGameSheet').style.display='none';$('exitScrimmage').textContent='RETURN TO FACILITY';
- updateGameLabels();toast(`WEEK ${careerState.week} FINAL · ${result}`);
+ $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('openGameSheet').style.display='none';$('exitScrimmage').textContent='RETURN TO FACILITY';$('callTimeout').style.display='none';
+ updateGameLabels();toast(`WEEK ${careerState.week} FINAL · ${result}`);showFinalPresentation(result,leagueTeamById(scrim.opponentTeamId||'icr'));
 }
 function nextScrimmagePlay(){
- if(!scrim.active||scrim.running||scrim.gameOver)return;
+ if(!scrim.active||scrim.running||scrim.gameOver||scrim.breakActive)return;
  if(scrim.offense==='forge'){scrim.activeDefenseCall=chooseCpuDefenseCall();}else{scrim.activeDefenseCall=chosenPlay;}
  setFormation();$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('nextGamePlay').style.display='none';$('snapGamePlay').style.display='inline-block';$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;updateGameLabels();
 }
@@ -1847,16 +2024,20 @@ function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet
 function startScrimmage(){
  scrim.isSeasonGame=!!pendingSeasonGame;scrim.gameOver=false;
  if(scrim.isSeasonGame&&activeSeasonFixture){scrim.opponentTeamId=activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home;}else{scrim.opponentTeamId='icr';}
- buildGameTeams();pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
- scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.isSeasonGame?300:900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
- closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
- camera.position.set(25.8,8.7,scrim.lineZ-scrim.direction*5.2);camera.lookAt(0,1.1,scrim.lineZ+scrim.direction*3.8);camera.fov=57;camera.updateProjectionMatrix();
- setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent=scrim.isSeasonGame?`WEEK ${careerState.week} · MILWAUKEE FORGE vs ${forgeOpponentNameForWeek(careerState.week)} · Choose a play, then snap the ball.`:'Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
+ buildGameTeams();buildGameSidelines(scrim.opponentTeamId);pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
+ scrim.active=true;scrim.running=false;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.isSeasonGame?900:900;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
+ closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent=scrim.isSeasonGame?'FOUNDRY FIELD · SIDELINE':'PRACTICE SIDELINE';
+ gameDayRoot.visible=scrim.isSeasonGame;sidelineRoot.visible=scrim.isSeasonGame;practiceFenceGroup.visible=!scrim.isSeasonGame;setGameDayBoard(scrim.isSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home):null);
+ scrim.cameraSide=(scrim.isSeasonGame&&activeSeasonFixture&&activeSeasonFixture.home!=='forge')?-1:1;scrim.cameraX=scrim.isSeasonGame?29.7:25.2;
+ scrim.cameraZ=scrim.lineZ-scrim.direction*4.5;camera.position.set(scrim.cameraSide*scrim.cameraX,1.78,scrim.cameraZ);camera.lookAt(0,1.45,scrim.lineZ+scrim.direction*8);camera.fov=70;camera.updateProjectionMatrix();
+ setFormation();gameHUD.style.display='block';$('gameControls').style.visibility='visible';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent=scrim.isSeasonGame?`WEEK ${careerState.week} · ${forgeOpponentNameForWeek(careerState.week)} · The Forge are on the sideline. Pregame introductions are beginning.`:'Milwaukee Forge offense. Practice scrimmage · choose a play, then snap the ball.';$('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('callTimeout').style.display=scrim.isSeasonGame?'inline-block':'none';
+ if(scrim.isSeasonGame){scrim.breakActive=true;$('gameControls').style.visibility='hidden';}else{scrim.breakActive=false;$('snapGamePlay').style.display='inline-block';} 
+
 }
 function exitScrimmage(){
- if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
+ if(!scrim.active)return;scrim.active=false;scrim.running=false;scrim.breakActive=false;gameDayRoot.visible=false;practiceFenceGroup.visible=true;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';closeGameCinematic();$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
- scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;$('openGameSheet').style.display='inline-block';$('exitScrimmage').textContent='EXIT SCRIMMAGE';scrim.isSeasonGame=false;scrim.gameOver=false;activeSeasonFixture=null;toast('Returned to the practice field.');
+ scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;$('openGameSheet').style.display='inline-block';$('callTimeout').style.display='none';$('exitScrimmage').textContent='EXIT SCRIMMAGE';scrim.isSeasonGame=false;scrim.gameOver=false;activeSeasonFixture=null;toast('Returned to the practice field.');
 }
 $('careerHubButton').addEventListener('click',weekSchedulePanel);
 $('leagueHubButton').addEventListener('click',()=>leaguePanel('schedule'));
@@ -1864,6 +2045,8 @@ $('openGameSheet').addEventListener('click',openGamePlaybook);
 $('snapGamePlay').addEventListener('click',snapPlay);
 $('nextGamePlay').addEventListener('click',nextScrimmagePlay);
 $('exitScrimmage').addEventListener('click',exitScrimmage);
+function callGameTimeout(){if(!scrim.active||!scrim.isSeasonGame||scrim.running||scrim.gameOver||scrim.breakActive)return;if(scrim.timeouts.forge<=0){toast('No timeouts remaining.');return;}scrim.timeouts.forge--;scrim.playClock=40;$('gameStatus').textContent='MILWAUKEE FORGE TIMEOUT · COACHING STAFF HUDDLES';updateGameLabels();toast(`Forge timeout · ${scrim.timeouts.forge} remaining`);}
+$('callTimeout').addEventListener('click',callGameTimeout);
 
 // ================================================================
 // Player movement, collision, and interaction targeting
@@ -1981,7 +2164,30 @@ function animateCharacters(t){
   }
  }
 }
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updateScrimmage(clock.elapsedTime);renderer.render(scene,camera);}
+function updateGameSidelineCamera(dt){
+ if(!scrim.active)return;
+ // The coach stays on the home sideline at eye height. The camera pans naturally
+ // toward the live ball while remaining a first-person sideline perspective.
+ const targetZ=scrim.running&&scrim.ball?scrim.ball.position.z:scrim.lineZ+scrim.direction*7.5;
+ const cameraZ=scrim.running&&scrim.ball?THREE.MathUtils.clamp(scrim.ball.position.z-scrim.direction*4.2,-120,-32):THREE.MathUtils.clamp(scrim.lineZ-scrim.direction*4.5,-120,-32);
+ camera.position.x=(scrim.cameraSide||1)*(scrim.cameraX||25.2);camera.position.y=1.78;
+ camera.position.z+=(cameraZ-camera.position.z)*Math.min(1,dt*2.7);
+ const aimX=scrim.running&&scrim.ball?THREE.MathUtils.clamp(scrim.ball.position.x,-18,18):0;
+ const aimY=scrim.running&&scrim.ball?THREE.MathUtils.clamp(scrim.ball.position.y,1.0,5.0):1.45;
+ camera.lookAt(aimX,aimY,targetZ+scrim.direction*3.2);
+}
+function updatePlayClock(dt){
+ if(!scrim.active||!scrim.isSeasonGame||scrim.running||scrim.breakActive||scrim.gameOver||sheetOpen)return;
+ scrim.playClock=Math.max(0,scrim.playClock-dt);
+ if(scrim.playClock<=0){
+  // Delay-of-game penalty: five yards, same down, then reset the play clock.
+  scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ-scrim.direction*4.25,-118.6,-34.4);scrim.toGo=Math.min(99,scrim.toGo+5);scrim.playClock=40;
+  $('gameStatus').textContent='DELAY OF GAME · FIVE-YARD PENALTY';toast('Delay of game · 5 yards');updateGameLabels();
+ }
+ if(scrim.clock<=120&&(scrim.quarter===2||scrim.quarter===4)&&!scrim.twoMinuteWarning){scrim.twoMinuteWarning=true;toast('TWO-MINUTE WARNING');$('gameStatus').textContent='TWO-MINUTE WARNING · Manage the clock.';}
+ $('playClock').textContent=`PLAY CLOCK · ${Math.ceil(scrim.playClock).toString().padStart(2,'0')}`;
+}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updateScrimmage(clock.elapsedTime);updateGameSidelineCamera(dt);updatePlayClock(dt);renderer.render(scene,camera);}
 animate();
 window.__nflGameReady=true;
 window.dispatchEvent(new Event('nfl:engine-ready'));
