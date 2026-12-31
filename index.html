@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V36</title>
+<title>NFL HEAD COACH — Milwaukee Forge V37</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -158,7 +158,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V36</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V37</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -812,11 +812,11 @@ function addPlayerFootballGear(rig,bones,cfg){
   helmetShell.scale.set(1.10,1.02,1.18);
   helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
   // Face cage sits just ahead of the source model's face (front is -Z).
-  localRod(bones.head,[-.125,-.015,-.105],[-.125,-.17,-.17],.009,mask);
-  localRod(bones.head,[.125,-.015,-.105],[.125,-.17,-.17],.009,mask);
-  localRod(bones.head,[-.125,-.105,-.17],[.125,-.105,-.17],.010,mask);
-  localRod(bones.head,[-.125,-.17,-.17],[.125,-.17,-.17],.010,mask);
-  localRod(bones.head,[0,-.02,-.18],[0,-.18,-.18],.008,mask);
+  localRod(bones.head,[-.125,-.015,.105],[-.125,-.17,.17],.009,mask);
+  localRod(bones.head,[.125,-.015,.105],[.125,-.17,.17],.009,mask);
+  localRod(bones.head,[-.125,-.105,.17],[.125,-.105,.17],.010,mask);
+  localRod(bones.head,[-.125,-.17,.17],[.125,-.17,.17],.010,mask);
+  localRod(bones.head,[0,-.02,.18],[0,-.18,.18],.008,mask);
 }
 function addCoachGear(rig,bones,cfg){
   // The skinned upper-body surface is the quarter-zip color. No oversized
@@ -838,13 +838,16 @@ function addCoachGear(rig,bones,cfg){
     pad.position.set(side*.126,.096,.008);bones.head.add(pad);
   }
   // Boom mic starts beside the left ear and slopes forward/down toward the mouth.
-  localRod(bones.head,[-.126,.074,-.012],[-.112,.034,-.105],.0045,headset);
+  localRod(bones.head,[-.126,.074,.012],[-.112,.034,.105],.0045,headset);
   const micTip=new THREE.Mesh(new THREE.SphereGeometry(.007,10,8),headset);
-  micTip.position.set(-.112,.034,-.105);bones.head.add(micTip);
+  micTip.position.set(-.112,.034,.105);bones.head.add(micTip);
 }
 function applyImportedHumanModel(model){
   if(!importedHumanTemplate||!cloneSkinnedScene||model.importedRig)return false;
   try{
+    // Before replacement the procedural character faces local -Z. Preserve its
+    // current world heading, then convert it to the GLB's local +Z convention.
+    const priorFacing=model.facingDirection||{x:-Math.sin(model.group.rotation.y),z:-Math.cos(model.group.rotation.y)};
     const rig=cloneSkinnedScene(importedHumanTemplate);
     const find=name=>rig.getObjectByName(name);
     const bones={
@@ -880,6 +883,7 @@ function applyImportedHumanModel(model){
     for(const child of [...model.group.children])model.group.remove(child);
     model.group.add(rig);
     model.importedRoot=rig;model.importedRig=true;model.importedBones=bones;model.restBones=restBones;
+    setCharacterFacingDirection(model,priorFacing.x,priorFacing.z);
     model.torso=bones.chest;model.headGroup=bones.head;
     model.arms=[bones.leftUpperArm,bones.rightUpperArm];
     model.elbows=[bones.leftLowerArm,bones.rightLowerArm];
@@ -1077,7 +1081,7 @@ function makeCharacter(config){
     localBox(torso,.48,.045,.03,M.copperBright,0,.47,.29,{castShadow:false});
     localBox(torso,.28,.055,.026,M.cream,0,.39,.307,{castShadow:false});
   }
-  const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,config:{...config,kind,position,name,skin,hair,teamColor,number},phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0,importedRig:false,mixer:null};
+  const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,config:{...config,kind,position,name,skin,hair,teamColor,number},phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0,importedRig:false,mixer:null,facingDirection:{x:-Math.sin(group.rotation.y),z:-Math.cos(group.rotation.y)}};
   characterAnimations.push(model);scene.add(group);if(importedHumanTemplate)applyImportedHumanModel(model);return model;
 }
 // V20 GAME-DAY ENVIRONMENT: stadium crowd and both team sidelines.
@@ -1755,7 +1759,7 @@ function beginTeamRunout(){
    const start={x:side*25.2,z:-53.5-i*3.0};
    const target={x:side*(6.5+(i%2)*2.2),z:-64.5+Math.floor(i/2)*2.0};
    player.model.group.position.set(start.x,0,start.z);
-   player.model.group.rotation.y=side>0?-Math.PI/2:Math.PI/2;
+   setCharacterFacingDirection(player.model,target.x-start.x,target.z-start.z);
    player.model.group.visible=true;player.model.gameRunning=true;player.model.action='route';
    entries.push({player,start,target});
   });
@@ -1780,8 +1784,8 @@ function beginCaptainWalk(){
  // Clear the field for the ceremony, then stage two actual roster models at opposite sidelines.
  for(const p of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){p.model.group.visible=false;p.model.gameRunning=false;p.model.action='idle';}
  const side=scrim.cameraSide||1;
- const captains=[{player:forgeCaptain,startX:side*23.8,fromX:side*23.8,targetX:side*1.45,rotation:side>0?Math.PI/2:-Math.PI/2},{player:visitorCaptain,startX:-side*23.8,fromX:-side*23.8,targetX:-side*1.45,rotation:side>0?-Math.PI/2:Math.PI/2}];
- for(const c of captains){c.player.model.group.visible=true;c.player.model.group.position.set(c.startX,0,-76.5);c.player.model.group.rotation.y=c.rotation;c.player.model.gameRunning=true;c.player.model.action='route';}
+ const captains=[{player:forgeCaptain,startX:side*23.8,fromX:side*23.8,targetX:side*1.45},{player:visitorCaptain,startX:-side*23.8,fromX:-side*23.8,targetX:-side*1.45}];
+ for(const c of captains){c.player.model.group.visible=true;c.player.model.group.position.set(c.startX,0,-76.5);setCharacterFacingDirection(c.player.model,c.targetX-c.startX,0);c.player.model.gameRunning=true;c.player.model.action='route';}
  props.ref.visible=true;props.ref.position.set(0,0,-72.8);props.ref.rotation.y=side>0?Math.PI/2:-Math.PI/2;props.refArms[1].rotation.z=-.2;
  props.coin.position.set(.34,2.55,-73.7);props.coin.rotation.set(0,0,0);
  pregameSequence={stage:'captainsWalkIn',elapsed:0,duration:3.6,captains,props};
@@ -1833,18 +1837,18 @@ function beginOpeningKickoff(){
  const returnUnit=scrim.teams[receiver].offense;
  const kickCoverage=kickUnit.filter(p=>p!==kicker);
  const returnBlockers=returnUnit.filter(p=>p!==returner);
- kicker.model.group.position.set(0,0,kickZ-kickDir*1.0);kicker.model.group.rotation.y=kickDir>0?Math.PI:0;kicker.model.group.visible=true;kicker.model.gameRunning=true;kicker.model.action='rush';
+ kicker.model.group.position.set(0,0,kickZ-kickDir*1.0);setCharacterFacingDirection(kicker.model,0,kickDir);kicker.model.group.visible=true;kicker.model.gameRunning=true;kicker.model.action='rush';
  kickCoverage.forEach((p,i)=>{
   const col=(i%5)-2,row=Math.floor(i/5);
   const x=col*8.6+(row?3.8:0),z=kickZ-kickDir*(row?4.2:0.8);
-  p.model.group.position.set(x,0,z);p.model.group.rotation.y=kickDir>0?Math.PI:0;p.model.group.visible=true;p.model.gameRunning=true;p.model.action='rush';p.kickStart={x,z};
+  p.model.group.position.set(x,0,z);setCharacterFacingDirection(p.model,0,kickDir);p.model.group.visible=true;p.model.gameRunning=true;p.model.action='rush';p.kickStart={x,z};
  });
  returnBlockers.forEach((p,i)=>{
   const col=(i%5)-2,row=Math.floor(i/5);
   const x=col*7.5+(row?2.0:0),z=returnZ-kickDir*(row?7.2:3.6);
-  p.model.group.position.set(x,0,z);p.model.group.rotation.y=returnDir>0?Math.PI:0;p.model.group.visible=true;p.model.gameRunning=true;p.model.action='block';p.kickStart={x,z};
+  p.model.group.position.set(x,0,z);setCharacterFacingDirection(p.model,0,returnDir);p.model.group.visible=true;p.model.gameRunning=true;p.model.action='block';p.kickStart={x,z};
  });
- returner.model.group.position.set(0,0,returnZ);returner.model.group.rotation.y=returnDir>0?Math.PI:0;returner.model.group.visible=true;returner.model.gameRunning=false;returner.model.action='idle';
+ returner.model.group.position.set(0,0,returnZ);setCharacterFacingDirection(returner.model,0,returnDir);returner.model.group.visible=true;returner.model.gameRunning=false;returner.model.action='idle';
  scrim.ball.visible=true;scrim.ball.position.set(0,.38,kickZ-kickDir*1.1);scrim.ball.rotation.set(0,0,0);
  pregameSequence.stage='kickApproach';pregameSequence.elapsed=0;pregameSequence.duration=.72;pregameSequence.receiver=receiver;pregameSequence.kicking=kicking;pregameSequence.kicker=kicker;pregameSequence.returner=returner;pregameSequence.kickCoverage=kickCoverage;pregameSequence.returnBlockers=returnBlockers;pregameSequence.kickZ=kickZ;pregameSequence.returnZ=returnZ;pregameSequence.targetZ=targetZ;pregameSequence.kickDir=kickDir;pregameSequence.returnDir=returnDir;
  $('gameStatus').textContent='OPENING KICKOFF · BOTH 11-PLAYER UNITS ARE SET';
@@ -1888,7 +1892,7 @@ function updatePregameSequence(dt){
   s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);s.props.coin.position.y=2.45+Math.sin(p*Math.PI)*3.4;s.props.coin.position.x=.28+Math.sin(p*Math.PI*3)*.28;s.props.coin.position.z=-73.7-p*.35;s.props.coin.rotation.z=p*Math.PI*13;
   if(p>=1){const cameraSeesPositiveSide=(scrim.cameraSide||1)>0;const headsVisible=s.result==='HEADS';const showFront=(cameraSeesPositiveSide===headsVisible);s.props.coin.rotation.z=showFront?0:Math.PI;s.props.coin.position.set(0,2.45,-74.05);s.props.refArms[1].rotation.z=-.2;s.stage='reveal';showCoinTossResult();}
  }else if(s.stage==='kickApproach'){
-  s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);s.kicker.model.group.position.x=1.1*(1-p);s.kicker.model.group.rotation.y=s.kickDir>0?Math.PI:0;
+  s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);s.kicker.model.group.position.x=1.1*(1-p);setCharacterFacingDirection(s.kicker.model,0,s.kickDir);
   if(p>=1){s.stage='kickFlight';s.elapsed=0;s.duration=2.1;s.returner.model.gameRunning=true;s.returner.model.action='catch';}
  }else if(s.stage==='kickFlight'){
   s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);s.props.coin.visible=false;
@@ -2106,7 +2110,7 @@ function setFormation(){
  offense.forEach((pl,i)=>{
   const slot=offSlots[i],[x,off]=offMap[slot],z=line+dir*off;
   pl.slot=slot;pl.role=['OL','OL','OL','OL','OL','TE','WR','WR','WR','QB','RB'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=dir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);setCharacterFacingDirection(pl.model,0,dir);pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
  });
  const defCall=scrim.activeDefenseCall||(scrim.offense==='forge'?chooseCpuDefenseCall():chosenPlay);
  const isGoalLine=defCall==='Goal Line';
@@ -2124,7 +2128,7 @@ function setFormation(){
  defense.forEach((pl,i)=>{
   const slot=defSlots[i],[x,off]=defMap[slot],depth=Math.max(.95,Math.abs(off)),z=line+dir*depth;
   pl.slot=slot;pl.role=['DL','DL','DL','DL','LB','LB','LB','CB','CB','S','S'][i];
-  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);pl.model.group.rotation.y=backDir===-1?0:Math.PI;pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
+  pl.pos.set(x,0,z);pl.model.group.position.set(x,0,z);setCharacterFacingDirection(pl.model,0,backDir);pl.model.group.visible=true;pl.plan=null;pl.coverTarget=null;pl.coverOffsetX=0;pl.coverOffsetZ=0;pl.zoneDrop=false;pl.breakTarget=null;pl.pursueCarrier=false;pl.pursuitOffsetX=0;pl.blockTarget=null;pl.rushTarget=null;pl.isRunning=false;pl.model.gameRunning=false;pl.model.action='idle';pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;pl.model.gameRunning=false;
  });
  // Exactly 22 active players: reserves remain off the practice field.
  const bench=scrim.teams[scrim.offense].defense.concat(scrim.teams[scrim.offense==='forge'?'riveters':'forge'].offense);
@@ -2139,13 +2143,25 @@ function pathAt(path,p){
  for(let i=1;i<path.length;i++)if(p<=path[i][0]){const a=path[i-1],b=path[i],t=(p-a[0])/(b[0]-a[0]);return lerpPoint({x:a[1],z:a[2]},{x:b[1],z:b[2]},t);}
  const last=path[path.length-1];return {x:last[1],z:last[2]};
 }
+function characterYawForDirection(model,dx,dz){
+ // The Mint imported GLB faces local +Z. The procedural fallback characters
+ // face local -Z. Keep one world-direction convention while accounting for
+ // each model's authored forward axis.
+ const forwardSign=model?.importedRig?1:-1;
+ return Math.atan2(forwardSign*dx,forwardSign*dz);
+}
+function setCharacterFacingDirection(model,dx,dz){
+ if(!model?.group)return;
+ if(dx*dx+dz*dz<.00008)return;
+ model.facingDirection={x:dx,z:dz};
+ model.group.rotation.y=characterYawForDirection(model,dx,dz);
+}
 function faceCharacterAlongMovement(model,dx,dz,turnRate=.34){
  if(!model?.group)return;
  const distanceSq=dx*dx+dz*dz;
  if(distanceSq<.00008)return;
- // All player rigs are authored facing local -Z. Rotate the character root
- // toward the actual direction travelled, not just the original play direction.
- const targetYaw=Math.atan2(-dx,-dz);
+ model.facingDirection={x:dx,z:dz};
+ const targetYaw=characterYawForDirection(model,dx,dz);
  const currentYaw=model.group.rotation.y;
  const delta=Math.atan2(Math.sin(targetYaw-currentYaw),Math.cos(targetYaw-currentYaw));
  model.group.rotation.y+=delta*Math.min(1,turnRate);
