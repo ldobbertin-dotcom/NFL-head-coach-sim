@@ -3,26 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1524">
-<title>NFL HEAD COACH — Milwaukee Forge</title>
+<meta name="theme-color" content="#29445f">
+<title>NFL HEAD COACH — Milwaukee Forge V6</title>
 <style>
-:root{--navy:#0b1524;--navy2:#17283e;--copper:#b87545;--copper2:#edc49b;--cream:#f4eee5;--muted:#aab8c8;--line:rgba(255,255,255,.14)}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#09111c;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
-#hud{position:fixed;inset:0;z-index:2;pointer-events:none}.glass{background:rgba(7,14,24,.78);border:1px solid var(--line);box-shadow:0 8px 28px #0004;backdrop-filter:blur(9px)}
+:root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none}.glass{background:rgba(25,47,68,.76);border:1px solid var(--line);box-shadow:0 8px 28px #0004;backdrop-filter:blur(9px)}
 #brand{position:absolute;left:16px;top:16px;padding:11px 15px;border-left:4px solid var(--copper);border-radius:5px;min-width:220px}#brand b{display:block;color:#fff;font-size:14px;letter-spacing:1.8px}#brand span{display:block;color:var(--copper2);font-size:9px;letter-spacing:1.4px;margin-top:4px}
 #location{position:absolute;right:16px;top:16px;padding:10px 13px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--copper2)}
 #crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 7px #000}
 #prompt{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);padding:10px 14px;border-radius:5px;color:#fff;white-space:nowrap;opacity:0;transition:opacity .12s;font-size:12px}#prompt kbd{background:var(--copper);color:#101722;border-radius:3px;padding:4px 7px;margin-right:8px;font-weight:900}
-#controls{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:5px;font-size:10px;line-height:1.75;color:#d6dee8}#controls b{color:var(--copper2)}
+#controls{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:5px;font-size:10px;line-height:1.75;color:#f0f4f7}#controls b{color:var(--copper2)}
 #objective{position:absolute;right:16px;bottom:16px;width:230px;padding:12px 14px;border-radius:5px}#objective .eyebrow{font-size:9px;letter-spacing:1.6px;color:var(--copper2);font-weight:900}#objective strong{display:block;margin-top:6px;font-size:12px;color:#fff}#objective p{margin:5px 0 0;color:var(--muted);font-size:10px;line-height:1.5}
-#toast{position:fixed;z-index:15;top:75px;left:50%;transform:translateX(-50%);padding:10px 15px;border:1px solid var(--copper);border-radius:5px;background:#111e31;color:#fff;font-size:12px;opacity:0;transition:opacity .18s;pointer-events:none}
-.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:15px;background:rgba(2,6,11,.82);backdrop-filter:blur(8px)}.panel{width:min(780px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:25px;border:1px solid #b8754580;border-radius:10px;background:linear-gradient(145deg,#1b2d46,#0c1727 75%);box-shadow:0 25px 80px #0009}.panel.narrow{width:min(650px,calc(100vw - 28px))}
+#toast{position:fixed;z-index:15;top:75px;left:50%;transform:translateX(-50%);padding:10px 15px;border:1px solid var(--copper);border-radius:5px;background:#29445f;color:#fff;font-size:12px;opacity:0;transition:opacity .18s;pointer-events:none}
+.screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:15px;background:rgba(18,34,50,.72);backdrop-filter:blur(8px)}.panel{width:min(780px,calc(100vw - 28px));max-height:88vh;overflow:auto;padding:25px;border:1px solid #b8754580;border-radius:10px;background:linear-gradient(145deg,#365675,#20364d 75%);box-shadow:0 25px 80px #0009}.panel.narrow{width:min(650px,calc(100vw - 28px))}
 .eyebrow{font-size:9px;letter-spacing:2px;color:var(--copper2);font-weight:900}h1{font-size:clamp(29px,5vw,48px);letter-spacing:3px;margin:8px 0;color:#fff}h2{font-size:24px;margin:7px 0;color:#fff}.muted{font-size:12px;line-height:1.6;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}.tile{padding:13px;border:1px solid var(--line);border-radius:6px;background:#ffffff08;min-height:85px}.tile b{display:block;color:#f0c49c;font-size:10px;letter-spacing:1px;margin-bottom:7px}.tile span{font-size:11px;line-height:1.5;color:var(--muted)}
 .btn{border:1px solid #d08a58;border-radius:5px;padding:11px 15px;background:#ad693e;color:white;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer}.btn:hover{background:#c17a49}.btn.secondary{background:#ffffff0c;border-color:#ffffff35;color:#e9edf3}.actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:19px}.play-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;margin:8px 0;border:1px solid var(--line);border-radius:5px;background:#ffffff08}.play-row b{font-size:12px}.play-row small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.tag{font-size:9px;letter-spacing:1.7px;color:var(--copper2);font-weight:900;margin:18px 0 8px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:11px}td,th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:9px;letter-spacing:1.2px;color:#e6b48b}
 #start .panel{text-align:center;width:min(720px,calc(100vw - 28px))}#start .grid{text-align:left}.monogram{display:grid;place-items:center;width:60px;height:60px;margin:0 auto 13px;border:2px solid var(--copper);border-radius:50%;font-size:20px;font-weight:900;color:var(--copper2)}
-#heldSheet{display:none;position:fixed;z-index:4;right:5%;bottom:0;width:min(265px,32vw);height:315px;pointer-events:none;transform:rotate(-3deg);filter:drop-shadow(0 14px 18px #0008)}#heldSheet .paper{height:100%;padding:15px;border:7px solid #273340;border-radius:9px 9px 0 0;background:#e9e1d1;color:#1b2633}#heldSheet b{display:block;border-bottom:2px solid #9a6039;padding-bottom:7px;font-size:14px}#heldSheet small{font-size:8px;display:block;margin:8px 0;font-weight:900}.plays{display:grid;grid-template-columns:1fr 1fr;gap:7px}.plays div{border:1px solid #aaa394;background:#f7f1e6;padding:7px;min-height:67px;font-size:8px;font-weight:900}.route{height:27px;position:relative;border-top:1px solid #263b59;margin-top:7px}.route:before,.route:after{content:"";position:absolute;top:4px;width:23px;height:17px;border-top:2px solid #b8493e}.route:before{left:7px;transform:rotate(-24deg)}.route:after{right:7px;transform:rotate(24deg)}
-@media(max-width:650px){#objective{display:none}.grid{grid-template-columns:1fr}.panel{padding:18px}#controls{font-size:9px;max-width:175px}#heldSheet{width:210px;height:250px;right:2%}}
+#heldSheet{display:none;position:fixed;z-index:8;right:clamp(12px,5.5vw,88px);bottom:-12px;width:min(390px,43vw);height:min(480px,72vh);pointer-events:auto;transform:perspective(950px) rotateY(-7deg) rotateZ(-2.4deg);transform-origin:bottom right;filter:drop-shadow(0 16px 18px #0007)}
+#heldSheet.visible{display:block;animation:sheetRaise .18s ease-out}
+@keyframes sheetRaise{from{transform:perspective(950px) translateY(38px) rotateY(-7deg) rotateZ(-2.4deg);opacity:.35}to{transform:perspective(950px) translateY(0) rotateY(-7deg) rotateZ(-2.4deg);opacity:1}}
+.sheetClipboard{position:absolute;inset:0 0 0 27px;padding:13px 12px 12px;background:linear-gradient(135deg,#344252,#172535 65%,#0e1b2a);border:2px solid #667786;border-radius:13px 13px 4px 4px;box-shadow:inset 0 0 0 2px #101b27,0 5px 15px #0005}
+.sheetClip{position:absolute;top:-2px;left:40%;width:72px;height:20px;border-radius:0 0 8px 8px;background:linear-gradient(#b8c2c7,#647481);border:1px solid #52616c;z-index:2}
+.sheetPaper{height:100%;padding:20px 15px 13px;background:linear-gradient(150deg,#fffdf7,#eee8dc);border:1px solid #d0c8b8;border-radius:5px;color:#1c2d3e;display:flex;flex-direction:column;box-shadow:inset 0 0 18px #b5a89044}
+.sheetHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:10px;border-bottom:3px solid #b66e3e}
+.sheetHeader b{display:block;font-size:16px;letter-spacing:1px;color:#1e3851}
+.sheetHeader small{display:block;margin-top:5px;font-size:8px;font-weight:900;color:#6a7884;letter-spacing:1px}
+#sheetClose{border:0;border-radius:4px;background:#d9e0e5;color:#23384b;font-size:19px;font-weight:900;line-height:1;padding:3px 8px;cursor:pointer}
+.sheetCalls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;overflow:auto;padding:1px 2px 4px}
+.sheetCall{position:relative;min-height:91px;text-align:left;border:1px solid #aeb8bd;border-radius:5px;background:linear-gradient(150deg,#fff,#e8edf0);padding:8px;color:#22374a;cursor:pointer;box-shadow:0 2px 3px #26394a1c}
+.sheetCall:hover,.sheetCall:focus{outline:2px solid #bd7549;background:#fff8e9}
+.sheetCall.selected{border:2px solid #bd7549;background:#fff1de;box-shadow:inset 0 0 0 1px #fff}
+.sheetKey{display:inline-grid;place-items:center;width:19px;height:19px;margin-right:4px;border-radius:3px;background:#324e69;color:white;font-size:10px;font-weight:900}
+.sheetName{font-size:10px;font-weight:900;letter-spacing:.25px}
+.sheetDesc{display:block;margin-top:5px;color:#637280;font-size:8px;line-height:1.3}
+.sheetRoute{height:24px;margin-top:5px;border-top:1px solid #b4bec4;position:relative;overflow:hidden}
+.sheetRoute i{position:absolute;top:4px;height:15px;width:27px;border-top:2px solid #b64b43;border-right:2px solid #b64b43;transform:skewY(-22deg)}
+.sheetRoute i:nth-child(1){left:12%;}.sheetRoute i:nth-child(2){left:45%;transform:skewY(22deg);border-color:#426d9b}.sheetRoute i:nth-child(3){right:8%;transform:skewY(-30deg);border-color:#54865d}
+.sheetFooter{margin-top:auto;border-top:2px solid #c4cbd0;padding-top:8px;font-size:8px;font-weight:900;color:#344c62;display:flex;flex-direction:column;gap:6px}
+.sheetFooter small{font-size:7px;letter-spacing:.7px;color:#75818a}
+.sheetArm{position:absolute;z-index:-1;left:-5px;bottom:-46px;width:86px;height:210px;border-radius:38px 32px 10px 10px;background:linear-gradient(90deg,#1b3856,#385c7d 48%,#203c5a);transform:rotate(13deg);box-shadow:inset -8px 0 10px #0c1c2b55}
+.sheetHand{position:absolute;z-index:2;left:6px;top:115px;width:48px;height:62px;border-radius:20px 14px 18px 18px;background:linear-gradient(90deg,#a66f54,#d3a080 60%,#b78061);border:1px solid #80563f;transform:rotate(12deg);box-shadow:2px 3px 7px #0004}
+@media(max-width:650px){#heldSheet{width:min(330px,65vw);height:min(410px,67vh);right:3%;}.sheetCall{min-height:78px}.sheetName{font-size:9px}.sheetDesc{font-size:7px}}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:18px}#controls{font-size:9px;max-width:175px}}
 
 #gameHUD{display:none;position:fixed;inset:0;z-index:7;pointer-events:none;color:#fff;text-shadow:0 2px 6px #000}
 #gameScore{position:absolute;top:14px;left:50%;transform:translateX(-50%);min-width:330px;padding:11px 18px;border-radius:7px;text-align:center;letter-spacing:1px;font-weight:900;font-size:13px}
@@ -32,7 +56,7 @@
 #gameSituation b{color:#f0c49c}
 #gameControls{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:min(520px,70vw);pointer-events:auto;padding:10px;border-radius:7px}
 #gameControls button{cursor:pointer;pointer-events:auto}
-#gameStatus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:rgba(7,14,24,.82);font-size:11px;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
+#gameStatus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:rgba(28,49,69,.84);font-size:11px;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
 #gamePlayHint{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:6px;font-size:10px;line-height:1.6}
 @media(max-width:700px){#gameScore{min-width:255px;font-size:10px}#gameScore .teams{font-size:14px}#gameControls{max-width:calc(100vw - 20px);right:10px;bottom:10px}#gameStatus{bottom:78px;font-size:10px}#gameSituation{top:78px;left:10px}}
 
@@ -40,7 +64,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · DAY 1</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V6</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <div id="crosshair"></div>
   <div id="prompt" class="glass"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
@@ -48,16 +72,26 @@
   <div id="objective" class="glass"><div class="eyebrow">YOUR FIRST DAY</div><strong id="objectiveTitle">Get familiar with the facility</strong><p id="objectiveText">Visit your office, meet your coordinators, and review your team.</p></div>
 </div>
 <div id="toast"></div>
-<div id="heldSheet"><div class="paper"><b>FORGE · OFFENSE</b><small>11 PERSONNEL · GAME-DAY CALL SHEET</small><div class="plays"><div>INSIDE ZONE<div class="route"></div></div><div>MESH<div class="route"></div></div><div>PA BOOT<div class="route"></div></div><div>FOUR VERTICALS<div class="route"></div></div></div><small>ESTABLISH THE RUN · PROTECT THE QB</small></div></div>
+<div id="heldSheet" aria-hidden="true">
+  <div class="sheetArm"></div><div class="sheetHand"></div>
+  <div class="sheetClipboard">
+    <div class="sheetClip"></div>
+    <div class="sheetPaper">
+      <div class="sheetHeader"><div><b id="sheetTitle">FORGE · OFFENSE</b><small id="sheetMeta">11 PERSONNEL · GAME-DAY CALL SHEET</small></div><button id="sheetClose" aria-label="Put play sheet away">×</button></div>
+      <div id="sheetCalls" class="sheetCalls"></div>
+      <div class="sheetFooter"><span id="sheetCurrent">CURRENT CALL: INSIDE ZONE</span><small>KEYS 1–6 · E OR ESC TO PUT AWAY</small></div>
+    </div>
+  </div>
+</div>
 <div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for its first season.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn">ENTER THE FACILITY</button></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. Click to capture the mouse; press ESC to release it.</p></div></div>
 <div id="modal" class="screen" style="display:none"><div id="modalContent" class="panel"></div></div>
 
 <div id="gameHUD">
   <div id="gameScore" class="glass"><div class="teams"><span id="forgeScore">MIL 0</span><span>—</span><span id="rivetScore">ICR 0</span></div><small id="gameClock">1ST QUARTER · 15:00</small></div>
   <div id="gameSituation" class="glass"><b id="possessionLabel">MILWAUKEE FORGE BALL</b><br><span id="downLabel">1ST & 10</span><br><span id="fieldPosition">OWN 25</span></div>
-  <div id="gamePlayHint" class="glass">SIDELINE COACH VIEW<br><b>TAB</b> Play sheet · <b>SPACE</b> Snap play</div>
+  <div id="gamePlayHint" class="glass">SIDELINE COACH VIEW<br><b>TAB</b> Hold play sheet · <b>1–6</b> Choose · <b>SPACE</b> Snap</div>
   <div id="gameControls" class="glass">
-    <button id="openGameSheet" class="btn secondary">OPEN PLAY SHEET</button>
+    <button id="openGameSheet" class="btn secondary">HOLD PLAY SHEET</button>
     <button id="snapGamePlay" class="btn">SNAP PLAY</button>
     <button id="nextGamePlay" class="btn secondary" style="display:none">NEXT PLAY</button>
     <button id="exitScrimmage" class="btn secondary">EXIT SCRIMMAGE</button>
@@ -72,22 +106,22 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 // Scene setup
 // ================================================================
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101a28);
-scene.fog=new THREE.Fog(0x101a28,75,180);
+scene.background=new THREE.Color(0x9bb0c2);
+scene.fog=new THREE.Fog(0x9bb0c2,95,205);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,260);
 camera.position.set(0,1.72,20); camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
 document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdce8f4,0x404a4c,1.5));
-const sun=new THREE.DirectionalLight(0xffe4c7,1.75);sun.position.set(-18,30,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-140;sun.shadow.normalBias=.035;scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xeaf4ff,0x66766e,2.05));
+const sun=new THREE.DirectionalLight(0xffedda,2.35);sun.position.set(-18,30,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-80;sun.shadow.camera.right=80;sun.shadow.camera.top=70;sun.shadow.camera.bottom=-140;sun.shadow.normalBias=.035;scene.add(sun);
 const mat=(color,roughness=.78,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
 const M={
-  navy:mat(0x182a40),navyDark:mat(0x0b1726),navyMid:mat(0x2a4058),navyLight:mat(0x3b5067),
+  navy:mat(0x284762),navyDark:mat(0x20364d),navyMid:mat(0x496783),navyLight:mat(0x65819a),
   copper:mat(0xb87545,.48,.16),copperBright:mat(0xd29a6a,.45,.12),cream:mat(0xe9e1d3),steel:mat(0x89949c,.38,.55),
-  black:mat(0x111820),wood:mat(0x654a37),turf:mat(0x285b43),white:mat(0xf2eee5),
+  black:mat(0x293744),wood:mat(0x654a37),turf:mat(0x398052),white:mat(0xf2eee5),
   glass:new THREE.MeshPhysicalMaterial({color:0x8db4c5,transparent:true,opacity:.2,roughness:.13,metalness:.04}),
   skin1:mat(0xc58f70),skin2:mat(0x895b43),skin3:mat(0xe0b394),skin4:mat(0x68452f),
   hair1:mat(0x211b19),hair2:mat(0x594331),hair3:mat(0x302b27),shirt:mat(0x1d3046)
@@ -106,7 +140,7 @@ function wall(w,h,d,x,y,z,opts={}){return box(w,h,d,opts.material||M.navy,w?x:x,
 
 // Soft, consistent tile flooring. No center stripe, lane, or runner.
 const tileCanvas=document.createElement('canvas');tileCanvas.width=256;tileCanvas.height=256;
-const tctx=tileCanvas.getContext('2d');tctx.fillStyle='#686d70';tctx.fillRect(0,0,256,256);tctx.strokeStyle='rgba(35,42,49,.24)';tctx.lineWidth=2;
+const tctx=tileCanvas.getContext('2d');tctx.fillStyle='#9aa2a5';tctx.fillRect(0,0,256,256);tctx.strokeStyle='rgba(35,42,49,.24)';tctx.lineWidth=2;
 for(let i=0;i<=256;i+=64){tctx.beginPath();tctx.moveTo(i,0);tctx.lineTo(i,256);tctx.stroke();tctx.beginPath();tctx.moveTo(0,i);tctx.lineTo(256,i);tctx.stroke();}
 const tileTex=new THREE.CanvasTexture(tileCanvas);tileTex.wrapS=tileTex.wrapT=THREE.RepeatWrapping;tileTex.repeat.set(22,26);tileTex.colorSpace=THREE.SRGBColorSpace;
 const floorMat=new THREE.MeshStandardMaterial({map:tileTex,color:0xffffff,roughness:.88});
@@ -194,7 +228,7 @@ table(-13.2,14.2,6.6,2.35,M.wood,true);
 for(const x of [-15.4,-13.2,-11.0]){chair(x,11.6,0);chair(x,16.7,Math.PI);}
 // Large video display and tactical whiteboard fixed on west wall x=-21.55, safely away from doorway x=-5.35.
 box(.13,3.5,8.0,M.black,-21.66,3.05,14.0);
-box(.04,3.15,7.65,mat(0x173653,.25),-21.57,3.05,14.0,{castShadow:false});
+box(.04,3.15,7.65,mat(0x315c7d,.25),-21.57,3.05,14.0,{castShadow:false});
 for(let i=0;i<3;i++)box(.035,.9,2.15,mat([0x28526b,0x3a4a67,0x385c49][i],.35),-21.53,3.15,11.0+i*3.0,{castShadow:false});
 // Whiteboard is fixed to the far west wall, well away from both doorways.
 box(.13,2.35,4.2,M.steel,-21.66,2.45,21.0);
@@ -203,7 +237,7 @@ box(.045,2.15,4.0,M.cream,-21.57,2.45,21.0,{castShadow:false});
 for(let i=0;i<4;i++)box(.018,.018,3.55,M.navyMid,-21.53,1.75+i*.43,21.0,{castShadow:false});
 // Head coach office: desk and monitor placed deeper into room, entrance stays open.
 table(13.5,13.7,5.5,2.15,M.wood,true);
-box(1.75,1.15,.12,M.black,13.5,1.72,12.62);box(1.55,.95,.035,mat(0x24465f,.23),13.5,1.73,12.54,{castShadow:false});
+box(1.75,1.15,.12,M.black,13.5,1.72,12.62);box(1.55,.95,.035,mat(0x477899,.23),13.5,1.73,12.54,{castShadow:false});
 box(.06,.75,.035,M.copper,12.88,1.72,12.5,{castShadow:false});
 chair(13.5,16.3,Math.PI);chair(10.25,13.7,Math.PI/2);chair(16.75,13.7,-Math.PI/2);
 box(3.1,1.05,.65,M.navyMid,18.7,.55,8.5);
@@ -235,14 +269,14 @@ box(62,.34,96,M.turf,0,-.35,-76.5);
 const fieldWhite=mat(0xf1eee5,.9);
 for(const x of [-28,28])box(.16,.03,88,fieldWhite,x,-.165,-76.5,{castShadow:false});
 for(let z=-34;z>=-119;z-=8.5)box(56,.025,.11,fieldWhite,0,-.16,z,{castShadow:false});
-box(56,.035,8.5,mat(0x263d59),0,-.15,-34);box(56,.035,8.5,mat(0x263d59),0,-.15,-119);
+box(56,.035,8.5,mat(0x35618a),0,-.15,-34);box(56,.035,8.5,mat(0x35618a),0,-.15,-119);
 function fieldNumber(n,x,z,rot=0){const c=document.createElement('canvas');c.width=256;c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#f2eee5';ctx.font='bold 110px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(n),128,128);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,2.6),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,-.125,z);scene.add(m);}
 for(const [z,n] of [[-42,10],[-51,20],[-59,30],[-68,40],[-76,50],[-85,40],[-94,30],[-102,20],[-111,10]]){fieldNumber(n,-22,z);fieldNumber(n,22,z,Math.PI);}
 const midCanvas=document.createElement('canvas');midCanvas.width=512;midCanvas.height=256;const midCtx=midCanvas.getContext('2d');midCtx.fillStyle='#eee8dc';midCtx.font='bold 90px Arial';midCtx.textAlign='center';midCtx.textBaseline='middle';midCtx.fillText('FORGE',256,130);const midTex=new THREE.CanvasTexture(midCanvas);midTex.colorSpace=THREE.SRGBColorSpace;const midMesh=new THREE.Mesh(new THREE.PlaneGeometry(13,5),new THREE.MeshBasicMaterial({map:midTex,transparent:true,depthWrite:false}));midMesh.rotation.x=-Math.PI/2;midMesh.position.set(0,-.12,-76.5);scene.add(midMesh);
 // Goalpost at the far end.
 cylinder(.16,.2,9,M.copper,0,4.5,-124,16);box(15,.22,.22,M.copper,0,9,-124);box(.22,5,.22,M.copper,-7.4,11.4,-124);box(.22,5,.22,M.copper,7.4,11.4,-124);
 // Instanced stylized crowd: hundreds of spectators rendered in two draw calls.
-const crowdColors=[0x263b54,0x53677a,0x8c6047,0xbec4ca,0x536d5b,0x8d3f39];
+const crowdColors=[0x355c7d,0x71899c,0xb17a5a,0xe0e3e6,0x648a70,0xb65c56];
 const crowdCount=2*8*37;
 const crowdBodyMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
 const crowdHeadMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
@@ -250,7 +284,7 @@ const crowdBodies=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.12,.32,2,5)
 const crowdHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.105,6,5),crowdHeadMat,crowdCount);
 const crowdDummy=new THREE.Object3D();let crowdIndex=0;
 for(const side of [-1,1]){
-  box(9,8,91,mat(0x283547),side*37,3.8,-76.5,{castShadow:false});
+  box(9,8,91,mat(0x6b8295),side*37,3.8,-76.5,{castShadow:false});
   for(let row=0;row<8;row++){
     const y=.7+row*.84,z=-39-row*1.18;
     for(let col=0;col<37;col++){
@@ -264,7 +298,7 @@ for(const side of [-1,1]){
 }
 crowdBodies.instanceMatrix.needsUpdate=true;crowdHeads.instanceMatrix.needsUpdate=true;scene.add(crowdBodies,crowdHeads);
 // A simple scoreboard at the far end of the field.
-box(18,7,.7,M.navyDark,0,15,-128);box(17.2,6.2,.08,mat(0x213d58),0,15,-127.58,{castShadow:false});
+box(18,7,.7,M.navyDark,0,15,-128);box(17.2,6.2,.08,mat(0x3d6485),0,15,-127.58,{castShadow:false});
 
 // ================================================================
 // Character system v4: modular body parts with individual variation.
@@ -287,7 +321,7 @@ function limbPivot(parent,x,y,z,radius,length,material){
 function makeCharacter(config){
   const {name,x,z,kind='coach',skin=M.skin1,hair=M.hair1,teamColor=0x203954,number=''}=config;
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=config.rotation??0;
-  const jacket=mat(teamColor,.8),pants=mat(kind==='player'?0x17283b:0x252d36),boots=mat(0x101720,.5),glove=mat(0x171c24,.65);
+  const jacket=mat(teamColor,.72),pants=mat(kind==='player'?0x2c455d:0x394b5b),boots=mat(0x263442,.5),glove=mat(0x303b46,.65);
   const bodyScale=config.scale||1;
   const torso=new THREE.Group();torso.position.y=1.16;torso.scale.set(bodyScale,bodyScale,bodyScale);g.add(torso);
   // Torso, with rounded shoulders and separate garment detail.
@@ -365,12 +399,9 @@ function makeCharacter(config){
 }
 // Coordinators and one player/staff group at the field. Each character gets unique features.
 const characters=[];
-characters.push(makeCharacter({name:'Marcus Bell',x:-12.2,z:17.4,skin:M.skin2,hair:M.hair1,hairStyle:'fade',teamColor:0x263d58,kind:'coach',rotation:Math.PI/2}));
-characters.push(makeCharacter({name:'Andre Whitaker',x:12.3,z:17.2,skin:M.skin4,hair:M.hair3,hairStyle:'short',teamColor:0x34475e,kind:'coach',rotation:-Math.PI/2}));
-characters.push(makeCharacter({name:'Rafael Ortiz',x:-16.7,z:-14.8,skin:M.skin3,hair:M.hair2,hairStyle:'short',teamColor:0x263d58,kind:'coach',rotation:Math.PI/2,scale:.98}));
-characters.push(makeCharacter({name:'Jalen Cross',x:-11.5,z:-53,skin:M.skin1,hair:M.hair1,kind:'player',helmet:true,number:12,teamColor:0x193451,hairStyle:'short',rotation:Math.PI}));
-characters.push(makeCharacter({name:'Malik Turner',x:-3.2,z:-58,skin:M.skin2,hair:M.hair3,kind:'player',helmet:true,number:22,teamColor:0x193451,hairStyle:'fade',rotation:Math.PI,scale:1.03}));
-characters.push(makeCharacter({name:'DeShawn Price',x:5.1,z:-52,skin:M.skin3,hair:M.hair2,kind:'player',helmet:true,number:11,teamColor:0x193451,hairStyle:'curly',rotation:Math.PI,scale:.98}));
+characters.push(makeCharacter({name:'Marcus Bell',x:-12.2,z:17.4,skin:M.skin2,hair:M.hair1,hairStyle:'fade',teamColor:0x3b5d7c,kind:'coach',rotation:Math.PI/2}));
+characters.push(makeCharacter({name:'Andre Whitaker',x:12.3,z:17.2,skin:M.skin4,hair:M.hair3,hairStyle:'short',teamColor:0x54728d,kind:'coach',rotation:-Math.PI/2}));
+characters.push(makeCharacter({name:'Rafael Ortiz',x:-16.7,z:-14.8,skin:M.skin3,hair:M.hair2,hairStyle:'short',teamColor:0x3b5d7c,kind:'coach',rotation:Math.PI/2,scale:.98}));
 
 // ================================================================
 // Interaction stations and coaching panels
@@ -386,18 +417,36 @@ const stations=[
   {name:'Walk out to the practice field',x:0,z:-24.1,radius:3.2,type:'field'}
 ];
 function toast(message){const t=$('toast');t.textContent=message;t.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity='0',1900);}
-function openPanel(html){panelOpen=true;document.exitPointerLock?.();modalContent.innerHTML=html;modal.style.display='flex';}
-function closePanel(){modal.style.display='none';panelOpen=false;heldSheet.style.display='none';}
+function openPanel(html){closeHeldSheet();panelOpen=true;document.exitPointerLock?.();modalContent.innerHTML=html;modal.style.display='flex';}
+function closePanel(){modal.style.display='none';panelOpen=false;}
 function closeButton(){modalContent.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanel));}
-function playbookPanel(){
-  heldSheet.style.display='block';
-  openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OFFENSIVE CALL SHEET</div><h2>Game-day play sheet</h2><p class="muted">Choose the offensive call for the next snap. Players will execute the selected play on the field.</p>
-  <div class="grid"><div class="tile"><b>PERSONNEL</b><span>11 Personnel · 1 RB · 1 TE · 3 WR</span></div><div class="tile"><b>FORMATION</b><span>Gun Doubles</span></div><div class="tile"><b>SITUATION</b><span>1st & 10 · Opening install</span></div></div>
-  <div class="tag">RUN GAME</div>${[['Inside Zone','Balanced run through the interior'],['Outside Zone','Stretch the defense horizontally'],['Duo','Downhill double-team concept']].map(([n,d])=>`<div class="play-row"><div><b>${n}</b><small>${d}</small></div><button class="btn secondary call" data-play="${n}">CALL PLAY</button></div>`).join('')}
-  <div class="tag">PASS GAME</div>${[['Mesh Concept','Crossing routes to create traffic'],['PA Boot','Play action with a moving pocket'],['Four Verticals','Stretch the defense deep']].map(([n,d])=>`<div class="play-row"><div><b>${n}</b><small>${d}</small></div><button class="btn secondary call" data-play="${n}">CALL PLAY</button></div>`).join('')}
-  <p class="muted">Current call: <b style="color:#f0c49c" id="currentPlay">${chosenPlay}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE PLAY SHEET</button></div>`);
-  modalContent.querySelectorAll('.call').forEach(b=>b.addEventListener('click',()=>{chosenPlay=b.dataset.play;$('currentPlay').textContent=chosenPlay;toast('Play selected: '+chosenPlay);}));closeButton();
+let sheetOpen=false,sheetDefense=false;
+const offensiveCalls=[
+ ['Inside Zone','Balanced interior run','RUN'],['Outside Zone','Stretch the defense to the edge','RUN'],['Duo','Downhill power concept','RUN'],
+ ['Mesh Concept','Crossing routes underneath','PASS'],['PA Boot','Play action and moving pocket','PASS'],['Four Verticals','Attack deep coverage','PASS']
+];
+const defensiveCalls=[
+ ['Cover 2','Two deep safeties · zone','ZONE'],['Cover 3','Three deep defenders · zone','ZONE'],['Man Blitz','Tight man coverage · pressure','BLITZ'],['Zone Blitz','Rotating zone · pressure','BLITZ']
+];
+function closeHeldSheet(){sheetOpen=false;heldSheet.classList.remove('visible');heldSheet.style.display='none';heldSheet.setAttribute('aria-hidden','true');}
+function selectSheetCall(name){
+ chosenPlay=name;closeHeldSheet();
+ if(scrim.active){$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';}
+ else toast(`Play sheet call selected: ${chosenPlay}`);
 }
+function openHeldSheet(defense=false){
+ if(panelOpen)return;
+ sheetDefense=!!defense;sheetOpen=true;
+ const calls=sheetDefense?defensiveCalls:offensiveCalls;
+ $('sheetTitle').textContent=sheetDefense?'FORGE · DEFENSE':'FORGE · OFFENSE';
+ $('sheetMeta').textContent=sheetDefense?'DEFENSIVE CALL SHEET · COVERAGE & PRESSURE':'11 PERSONNEL · OFFENSIVE CALL SHEET';
+ $('sheetFooter').innerHTML=`<span id="sheetCurrent">CURRENT CALL: ${chosenPlay.toUpperCase()}</span><small>PRESS 1–${calls.length} TO SELECT · E / ESC TO PUT AWAY</small>`;
+ $('sheetCalls').innerHTML=calls.map(([name,desc,tag],i)=>`<button class="sheetCall ${chosenPlay===name?'selected':''}" data-call="${name}"><span class="sheetKey">${i+1}</span><span class="sheetName">${name.toUpperCase()}</span><span class="sheetDesc">${tag} · ${desc}</span><span class="sheetRoute"><i></i><i></i><i></i></span></button>`).join('');
+ $('sheetCalls').querySelectorAll('[data-call]').forEach(btn=>btn.addEventListener('click',()=>selectSheetCall(btn.dataset.call)));
+ $('sheetClose').onclick=closeHeldSheet;
+ heldSheet.style.display='block';requestAnimationFrame(()=>heldSheet.classList.add('visible'));heldSheet.setAttribute('aria-hidden','false');
+}
+function playbookPanel(){openHeldSheet(false);}
 const staff=[['Head Coach','You','Team leader and final decision-maker'],['Offensive Coordinator','Marcus Bell','Offensive game plan and play calls'],['Defensive Coordinator','Andre Whitaker','Defensive structure and adjustments'],['Quarterbacks Coach','Rafael Ortiz','Quarterback development'],['Special Teams Coordinator','Darren Cole','Kicking and field position']];
 const roster=[['QB','Jalen Cross','#12',86],['RB','Malik Turner','#22',83],['WR','DeShawn Price','#11',89],['WR','Evan Rourke','#84',80],['TE','Cole Brennan','#87',82],['LT','Omar Hayes','#71',84],['C','Nick Dalton','#62',78],['LG','Theo Grant','#65',80],['RT','Patrick Moss','#75',81],['DL','Isaiah Banks','#94',88],['LB','Terrence Ward','#54',85],['CB','Devon Ellis','#2',87],['S','Micah Reed','#31',82]];
 function rosterPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBALL OPERATIONS</div><h2>Coaching staff & roster</h2><p class="muted">Your initial staff and starter group. Full contracts, a 53-player roster, scouting, and transactions will be added as the career systems grow.</p><div class="tag">COACHING STAFF</div><table><thead><tr><th>ROLE</th><th>NAME</th><th>RESPONSIBILITY</th></tr></thead><tbody>${staff.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><div class="tag">STARTER GROUP</div><table><thead><tr><th>POS</th><th>PLAYER</th><th>NUMBER</th><th>OVR</th></tr></thead><tbody>${roster.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
@@ -432,7 +481,7 @@ const teamRosters={
 };
 function buildGameTeams(){
  if(scrim.teams.forge.all.length)return;
- const defs=[['forge',teamRosters.forge,0x193451],['riveters',teamRosters.riveters,0x8e3039]];
+ const defs=[['forge',teamRosters.forge,0x28618e],['riveters',teamRosters.riveters,0xb84850]];
  for(const [team,groups,color] of defs){
   const makeUnit=(unit)=>groups[unit].map((r,i)=>{
    const [name,number,role,rating,skin,hair,hairStyle]=r;
@@ -610,27 +659,19 @@ function finishPlay(){
  }
  scrim.clock=Math.max(0,scrim.clock-12);
  scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ,-112,-42);scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;
- $('nextGamePlay').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'OPEN OFFENSIVE PLAY SHEET':'OPEN DEFENSIVE CALL SHEET';updateGameLabels();
+ $('nextGamePlay').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';updateGameLabels();
 }
 function nextScrimmagePlay(){
  if(!scrim.active||scrim.running)return;
- setFormation();$('openGameSheet').textContent=scrim.offense==='forge'?'OPEN OFFENSIVE PLAY SHEET':'OPEN DEFENSIVE CALL SHEET';$('nextGamePlay').style.display='none';$('snapGamePlay').style.display='inline-block';$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;updateGameLabels();
+ setFormation();$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('nextGamePlay').style.display='none';$('snapGamePlay').style.display='inline-block';$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;updateGameLabels();
 }
-function openGamePlaybook(){
- if(scrim.offense==='forge'){
-  playbookPanel();
-  const intro=modalContent.querySelector('.muted');if(intro)intro.textContent='Choose the offensive call for the next snap. Your 11 players will execute it against the Riveters defense.';
- }else{
-  openPanel(`<div class="eyebrow">MILWAUKEE FORGE · DEFENSIVE CALL SHEET</div><h2>Choose your defensive call</h2><p class="muted">The Iron City offense will choose its own play. You control the Forge defensive structure.</p>${[['Cover 2','Two-deep zone coverage'],['Cover 3','Three-deep zone coverage'],['Man Blitz','Man coverage with extra pressure'],['Zone Blitz','Zone coverage with a changing rush']].map(([n,d])=>`<div class="play-row"><div><b>${n}</b><small>${d}</small></div><button class="btn secondary call" data-play="${n}">CALL DEFENSE</button></div>`).join('')}<div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();
- }
- modalContent.querySelectorAll('.call').forEach(b=>b.addEventListener('click',()=>{chosenPlay=b.dataset.play;$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;closePanel();$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';}));
-}
+function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet();return;}openHeldSheet(scrim.offense!=='forge');}
 function startScrimmage(){
  buildGameTeams();scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
  scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=-76.5;scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;
  closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
  camera.position.set(34,14,-73);camera.lookAt(0,1.5,-76.5);camera.fov=57;camera.updateProjectionMatrix();
- setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='OPEN OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent='Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
+ setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent='Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
 }
 function exitScrimmage(){
  if(!scrim.active)return;scrim.active=false;scrim.running=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('location').textContent='PRACTICE FIELD';
@@ -662,13 +703,26 @@ function collides(x,z){
 }
 function requestLock(){renderer.domElement.requestPointerLock?.();}
 document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-document.addEventListener('mousemove',e=>{if(!locked||panelOpen)return;yaw-=e.movementX*.0021;pitch-=e.movementY*.0018;pitch=THREE.MathUtils.clamp(pitch,-1.18,1.18);camera.rotation.set(pitch,yaw,0);});
-document.addEventListener('keydown',e=>{const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];if(movement.includes(e.code))e.preventDefault();keys.add(e.code);if(e.code==='KeyE'&&!panelOpen&&currentStation)interact(currentStation);if(e.code==='Escape'&&panelOpen)closePanel();if(scrim.active&&!panelOpen&&e.code==='Space'){e.preventDefault();if(scrim.running)return;snapPlay();}if(scrim.active&&!panelOpen&&e.code==='Tab'){e.preventDefault();openGamePlaybook();}});
+document.addEventListener('mousemove',e=>{if(!locked||panelOpen||sheetOpen)return;yaw-=e.movementX*.0021;pitch-=e.movementY*.0018;pitch=THREE.MathUtils.clamp(pitch,-1.18,1.18);camera.rotation.set(pitch,yaw,0);});
+document.addEventListener('keydown',e=>{
+ const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
+ if(movement.includes(e.code))e.preventDefault();
+ if(sheetOpen){
+   if(['Escape','KeyE','Tab'].includes(e.code)){e.preventDefault();closeHeldSheet();return;}
+   const digit=/^Digit([1-6])$/.exec(e.code);
+   if(digit){e.preventDefault();const calls=sheetDefense?defensiveCalls:offensiveCalls;const call=calls[Number(digit[1])-1];if(call)selectSheetCall(call[0]);return;}
+ }
+ keys.add(e.code);
+ if(e.code==='KeyE'&&!panelOpen&&!sheetOpen&&currentStation)interact(currentStation);
+ if(e.code==='Escape'&&panelOpen)closePanel();
+ if(scrim.active&&!panelOpen&&!sheetOpen&&e.code==='Space'){e.preventDefault();if(scrim.running)return;snapPlay();}
+ if(scrim.active&&!panelOpen&&e.code==='Tab'){e.preventDefault();openGamePlaybook();}
+});
 document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
 $('enter').addEventListener('click',()=>{$('start').style.display='none';requestLock();});
 renderer.domElement.addEventListener('click',()=>{if(!scrim.active&&!locked&&!panelOpen&&$('start').style.display==='none')requestLock();});
 function updateMovement(dt){
-  if(scrim.active||!locked||panelOpen)return;
+  if(scrim.active||!locked||panelOpen||sheetOpen)return;
   const forwardKey=keys.has('KeyW')||keys.has('ArrowUp'),backKey=keys.has('KeyS')||keys.has('ArrowDown');
   const leftKey=keys.has('KeyA')||keys.has('ArrowLeft'),rightKey=keys.has('KeyD')||keys.has('ArrowRight');
   camera.getWorldDirection(viewForward);viewForward.y=0;viewForward.normalize();
@@ -679,7 +733,7 @@ function updateMovement(dt){
   camera.position.y=1.72;
 }
 function updateInteraction(){
-  if(scrim.active){prompt.style.opacity='0';return;}
+  if(scrim.active||sheetOpen){prompt.style.opacity='0';return;}
   currentStation=null;let best=Infinity;camera.getWorldDirection(viewForward);viewForward.y=0;viewForward.normalize();
   for(const s of stations){const dx=s.x-camera.position.x,dz=s.z-camera.position.z,d=Math.hypot(dx,dz);if(d>s.radius||d>=best)continue;const face=(dx*viewForward.x+dz*viewForward.z)/Math.max(d,.001);if(face>.05){best=d;currentStation=s;}}
   if(currentStation&&!panelOpen){prompt.style.opacity='1';promptText.textContent=currentStation.name.toUpperCase();}else prompt.style.opacity='0';
