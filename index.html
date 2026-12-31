@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V18</title>
+<title>NFL HEAD COACH — Milwaukee Forge V19</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -13,6 +13,7 @@
 #location{position:absolute;right:16px;top:16px;padding:10px 13px;border-radius:5px;font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--copper2)}
 
 #careerHubButton{position:fixed;right:16px;top:61px;z-index:5;pointer-events:auto;padding:9px 12px;font-size:9px;letter-spacing:1px;box-shadow:0 5px 18px #0003}
+#leagueHubButton{position:fixed;right:16px;top:104px;z-index:5;pointer-events:auto;padding:9px 12px;font-size:9px;letter-spacing:1px;box-shadow:0 5px 18px #0003}
 .career-subtitle{color:#f2c69e;font-size:10px;letter-spacing:1.4px;font-weight:900;margin:16px 0 8px}
 .career-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}
 .career-day{padding:9px 6px;border:1px solid #ffffff24;border-radius:6px;background:#ffffff08;text-align:center;min-width:0}
@@ -40,7 +41,7 @@
 .film-card{padding:13px;border:1px solid #ffffff25;border-radius:6px;background:#ffffff08;margin:8px 0}
 .film-card b{font-size:11px;color:#fff}.film-card p{font-size:10px;line-height:1.55;color:#c8d3de;margin:6px 0 10px}
 .readiness{height:9px;background:#ffffff18;border-radius:8px;overflow:hidden;margin:8px 0 13px}.readiness span{display:block;height:100%;background:linear-gradient(90deg,#bf7a4a,#e8c094);border-radius:8px}
-@media(max-width:650px){#careerHubButton{top:57px;right:10px;font-size:8px;padding:7px 8px}.career-days{grid-template-columns:repeat(4,minmax(0,1fr))}.depth-grid,.focus-grid,.drill-grid{grid-template-columns:1fr}.focus-row{grid-template-columns:1fr 120px}}
+@media(max-width:650px){#careerHubButton{top:57px;right:10px;font-size:8px;padding:7px 8px}#leagueHubButton{top:96px;right:10px;font-size:8px;padding:7px 8px}.career-days{grid-template-columns:repeat(4,minmax(0,1fr))}.depth-grid,.focus-grid,.drill-grid{grid-template-columns:1fr}.focus-row{grid-template-columns:1fr 120px}}
 
 #crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 7px #000}
 #prompt{position:absolute;left:50%;bottom:105px;transform:translateX(-50%);padding:10px 14px;border-radius:5px;color:#fff;white-space:nowrap;opacity:0;transition:opacity .12s;font-size:12px}#prompt kbd{background:var(--copper);color:#101722;border-radius:3px;padding:4px 7px;margin-right:8px;font-weight:900}
@@ -116,9 +117,10 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V18</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V19</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
+  <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
   <div id="crosshair"></div>
   <div id="prompt" class="glass"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
   <div id="controls" class="glass"><b>W A S D / ARROWS</b> Move<br><b>MOUSE</b> Look · <b>SHIFT</b> Run<br><b>E</b> Interact · <b>TAB</b> Hold play sheet</div>
@@ -130,7 +132,7 @@
   <div id="heldClipboard"><div id="heldSheetPaper"></div></div>
   <div class="sheet-help">CLICK A PLAY OR PRESS 1–9 · TAB / E / ESC TO LOWER THE SHEET</div>
 </div>
-<div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for its first season.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn" type="button">ENTER THE FACILITY</button><p id="engineMessage" class="muted" role="status" aria-live="polite" style="display:none;margin:12px auto 0;max-width:540px;color:#ffe0b8"></p></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. WASD / arrows move · mouse looks · TAB raises your physical play sheet · E interacts.</p></div></div>
+<div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for a 17-game season across a 32-franchise league.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn" type="button">ENTER THE FACILITY</button><p id="engineMessage" class="muted" role="status" aria-live="polite" style="display:none;margin:12px auto 0;max-width:540px;color:#ffe0b8"></p></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. WASD / arrows move · mouse looks · TAB raises your physical play sheet · E interacts.</p></div></div>
 <div id="modal" class="screen" style="display:none"><div id="modalContent" class="panel"></div></div>
 <script>
 // V13 boot guard: this handler is independent of the Three.js module.
@@ -505,7 +507,57 @@ wallArt('TRAIN HARD · PLAY FAST',21.68,4.2,-14.0,-Math.PI/2,3.2,1.6);
 // Plants and trophy console in the central corridor. The corridor remains wide open.
 function plant(x,z){cylinder(.36,.43,.62,mat(0x4c4035),x,.31,z,16);for(let i=0;i<6;i++)sphere(.25,mat(0x42684d),x+Math.cos(i*1.05)*.24,1.0+(i%3)*.11,z+Math.sin(i*1.05)*.24,.7,1.35,.7);}
 plant(-3.6,22);plant(3.6,22);
-box(4.4,.16,1.05,M.navyMid,0,.9,21.8);box(4.1,.08,.92,M.wood,0,1.02,21.8);
+// V19: wall-mounted hallway trophy case. The cabinet is mounted on the east corridor wall.
+const trophyCaseRoot=new THREE.Group();scene.add(trophyCaseRoot);
+const trophyGold=mat(0xd7a84f,.28,.72),trophyGoldLight=mat(0xf3d47c,.24,.62),trophyDark=mat(0x6a4b26,.42,.45),trophyGlass=new THREE.MeshPhysicalMaterial({color:0xc9e7f2,transparent:true,opacity:.12,roughness:.12,metalness:.08,depthWrite:false});
+function casePart(geometry,material,x,y,z){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;trophyCaseRoot.add(m);return m;}
+// Cabinet backing, frame, shelves, and clear front. Front faces the hallway (-X).
+casePart(new THREE.BoxGeometry(.16,3.15,6.35),M.navyDark,5.18,3.18,0);
+casePart(new THREE.BoxGeometry(.34,3.05,.16),M.copper,4.98,3.18,-3.12);
+casePart(new THREE.BoxGeometry(.34,3.05,.16),M.copper,4.98,3.18,3.12);
+casePart(new THREE.BoxGeometry(.42,.16,6.25),M.copperBright,4.99,4.73,0);
+casePart(new THREE.BoxGeometry(.42,.16,6.25),M.copperBright,4.99,1.63,0);
+casePart(new THREE.BoxGeometry(.48,.11,5.95),M.steel,4.96,2.67,0);
+casePart(new THREE.BoxGeometry(.48,.11,5.95),M.steel,4.96,3.68,0);
+casePart(new THREE.BoxGeometry(.055,2.88,5.98),trophyGlass,4.76,3.18,0);
+wallSign('FORGE TROPHY CASE',5.16,5.17,0,-Math.PI/2,4.5,.78);
+// Interior plaque provides a clear display when the franchise has not won an award yet.
+function makeCasePlaque(text){
+ const c=document.createElement('canvas');c.width=768;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#243b51';ctx.fillRect(0,0,768,128);ctx.fillStyle='#f1d4a5';ctx.font='bold 38px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,384,64,720);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(4.9,.34),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.rotation.y=-Math.PI/2;m.position.set(4.735,1.91,0);trophyCaseRoot.add(m);
+}
+function makeMiniTrophy(x,y,z,index){
+ const g=new THREE.Group();g.position.set(x,y,z);trophyCaseRoot.add(g);
+ const add=(geometry,material,px,py,pz)=>{const o=new THREE.Mesh(geometry,material);o.position.set(px,py,pz);o.castShadow=true;g.add(o);return o;};
+ add(new THREE.CylinderGeometry(.20,.22,.09,16),trophyDark,0,.05,0);
+ add(new THREE.CylinderGeometry(.14,.14,.10,16),trophyGold,0,.145,0);
+ add(new THREE.CylinderGeometry(.045,.07,.30,12),trophyGoldLight,0,.34,0);
+ add(new THREE.CylinderGeometry(.15,.23,.38,18,1,true),trophyGold,0,.67,0);
+ add(new THREE.SphereGeometry(.045,10,8),trophyGoldLight,0,.89,0);
+ const left=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,16,Math.PI),trophyGold);left.position.set(-.18,.68,0);left.rotation.z=Math.PI/2;g.add(left);
+ const right=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,16,Math.PI),trophyGold);right.position.set(.18,.68,0);right.rotation.z=-Math.PI/2;g.add(right);
+ g.scale.setScalar(index===0?1.02:.86);
+}
+function refreshTrophyCase3D(){
+ trophyCaseRoot.clear();
+ // Rebuild cabinet after removing the old trophy meshes.
+ casePart(new THREE.BoxGeometry(.16,3.15,6.35),M.navyDark,5.18,3.18,0);
+ casePart(new THREE.BoxGeometry(.34,3.05,.16),M.copper,4.98,3.18,-3.12);
+ casePart(new THREE.BoxGeometry(.34,3.05,.16),M.copper,4.98,3.18,3.12);
+ casePart(new THREE.BoxGeometry(.42,.16,6.25),M.copperBright,4.99,4.73,0);
+ casePart(new THREE.BoxGeometry(.42,.16,6.25),M.copperBright,4.99,1.63,0);
+ casePart(new THREE.BoxGeometry(.48,.11,5.95),M.steel,4.96,2.67,0);
+ casePart(new THREE.BoxGeometry(.48,.11,5.95),M.steel,4.96,3.68,0);
+ casePart(new THREE.BoxGeometry(.055,2.88,5.98),trophyGlass,4.76,3.18,0);
+ const awards=(leagueState?.trophies||[]).slice().sort((a,b)=>b.season-a.season||b.timestamp-a.timestamp);
+ if(!awards.length){makeCasePlaque('HISTORY STARTS HERE · EARN YOUR FIRST TROPHY');return;}
+ awards.slice(0,6).forEach((award,i)=>{
+   const row=i<3?0:1,col=i%3;
+   const z=-1.95+col*1.95,y=row===0?2.72:3.73;
+   makeMiniTrophy(4.99,y,z,i);
+ });
+}
+// refreshTrophyCase3D is called after the saved league state is initialized.
 
 // ================================================================
 // Practice field and stylized stands
@@ -715,6 +767,7 @@ const stations=[
   {name:'Set practice emphasis',x:19.4,z:-18.2,radius:3.5,type:'practice'},
   {name:'Study the Iron City Riveters',x:-18.2,z:18.1,radius:3.5,type:'film'},
   {name:'Prepare the weekly game plan',x:18.0,z:21.0,radius:3.5,type:'gameplan'},
+  {name:'View the hallway trophy case',x:3.75,z:0,radius:2.35,type:'trophies'},
   {name:'Prepare 11-on-11 scrimmage',x:0,z:-24.1,radius:3.2,type:'field'}
 ];
 function toast(message){const t=$('toast');t.textContent=message;t.style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.opacity='0',1900);}
@@ -881,13 +934,14 @@ function practicePanel(){
  render();
 }
 function fieldPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OUTDOOR PRACTICE</div><h2>11-on-11 team period</h2><p class="muted">The glass field doors stay closed while you prepare. Select START SCRIMMAGE to move to the sideline and begin the 11-on-11 team period; simply walking up to the doors will not start or enter the field.</p><div class="grid"><div class="tile"><b>OFFENSE</b><span>11 players · run and pass concepts · empty practice facility.</span></div><div class="tile"><b>DEFENSE</b><span>11 defenders · pass rush, coverage, pursuit, and tackles.</span></div><div class="tile"><b>COACHING</b><span>Call plays, watch the action, and adjust on the next snap.</span></div></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="startScrimmage">START 11-ON-11 SCRIMMAGE</button></div>`);closeButton();$('startScrimmage').addEventListener('click',startScrimmage);} 
-function interact(station){switch(station.type){case'playbook':playbookPanel();break;case'roster':rosterPanel();break;case'meeting':meetingPanel();break;case'players':playersPanel();break;case'practice':practicePanel();break;case'film':filmStudyPanel();break;case'gameplan':gamePlanPanel();break;case'schedule':weekSchedulePanel();break;case'field':fieldPanel();break;}}
+function interact(station){switch(station.type){case'playbook':playbookPanel();break;case'roster':rosterPanel();break;case'meeting':meetingPanel();break;case'players':playersPanel();break;case'practice':practicePanel();break;case'film':filmStudyPanel();break;case'gameplan':gamePlanPanel();break;case'schedule':weekSchedulePanel();break;case'trophies':trophyCasePanel();break;case'field':fieldPanel();break;}}
 
 // ================================================================
 // 11-on-11 coaching scrimmage: formations, play execution and sideline camera
 // ================================================================
 const gameHUD=$('gameHUD');
-const scrim={active:false,running:false,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,clock:900,score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0};
+let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
+const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,clock:900,score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0};
 const teamRosters={
  forge:{
   offense:[
@@ -954,19 +1008,261 @@ function currentWeekTaskCount(type){return Object.keys(careerState.completed).fi
 function totalPlayers(){return [...teamRosters.forge.offense,...teamRosters.forge.defense];}
 function updateCareerObjective(){const day=weeklyAgenda[careerState.dayIndex];$('objectiveTitle').textContent=`Week ${careerState.week} · ${day.full}`;$('objectiveText').textContent=`${day.focus}. Open the weekly schedule to see your coaching responsibilities.`;}
 
+// ================================================================
+// V19 fictional 32-team league, 17-week schedule, standings, playoffs
+// and persistent franchise trophy history.
+// ================================================================
+const LEAGUE_SAVE_KEY='nfl-head-coach-league-v19';
+const leagueTeams=[
+ {id:'forge',city:'Milwaukee',name:'Forge',abbr:'MIL',conf:'NFC',div:'North',rating:83,color:0x28618e},
+ {id:'chi',city:'Chicago',name:'Towers',abbr:'CHI',conf:'NFC',div:'North',rating:81,color:0x6b7079},
+ {id:'det',city:'Detroit',name:'Motors',abbr:'DET',conf:'NFC',div:'North',rating:84,color:0x17658f},
+ {id:'min',city:'Minnesota',name:'Frost',abbr:'MIN',conf:'NFC',div:'North',rating:82,color:0x654d86},
+ {id:'nye',city:'New York',name:'Empire',abbr:'NYE',conf:'NFC',div:'East',rating:85,color:0x24436a},
+ {id:'phi',city:'Philadelphia',name:'Liberty',abbr:'PHI',conf:'NFC',div:'East',rating:84,color:0x26745e},
+ {id:'was',city:'Washington',name:'Sentinels',abbr:'WAS',conf:'NFC',div:'East',rating:79,color:0x8a3e46},
+ {id:'bkn',city:'Brooklyn',name:'Knights',abbr:'BKN',conf:'NFC',div:'East',rating:78,color:0x303b4d},
+ {id:'atl',city:'Atlanta',name:'Flight',abbr:'ATL',conf:'NFC',div:'South',rating:82,color:0x8b3440},
+ {id:'car',city:'Carolina',name:'Copperheads',abbr:'CAR',conf:'NFC',div:'South',rating:80,color:0x39808d},
+ {id:'noc',city:'New Orleans',name:'Crescents',abbr:'NOC',conf:'NFC',div:'South',rating:81,color:0x806b3f},
+ {id:'tam',city:'Tampa Bay',name:'Tritons',abbr:'TAM',conf:'NFC',div:'South',rating:84,color:0x9d483f},
+ {id:'sea',city:'Seattle',name:'Evergreens',abbr:'SEA',conf:'NFC',div:'West',rating:86,color:0x285c53},
+ {id:'sfg',city:'San Francisco',name:'Gold Rush',abbr:'SFG',conf:'NFC',div:'West',rating:87,color:0x9b6336},
+ {id:'las',city:'Los Angeles',name:'Stars',abbr:'LAS',conf:'NFC',div:'West',rating:82,color:0x3e5f9a},
+ {id:'ari',city:'Arizona',name:'Scorpions',abbr:'ARI',conf:'NFC',div:'West',rating:77,color:0x80443f},
+ {id:'icr',city:'Iron City',name:'Riveters',abbr:'ICR',conf:'AFC',div:'North',rating:82,color:0xb84850},
+ {id:'cle',city:'Cleveland',name:'Lakehawks',abbr:'CLE',conf:'AFC',div:'North',rating:80,color:0x315c79},
+ {id:'cin',city:'Cincinnati',name:'Kings',abbr:'CIN',conf:'AFC',div:'North',rating:83,color:0x9d5b32},
+ {id:'bal',city:'Baltimore',name:'Admirals',abbr:'BAL',conf:'AFC',div:'North',rating:86,color:0x4d4778},
+ {id:'bos',city:'Boston',name:'Revolution',abbr:'BOS',conf:'AFC',div:'East',rating:84,color:0x315c8e},
+ {id:'buf',city:'Buffalo',name:'Blizzard',abbr:'BUF',conf:'AFC',div:'East',rating:85,color:0x3a6fae},
+ {id:'nyg',city:'New York',name:'Guardians',abbr:'NYG',conf:'AFC',div:'East',rating:81,color:0x294e87},
+ {id:'mia',city:'Miami',name:'Sharks',abbr:'MIA',conf:'AFC',div:'East',rating:82,color:0x347d83},
+ {id:'hou',city:'Houston',name:'Outlaws',abbr:'HOU',conf:'AFC',div:'South',rating:84,color:0x574c43},
+ {id:'nsh',city:'Nashville',name:'Sound',abbr:'NSH',conf:'AFC',div:'South',rating:80,color:0x477d91},
+ {id:'orl',city:'Orlando',name:'Cyclones',abbr:'ORL',conf:'AFC',div:'South',rating:78,color:0x417d9b},
+ {id:'mem',city:'Memphis',name:'Blues',abbr:'MEM',conf:'AFC',div:'South',rating:79,color:0x465a90},
+ {id:'den',city:'Denver',name:'Summit',abbr:'DEN',conf:'AFC',div:'West',rating:83,color:0x9a5836},
+ {id:'lva',city:'Las Vegas',name:'Aces',abbr:'LVA',conf:'AFC',div:'West',rating:81,color:0x454b58},
+ {id:'kcm',city:'Kansas City',name:'Monarchs',abbr:'KCM',conf:'AFC',div:'West',rating:88,color:0x9b3f4b},
+ {id:'por',city:'Portland',name:'Pioneers',abbr:'POR',conf:'AFC',div:'West',rating:80,color:0x496b4e}
+];
+const leagueTeamById=id=>leagueTeams.find(t=>t.id===id);
+function buildLeagueSchedule(){
+ const rotation=leagueTeams.map(t=>t.id),rounds=[];
+ for(let round=0;round<31;round++){
+  const games=[];
+  for(let i=0;i<16;i++){
+   const a=rotation[i],b=rotation[31-i];
+   const swap=((round+i)%2===0);
+   games.push({home:swap?a:b,away:swap?b:a});
+  }
+  rounds.push(games);
+  const fixed=rotation[0],last=rotation.pop();rotation.splice(1,0,last);rotation[0]=fixed;
+ }
+ return rounds.slice(0,17);
+}
+const regularSchedule=buildLeagueSchedule();
+function emptyStandings(){return Object.fromEntries(leagueTeams.map(t=>[t.id,{w:0,l:0,t:0,pf:0,pa:0,divW:0,confW:0}]));}
+const defaultLeagueState={season:2026,standings:emptyStandings(),results:[],completedWeeks:{},trophies:[],phase:'regular',playoffRound:null,playoffGames:[],seedings:{},champion:null,ownerConfidence:82,seasonHistory:[],regularSeasonFinalized:false};
+function loadLeagueState(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(LEAGUE_SAVE_KEY)||'null');
+  if(!saved)return structuredClone(defaultLeagueState);
+  return {...structuredClone(defaultLeagueState),...saved,standings:{...emptyStandings(),...(saved.standings||{})},results:saved.results||[],completedWeeks:saved.completedWeeks||{},trophies:saved.trophies||[],playoffGames:saved.playoffGames||[],seedings:saved.seedings||{},seasonHistory:saved.seasonHistory||[]};
+ }catch(e){console.warn('League save could not be read',e);return structuredClone(defaultLeagueState);}
+}
+let leagueState=loadLeagueState();
+refreshTrophyCase3D();
+function saveLeagueState(){try{localStorage.setItem(LEAGUE_SAVE_KEY,JSON.stringify(leagueState));}catch(e){console.warn('League save unavailable',e);}}
+function fixtureForWeek(week){return regularSchedule[(Math.max(1,Math.min(17,week))-1)].find(g=>g.home==='forge'||g.away==='forge');}
+function opponentForWeek(week){const f=fixtureForWeek(week);return leagueTeamById(f.home==='forge'?f.away:f.home);}
+function forgeOpponentNameForWeek(week){const t=opponentForWeek(week);return t?`${t.city} ${t.name}`:'TBD';}
+function teamRecordText(id){const r=leagueState.standings[id]||{w:0,l:0,t:0};return `${r.w}-${r.l}${r.t?'-'+r.t:''}`;}
+function addForgeTrophy(id,title,detail,icon='🏆'){
+ if(leagueState.trophies.some(t=>t.id===id))return;
+ leagueState.trophies.push({id,title,detail,icon,season:leagueState.season,timestamp:Date.now()});
+ saveLeagueState();refreshTrophyCase3D();toast(`TROPHY EARNED · ${title}`);
+}
+function applyLeagueResult(homeId,awayId,homeScore,awayScore,week,phase='regular'){
+ const key=`${phase}-${leagueState.season}-${week}-${homeId}-${awayId}`;
+ if(leagueState.results.some(r=>r.key===key))return;
+ const home=leagueTeamById(homeId),away=leagueTeamById(awayId);
+ const hs=leagueState.standings[homeId],as=leagueState.standings[awayId];
+ hs.pf+=homeScore;hs.pa+=awayScore;as.pf+=awayScore;as.pa+=homeScore;
+ if(homeScore>awayScore){hs.w++;as.l++;if(home.div===away.div)hs.divW++;if(home.conf===away.conf)hs.confW++;}
+ else if(awayScore>homeScore){as.w++;hs.l++;if(home.div===away.div)as.divW++;if(home.conf===away.conf)as.confW++;}
+ else{hs.t++;as.t++;}
+ leagueState.results.push({key,phase,week,home:homeId,away:awayId,homeScore,awayScore});
+}
+function simulatedScore(homeId,awayId){
+ const home=leagueTeamById(homeId),away=leagueTeamById(awayId);
+ const homeMean=17+(home.rating-80)*.78+1.7,awayMean=17+(away.rating-80)*.78;
+ const homeTD=Math.max(1,Math.round((homeMean+(Math.random()*12-6))/7));
+ const awayTD=Math.max(1,Math.round((awayMean+(Math.random()*12-6))/7));
+ return {home:homeTD*7+Math.floor(Math.random()*3)*3,away:awayTD*7+Math.floor(Math.random()*3)*3};
+}
+function simulateLeagueWeek(week,manualForgeScore=null){
+ if(leagueState.completedWeeks[week])return false;
+ const fixtures=regularSchedule[week-1];
+ for(const g of fixtures){
+  let score;
+  if((g.home==='forge'||g.away==='forge')&&manualForgeScore){
+   score=g.home==='forge'?{home:manualForgeScore.forge,away:manualForgeScore.opponent}:{home:manualForgeScore.opponent,away:manualForgeScore.forge};
+  }else score=simulatedScore(g.home,g.away);
+  applyLeagueResult(g.home,g.away,score.home,score.away,week,'regular');
+ }
+ leagueState.completedWeeks[week]=true;saveLeagueState();
+ if(week===17)finalizeRegularSeason();
+ return true;
+}
+function sortTeams(ids){return ids.slice().sort((a,b)=>{const A=leagueState.standings[a],B=leagueState.standings[b];return (B.w-B.l/100+B.t*.5/100)-(A.w-A.l/100+A.t*.5/100)||(B.pf-B.pa)-(A.pf-A.pa);});}
+function seedConference(conf){
+ const members=leagueTeams.filter(t=>t.conf===conf);
+ const divisionWinners=[];
+ for(const div of ['North','East','South','West']){
+  const ids=members.filter(t=>t.div===div).map(t=>t.id);divisionWinners.push(sortTeams(ids)[0]);
+ }
+ const wildcards=sortTeams(members.map(t=>t.id).filter(id=>!divisionWinners.includes(id))).slice(0,3);
+ const rankedDiv=sortTeams(divisionWinners),rankedWild=sortTeams(wildcards);
+ return [...rankedDiv,...rankedWild].map((id,i)=>({id,seed:i+1}));
+}
+function buildWildcardGames(){
+ leagueState.seedings={NFC:seedConference('NFC'),AFC:seedConference('AFC')};
+ leagueState.playoffRound='WILD CARD';leagueState.phase='playoffs';leagueState.playoffGames=[];
+ for(const conf of ['NFC','AFC']){const s=leagueState.seedings[conf];for(const [homeSeed,awaySeed] of [[2,7],[3,6],[4,5]])leagueState.playoffGames.push({conf,home:s[homeSeed-1].id,away:s[awaySeed-1].id,homeSeed,awaySeed});}
+ // In the 7-team conference format, the #1 seed receives a first-round bye.
+ leagueState.playoffGames=leagueState.playoffGames.map(g=>({...g,home:leagueState.seedings[g.conf].find(s=>s.seed===g.homeSeed)?.id||g.home,away:leagueState.seedings[g.conf].find(s=>s.seed===g.awaySeed)?.id||g.away}));
+}
+function finalizeRegularSeason(){
+ if(leagueState.regularSeasonFinalized)return;
+ leagueState.regularSeasonFinalized=true;
+ const forge=leagueState.standings.forge;
+ if(forge.w>=9)addForgeTrophy(`S${leagueState.season}-winning-season`,'Winning Season',`${forge.w}-${forge.l}${forge.t?'-'+forge.t:''} regular-season record · ${leagueState.season}`,'🏅');
+ for(const conf of ['NFC','AFC'])for(const div of ['North','East','South','West']){
+  const ids=leagueTeams.filter(t=>t.conf===conf&&t.div===div).map(t=>t.id),winner=sortTeams(ids)[0];
+  if(winner==='forge')addForgeTrophy(`S${leagueState.season}-division-${conf}-${div}`,'NFC North Champions',`Division title · ${forge.w}-${forge.l}${forge.t?'-'+forge.t:''} · ${leagueState.season}`,'🏆');
+ }
+ const nfc=seedConference('NFC'),afc=seedConference('AFC');
+ if(nfc.some(s=>s.id==='forge')||afc.some(s=>s.id==='forge')){
+  addForgeTrophy(`S${leagueState.season}-playoff-berth`,'Playoff Appearance','Qualified for the 14-team league playoffs.','🏅');
+  buildWildcardGames();
+ }else{
+  leagueState.phase='offseason';leagueState.playoffRound=null;leagueState.playoffGames=[];
+  leagueState.seasonHistory.push({season:leagueState.season,w:forge.w,l:forge.l,t:forge.t,champion:null});
+  const confidenceChange=forge.w>=11?12:forge.w>=9?7:forge.w>=7?-2:-13;leagueState.ownerConfidence=THREE.MathUtils.clamp(leagueState.ownerConfidence+confidenceChange,0,100);
+ }
+ saveLeagueState();refreshTrophyCase3D();
+}
+function updateOwnerConfidence(){
+ const r=leagueState.standings.forge;let change=r.w>=11?12:r.w>=9?7:r.w>=7?-2:-13;
+ if(leagueState.champion==='forge')change+=18;
+ leagueState.ownerConfidence=THREE.MathUtils.clamp(leagueState.ownerConfidence+change,0,100);
+}
+function simulatePlayoffRound(){
+ if(leagueState.phase!=='playoffs'||!leagueState.playoffGames.length)return;
+ const round=leagueState.playoffRound,games=leagueState.playoffGames.map(g=>{
+  const s=simulatedScore(g.home,g.away);const winner=s.home>=s.away?g.home:g.away;
+  return {...g,homeScore:s.home,awayScore:s.away,winner};
+ });
+ leagueState.results.push(...games.map((g,i)=>({key:`PO-${leagueState.season}-${round}-${i}-${g.home}-${g.away}`,phase:'playoff',week:round,home:g.home,away:g.away,homeScore:g.homeScore,awayScore:g.awayScore,winner:g.winner})));
+ const winnersByConf={NFC:[],AFC:[]};games.forEach(g=>{if(g.conf==='NFC'||g.conf==='AFC')winnersByConf[g.conf].push(g.winner);});
+ if(round==='CONFERENCE'&&games.some(g=>g.winner==='forge'))addForgeTrophy(`S${leagueState.season}-conference-champions`,'Conference Champions','Won the NFC Championship Game.','🏆');
+ if(round==='WILD CARD'){
+  leagueState.playoffRound='DIVISIONAL';leagueState.playoffGames=[];
+  for(const conf of ['NFC','AFC']){
+   const top=leagueState.seedings[conf].find(s=>s.seed===1),survivors=[top.id,...winnersByConf[conf]];
+   const sorted=survivors.sort((a,b)=>leagueState.seedings[conf].find(s=>s.id===a).seed-leagueState.seedings[conf].find(s=>s.id===b).seed);
+   const low=sorted[sorted.length-1],middleA=sorted[1],middleB=sorted[2];
+   leagueState.playoffGames.push({conf,home:top.id,away:low},{conf,home:middleA,away:middleB});
+  }
+ }else if(round==='DIVISIONAL'){
+  leagueState.playoffRound='CONFERENCE';leagueState.playoffGames=['NFC','AFC'].map(conf=>({conf,home:winnersByConf[conf][0],away:winnersByConf[conf][1]}));
+ }else if(round==='CONFERENCE'){
+  leagueState.playoffRound='SUPER BOWL';leagueState.playoffGames=[{conf:'NFL',home:winnersByConf.AFC[0],away:winnersByConf.NFC[0]}];
+ }else if(round==='SUPER BOWL'){
+  const final=games[0];leagueState.champion=final.winner;leagueState.phase='offseason';leagueState.playoffRound=null;leagueState.playoffGames=[];
+  if(final.winner==='forge')addForgeTrophy(`S${leagueState.season}-super-bowl`,'Super Bowl Champions',`League champions · ${leagueState.season} season.`,'🏆');
+  if(final.winner==='forge')leagueState.ownerConfidence=THREE.MathUtils.clamp(leagueState.ownerConfidence+18,0,100);
+  else leagueState.ownerConfidence=THREE.MathUtils.clamp(leagueState.ownerConfidence+ (leagueState.standings.forge.w>=9?4:-8),0,100);
+  leagueState.seasonHistory.push({season:leagueState.season,w:leagueState.standings.forge.w,l:leagueState.standings.forge.l,t:leagueState.standings.forge.t,champion:leagueState.champion});
+ }
+ saveLeagueState();refreshTrophyCase3D();
+ toast(round==='SUPER BOWL'?`SEASON COMPLETE · ${leagueTeamById(leagueState.champion).city} ${leagueTeamById(leagueState.champion).name} win the championship.`:`${round} round complete.`);
+}
+function startNextLeagueSeason(){
+ leagueState.season++;leagueState.standings=emptyStandings();leagueState.results=[];leagueState.completedWeeks={};leagueState.phase='regular';leagueState.playoffRound=null;leagueState.playoffGames=[];leagueState.seedings={};leagueState.champion=null;leagueState.regularSeasonFinalized=false;
+ careerState.week=1;careerState.dayIndex=0;careerState.completed={};careerState.filmNotes=[];careerState.practiceLog=[];careerState.prepBonus={run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0};careerState.gameReady=false;saveCareerState();saveLeagueState();updateCareerObjective();toast(`Season ${leagueState.season} has begun.`);leaguePanel('schedule');
+}
+function currentLeagueOpponent(){const t=opponentForWeek(careerState.week);return t?`${t.city} ${t.name}`:'TBD';}
+function leaguePanel(view='schedule'){
+ const week=Math.min(17,Math.max(1,careerState.week));
+ if(leagueState.phase==='regular'&&week>17)finalizeRegularSeason();
+ const forgeRec=leagueState.standings.forge;
+ let body='';
+ const nav=`<div class="actions" style="justify-content:flex-start;margin:12px 0"><button class="btn ${view==='schedule'?'':'secondary'}" data-league-view="schedule">SCHEDULE</button><button class="btn ${view==='standings'?'':'secondary'}" data-league-view="standings">STANDINGS</button><button class="btn ${view==='results'?'':'secondary'}" data-league-view="results">RESULTS</button><button class="btn secondary" data-league-view="trophies">TROPHY CASE</button></div>`;
+ if(view==='schedule'){
+  if(leagueState.phase==='regular'){
+   const f=fixtureForWeek(week),opp=leagueTeamById(f.home==='forge'?f.away:f.home),isHome=f.home==='forge',done=!!leagueState.completedWeeks[week];
+   const rows=Array.from({length:17},(_,i)=>{const w=i+1,fx=fixtureForWeek(w),ot=leagueTeamById(fx.home==='forge'?fx.away:fx.home),home=fx.home==='forge',res=leagueState.results.find(r=>r.phase==='regular'&&r.week===w&&(r.home==='forge'||r.away==='forge'));return `<tr><td>W${w}</td><td>${home?'vs':'@'} ${ot.city} ${ot.name}</td><td>${home?'HOME':'AWAY'}</td><td>${res?`${res.home==='forge'?res.homeScore:res.awayScore}-${res.home==='forge'?res.awayScore:res.homeScore}`:'—'}</td><td>${res?(res.homeScore===res.awayScore?'TIE':(res.home==='forge'?res.homeScore>res.awayScore:res.awayScore>res.homeScore)?'W':'L'):'UPCOMING'}</td></tr>`;}).join('');
+   body=`<div class="career-task"><div><b>WEEK ${week} MATCHUP · ${isHome?'HOME':'AWAY'}</b><small>Milwaukee Forge vs ${opp.city} ${opp.name} · Forge record ${teamRecordText('forge')}</small></div><span class="career-status ${done?'done':''}">${done?'FINAL':'UP NEXT'}</span></div>
+   ${done?'<p class="muted">This week has been completed. You can review the result or advance your coaching week.</p>':`<div class="actions"><button class="btn" id="playSeasonGame">PLAY WEEK ${week} GAME</button><button class="btn secondary" id="simSeasonWeek">SIMULATE WEEK ${week}</button></div>`}
+   <div class="career-subtitle">MILWAUKEE FORGE · 17-GAME REGULAR-SEASON SCHEDULE</div><table><thead><tr><th>WEEK</th><th>OPPONENT</th><th>VENUE</th><th>SCORE</th><th>RESULT</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }else if(leagueState.phase==='playoffs'){
+   const games=leagueState.playoffGames.map(g=>`<tr><td>${g.conf}</td><td>${leagueTeamById(g.home).city} ${leagueTeamById(g.home).name}</td><td>${leagueTeamById(g.away).city} ${leagueTeamById(g.away).name}</td></tr>`).join('');
+   body=`<div class="career-task"><div><b>POSTSEASON · ${leagueState.playoffRound}</b><small>Seven teams from each conference qualify. The top seed receives a first-round bye.</small></div><span class="career-status">PLAYOFFS</span></div><table><thead><tr><th>CONF.</th><th>HOME</th><th>AWAY</th></tr></thead><tbody>${games}</tbody></table><div class="actions"><button class="btn" id="simulatePlayoffRound">SIMULATE ${leagueState.playoffRound}</button></div>`;
+  }else{
+   const champ=leagueState.champion?`${leagueTeamById(leagueState.champion).city} ${leagueTeamById(leagueState.champion).name}`:'No champion yet';
+   body=`<div class="film-card"><b>SEASON ${leagueState.season} COMPLETE</b><p>${champ} won the championship. Milwaukee finished ${teamRecordText('forge')}. Owner confidence: ${leagueState.ownerConfidence}%.</p><button class="btn" id="nextLeagueSeason">START NEXT SEASON</button></div>`;
+  }
+ }else if(view==='standings'){
+  const rows=['NFC','AFC'].map(conf=>{
+   const teams=leagueTeams.filter(t=>t.conf===conf).sort((a,b)=>{if(a.div!==b.div)return a.div.localeCompare(b.div);return sortTeams([a.id,b.id])[0]===a.id?-1:1;});
+   return `<tr><th colspan="7">${conf} CONFERENCE</th></tr>`+teams.map(t=>{const r=leagueState.standings[t.id];return `<tr><td>${t.city} ${t.name}</td><td>${t.div}</td><td>${r.w}-${r.l}${r.t?'-'+r.t:''}</td><td>${r.pf}</td><td>${r.pa}</td><td>${r.pf-r.pa>0?'+':''}${r.pf-r.pa}</td><td>${t.rating}</td></tr>`;}).join('');
+  }).join('');
+  body=`<div class="career-task"><div><b>32-TEAM LEAGUE STANDINGS</b><small>Four divisions per conference · 17 regular-season games · top seven per conference qualify.</small></div><span class="career-status">SEASON ${leagueState.season}</span></div><table><thead><tr><th>TEAM</th><th>DIV</th><th>W-L-T</th><th>PF</th><th>PA</th><th>DIFF</th><th>OVR</th></tr></thead><tbody>${rows}</tbody></table>`;
+ }else if(view==='results'){
+  const rows=leagueState.results.slice().reverse().slice(0,24).map(r=>`<tr><td>${r.phase==='regular'?'W'+r.week:r.week}</td><td>${leagueTeamById(r.away)?.abbr||r.away}</td><td>${r.awayScore}</td><td>${r.homeScore}</td><td>${leagueTeamById(r.home)?.abbr||r.home}</td></tr>`).join('');
+  body=`<div class="career-subtitle">RECENT LEAGUE RESULTS</div><table><thead><tr><th>WEEK</th><th>AWAY</th><th>PTS</th><th>PTS</th><th>HOME</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No completed games yet.</td></tr>'}</tbody></table>`;
+ }else if(view==='trophies'){
+  const awards=leagueState.trophies.filter(t=>t.team==='forge'||t.id.startsWith('S'));
+  body=`<div class="career-task"><div><b>MILWAUKEE FORGE TROPHY CASE</b><small>${awards.length} award(s) earned across all seasons.</small></div><span class="career-status">HALL OF HONOR</span></div>${awards.length?awards.slice().reverse().map(t=>`<div class="film-card"><b>${t.icon} ${t.title} · ${t.season}</b><p>${t.detail}</p></div>`).join(''):'<div class="film-card"><b>THE CASE IS EMPTY</b><p>Win a division title, earn a playoff berth, win the conference championship, or bring home the Super Bowl trophy to fill the hallway display.</p></div>'}`;
+ }
+ openPanel(`<div class="eyebrow">FRANCHISE OFFICE · 32 FICTIONAL FRANCHISES</div><h2>League office</h2><p class="muted">Milwaukee Forge · ${teamRecordText('forge')} · Owner confidence ${leagueState.ownerConfidence}% · Season ${leagueState.season}</p>${nav}${body}<div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button></div>`);
+ modalContent.querySelectorAll('[data-league-view]').forEach(b=>b.addEventListener('click',()=>leaguePanel(b.dataset.leagueView)));
+ const play=$('playSeasonGame');if(play)play.addEventListener('click',launchSeasonGame);
+ const sim=$('simSeasonWeek');if(sim)sim.addEventListener('click',()=>{simulateLeagueWeek(week);toast(`Week ${week} completed. All 16 league results were recorded.`);leaguePanel('schedule');});
+ const playoff=$('simulatePlayoffRound');if(playoff)playoff.addEventListener('click',()=>{simulatePlayoffRound();leaguePanel('schedule');});
+ const next=$('nextLeagueSeason');if(next)next.addEventListener('click',startNextLeagueSeason);
+ closeButton();
+}
+function trophyCasePanel(){
+ const awards=leagueState.trophies.slice().reverse();
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · HALL OF HONOR</div><h2>Hallway trophy case</h2><p class="muted">This display updates automatically as the Forge earns awards. Career trophies are saved locally in this browser.</p>${awards.length?awards.map(t=>`<div class="film-card"><b>${t.icon} ${t.title} · ${t.season}</b><p>${t.detail}</p></div>`).join(''):'<div class="film-card"><b>THE CASE IS EMPTY</b><p>Your first division title, playoff appearance, conference championship, or Super Bowl win will appear here and on the hallway wall.</p></div>'}<div class="actions"><button class="btn secondary" id="openLeagueFromTrophy">LEAGUE OFFICE</button><button class="btn secondary" data-close>CLOSE</button></div>`);
+ $('openLeagueFromTrophy').addEventListener('click',()=>leaguePanel('schedule'));closeButton();
+}
+function launchSeasonGame(){
+ const week=Math.min(17,Math.max(1,careerState.week));
+ if(leagueState.phase!=='regular'){toast('The regular season is complete. Use the league office to advance the playoffs.');return;}
+ if(leagueState.completedWeeks[week]){toast(`Week ${week} is already complete.`);return;}
+ activeSeasonFixture=fixtureForWeek(week);pendingSeasonGame=true;closePanel();startScrimmage();
+}
+function currentWeekComplete(){return !!leagueState.completedWeeks[Math.min(17,careerState.week)];}
+
 function weekSchedulePanel(){
  const active=weeklyAgenda[careerState.dayIndex];
  const days=weeklyAgenda.map((day,i)=>{const done=day.tasks.filter(t=>careerState.completed[dayTaskKey(i,t[0])]).length;return `<div class="career-day ${i===careerState.dayIndex?'active':''} ${i<careerState.dayIndex?'past':''}"><b>${day.name}</b><small>${done}/${day.tasks.length} complete</small></div>`;}).join('');
  const tasks=active.tasks.map(([type,title,desc])=>{const done=isTaskDone(type);return `<div class="career-task"><div><b>${title}</b><small>${desc}</small></div><span class="career-status ${done?'done':''}">${done?'COMPLETE':'TO DO'}</span><button class="btn secondary open-career-task" data-type="${type}">${done?'REVIEW':'OPEN'}</button></div>`;}).join('');
  const currentDone=active.tasks.filter(t=>isTaskDone(t[0])).length;
  const allDone=currentDone===active.tasks.length;
- openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly coaching schedule</h2><p class="muted">Upcoming opponent: <b style="color:#f0c49c">Iron City Riveters</b> · Current day: <b style="color:#f0c49c">${active.full}</b>. Complete the activities that prepare the team for Sunday.</p><div class="career-days">${days}</div><div class="career-subtitle">${active.full.toUpperCase()} · ${active.focus.toUpperCase()}</div>${tasks}<div class="career-task"><div><b>Daily progress</b><small>${currentDone} of ${active.tasks.length} responsibilities completed.</small></div><span class="career-status ${allDone?'done':''}">${allDone?'READY':'IN PROGRESS'}</span></div><div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button><button class="btn" id="advanceCareerDay">${careerState.dayIndex===6?'START NEXT WEEK':'ADVANCE DAY'}</button></div>`);
+ openPanel(`<div class="eyebrow">MILWAUKEE FORGE · WEEK ${careerState.week}</div><h2>Weekly coaching schedule</h2><p class="muted">Upcoming opponent: <b style="color:#f0c49c">${forgeOpponentNameForWeek(careerState.week)}</b> · Current day: <b style="color:#f0c49c">${active.full}</b>. Complete the activities that prepare the team for Sunday.</p><div class="career-days">${days}</div><div class="career-subtitle">${active.full.toUpperCase()} · ${active.focus.toUpperCase()}</div>${tasks}<div class="career-task"><div><b>Daily progress</b><small>${currentDone} of ${active.tasks.length} responsibilities completed.</small></div><span class="career-status ${allDone?'done':''}">${allDone?'READY':'IN PROGRESS'}</span></div><div class="actions"><button class="btn secondary" data-close>BACK TO FACILITY</button><button class="btn secondary" id="openLeagueOffice">LEAGUE OFFICE</button><button class="btn secondary" id="openTrophyCase">TROPHY CASE</button><button class="btn" id="advanceCareerDay">${careerState.dayIndex===6?'START NEXT WEEK':'ADVANCE DAY'}</button></div>`);
  modalContent.querySelectorAll('.open-career-task').forEach(b=>b.addEventListener('click',()=>{const type=b.dataset.type;closePanel();launchCareerActivity(type);}));
+ $('openLeagueOffice').addEventListener('click',()=>leaguePanel('schedule'));$('openTrophyCase').addEventListener('click',trophyCasePanel);
  modalContent.querySelector('#advanceCareerDay').addEventListener('click',()=>{
    const pending=active.tasks.filter(t=>!isTaskDone(t[0]));
    if(pending.length&&!window.confirm(`You still have ${pending.length} unfinished responsibility/responsibilities today. Advance anyway?`))return;
    if(careerState.dayIndex<6){careerState.dayIndex++;}
-   else{careerState.week++;careerState.dayIndex=0;careerState.prepBonus={run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0};careerState.filmNotes=[];careerState.gameReady=false;}
+   else{if(leagueState.phase==='regular'&&careerState.week<=17&&!leagueState.completedWeeks[careerState.week]){simulateLeagueWeek(careerState.week);toast(`Week ${careerState.week} was simulated because no game result was recorded.`);}if(careerState.week===17&&leagueState.phase==='regular')finalizeRegularSeason();careerState.week++;careerState.dayIndex=0;careerState.prepBonus={run:0,pass:0,protection:0,coverage:0,tackling:0,situational:0};careerState.filmNotes=[];careerState.gameReady=false;}
    saveCareerState();updateCareerObjective();toast(`Advanced to ${weeklyAgenda[careerState.dayIndex].full}, Week ${careerState.week}.`);weekSchedulePanel();
  });
  closeButton();
@@ -974,12 +1270,12 @@ function weekSchedulePanel(){
 
 function filmStudyPanel(){
  const reports=[
-  ['early-downs','Early-down tendencies','The Riveters lean on inside zone and duo on early downs. Their play-action calls usually follow successful runs.','Adds a small run-fit and play-action scouting edge.'],
+  ['early-downs','Early-down tendencies','${forgeOpponentNameForWeek(careerState.week)} leans on inside zone and duo on early downs. Their play-action calls usually follow successful runs.','Adds a small run-fit and play-action scouting edge.'],
   ['pass-game','Passing concepts','Their offense uses quick outs, shallow crossers, and occasional deep play-action shots. Watch the tight end on third down.','Adds a small coverage-recognition edge.'],
-  ['defense-front','Defensive front and pressure','The Riveters mix a four-man front with occasional edge pressure. Their linebackers trigger downhill when they read run action.','Adds a small protection and route-timing edge.'],
+  ['defense-front','Defensive front and pressure','${forgeOpponentNameForWeek(careerState.week)} mixes a four-man front with occasional edge pressure. Their linebackers trigger downhill when they read run action.','Adds a small protection and route-timing edge.'],
   ['red-zone','Red-zone tendencies','Inside the 20, the Riveters tighten their coverage and bring an extra defender closer to the line.','Adds a small situational-football edge.']
  ];
- openPanel(`<div class="eyebrow">FOOTBALL OPERATIONS · OPPONENT SCOUTING</div><h2>Iron City Riveters film study</h2><p class="muted">Choose a cut-up to study. These are the fictional opponent tendencies for this prototype. Your scouting notes carry into the weekly game plan.</p>${reports.map(([id,title,desc,bonus])=>`<div class="film-card"><b>${title}</b><p>${desc}</p><small class="muted">${bonus}</small><div class="actions"><button class="btn ${careerState.filmNotes.includes(id)?'secondary':''} study-report" data-report="${id}">${careerState.filmNotes.includes(id)?'REVIEW AGAIN':'STUDY CUT-UP'}</button></div></div>`).join('')}<div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
+ openPanel(`<div class="eyebrow">FOOTBALL OPERATIONS · OPPONENT SCOUTING</div><h2>${forgeOpponentNameForWeek(careerState.week)} film study</h2><p class="muted">Choose a cut-up to study. These are the fictional opponent tendencies for this prototype. Your scouting notes carry into the weekly game plan.</p>${reports.map(([id,title,desc,bonus])=>`<div class="film-card"><b>${title}</b><p>${desc}</p><small class="muted">${bonus}</small><div class="actions"><button class="btn ${careerState.filmNotes.includes(id)?'secondary':''} study-report" data-report="${id}">${careerState.filmNotes.includes(id)?'REVIEW AGAIN':'STUDY CUT-UP'}</button></div></div>`).join('')}<div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);
  modalContent.querySelectorAll('.study-report').forEach(b=>b.addEventListener('click',()=>{
   const id=b.dataset.report;if(!careerState.filmNotes.includes(id))careerState.filmNotes.push(id);
   if(id==='early-downs')careerState.prepBonus.run=Math.max(careerState.prepBonus.run,.35);
@@ -1008,7 +1304,7 @@ function gamePrepPanel(){
   ['Walkthrough completed',isTaskDone('walkthrough',5)]
  ];
  const ready=checks.filter(c=>c[1]).length,percent=Math.round(ready/checks.length*100);
- openPanel(`<div class="eyebrow">SUNDAY · GAME-DAY OPERATIONS</div><h2>Final game-day readiness</h2><p class="muted">Review the week's preparation before the team heads into the matchup with the Iron City Riveters.</p><div class="career-subtitle">TEAM READINESS · ${percent}%</div><div class="readiness"><span style="width:${percent}%"></span></div>${checks.map(([label,done])=>`<div class="career-task"><b>${label}</b><span class="career-status ${done?'done':''}">${done?'COMPLETE':'NOT COMPLETE'}</span></div>`).join('')}<p class="muted">Final readiness is a summary of the preparation you've completed. This prototype does not yet simulate a full NFL season game.</p><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="finalizeGameWeek">${careerState.gameReady?'GAME WEEK READY':'FINALIZE GAME PREPARATION'}</button></div>`);
+ openPanel(`<div class="eyebrow">SUNDAY · GAME-DAY OPERATIONS</div><h2>Final game-day readiness</h2><p class="muted">Review the week's preparation before the team heads into the matchup with ${forgeOpponentNameForWeek(careerState.week)}.</p><div class="career-subtitle">TEAM READINESS · ${percent}%</div><div class="readiness"><span style="width:${percent}%"></span></div>${checks.map(([label,done])=>`<div class="career-task"><b>${label}</b><span class="career-status ${done?'done':''}">${done?'COMPLETE':'NOT COMPLETE'}</span></div>`).join('')}<p class="muted">Final readiness is a summary of the preparation you've completed. This prototype does not yet simulate a full NFL season game.</p><div class="actions"><button class="btn secondary" data-close>CLOSE</button><button class="btn" id="finalizeGameWeek">${careerState.gameReady?'GAME WEEK READY':'FINALIZE GAME PREPARATION'}</button></div>`);
  modalContent.querySelector('#finalizeGameWeek').addEventListener('click',()=>{careerState.gameReady=true;markCareerTaskDone('gameprep');saveCareerState();closePanel();toast(`Game week finalized · ${percent}% preparation completed.`);});closeButton();
 }
 
@@ -1029,9 +1325,21 @@ function resetGameTeamsForRosterChange(){
  scrim.teams={forge:{offense:[],defense:[],all:[]},riveters:{offense:[],defense:[],all:[]}};
  if(scrim.ball){scene.remove(scrim.ball);scrim.ball=null;}
 }
+function generatedOpponentRoster(teamId){
+ const team=leagueTeamById(teamId)||leagueTeamById('icr'),base=teamRosters.riveters;
+ const first=['Cameron','Darius','Jordan','Ethan','Micah','Andre','Trevon','Malik','Noah','Rylan','Isaiah','Devin','Mason','Jalen','Kendrick','Tariq','Jaylen','Marcus','Avery','Caleb','Landon','Xavier'];
+ const last=['Bennett','Carter','Holloway','Maddox','Reed','Wallace','Brooks','Hayes','Porter','Woods','Sullivan','Grant','Fields','Monroe','Dawson','Foster','Cole','Turner','Bishop','Parker','James','Stone'];
+ const offset=leagueTeams.findIndex(t=>t.id===team.id),ratingShift=team.rating-82;
+ const make=(unit)=>base[unit].map((r,i)=>[`${first[(i*3+offset*2+(unit==='defense'?7:0))%first.length]} ${last[(i*5+offset*3+(unit==='defense'?11:0))%last.length]}`,r[1],r[2],THREE.MathUtils.clamp(r[3]+ratingShift,68,96),r[4],r[5],r[6]]);
+ return {offense:make('offense'),defense:make('defense')};
+}
 function buildGameTeams(){
- if(scrim.teams.forge.all.length)return;
- const defs=[['forge',teamRosters.forge,0x28618e],['riveters',teamRosters.riveters,0xb84850]];
+ const activeOpponent=pendingSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home):leagueTeamById('icr');
+ const opponentId=activeOpponent?.id||'icr';
+ if(scrim.teams.forge.all.length&&scrim.builtOpponentId===opponentId)return;
+ if(scrim.teams.forge.all.length)resetGameTeamsForRosterChange();
+ const opponentRoster=opponentId==='icr'&& !pendingSeasonGame?teamRosters.riveters:generatedOpponentRoster(opponentId);
+ const defs=[['forge',teamRosters.forge,0x28618e],['riveters',opponentRoster,activeOpponent?.color||0xb84850]];
  for(const [team,groups,color] of defs){
   const makeUnit=(unit)=>groups[unit].map((r,i)=>{
    const [name,number,role,rating,skin,hair,hairStyle]=r;
@@ -1046,7 +1354,7 @@ function buildGameTeams(){
  const football=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),mat(0x754326,.52));football.scale.set(.76,.76,1.32);ballGroup.add(football);
  const laceMat=mat(0xe8ddca,.8);
  for(let i=-1;i<=1;i++){const lace=new THREE.Mesh(new THREE.BoxGeometry(.07,.018,.018),laceMat);lace.position.set(0,.16,i*.075);ballGroup.add(lace);}
- ballGroup.visible=false;scene.add(ballGroup);scrim.ball=ballGroup;
+ ballGroup.visible=false;scene.add(ballGroup);scrim.ball=ballGroup;scrim.builtOpponentId=opponentId;
 }
 const OFF_POS={
  LT:[-3.1,0],LG:[-1.55,0],C:[0,0],RG:[1.55,0],RT:[3.1,0],TE:[5.1,0],WRL:[-18.2,.25],WRR:[18.2,.25],WR3:[13.2,-.15],QB:[0,3.5],RB:[-2.5,5.4]
@@ -1445,8 +1753,9 @@ function updateScrimmage(t){
 }
 
 function updateGameLabels(){
- const offName=scrim.offense==='forge'?'MILWAUKEE FORGE':'IRON CITY RIVETERS';
- $('forgeScore').textContent=`MIL ${scrim.score.forge}`;$('rivetScore').textContent=`ICR ${scrim.score.riveters}`;
+ const forgeTeam=leagueTeamById('forge'),oppTeam=leagueTeamById(scrim.opponentTeamId||'icr')||leagueTeamById('icr');
+ const offName=scrim.offense==='forge'?`${forgeTeam.city} ${forgeTeam.name}`:`${oppTeam.city} ${oppTeam.name}`;
+ $('forgeScore').textContent=`${forgeTeam.abbr} ${scrim.score.forge}`;$('rivetScore').textContent=`${oppTeam.abbr} ${scrim.score.riveters}`;
  $('possessionLabel').textContent=offName+' BALL';
  $('downLabel').textContent=`${scrim.down}${scrim.down===1?'ST':scrim.down===2?'ND':scrim.down===3?'RD':'TH'} & ${scrim.toGo}`;
  const progress=scrim.offense==='forge'?((-34-scrim.lineZ)/.85):((scrim.lineZ+119)/.85);
@@ -1476,8 +1785,9 @@ function finishPlay(){
      touchdown=scrim.direction===-1?rawSpot<=-119:rawSpot>=-34;
      scrim.lineZ=THREE.MathUtils.clamp(rawSpot,-118.6,-34.4);
      if(touchdown){
-       scrim.score[scrim.offense]+=6;
-       $('gameStatus').textContent=`TOUCHDOWN · ${scrim.offense==='forge'?'MILWAUKEE FORGE':'IRON CITY RIVETERS'} · 6 POINTS`;
+       scrim.score[scrim.offense]+=scrim.isSeasonGame?7:6;
+       const scoringTeam=scrim.offense==='forge'?leagueTeamById('forge'):leagueTeamById(scrim.opponentTeamId||'icr');
+       $('gameStatus').textContent=`TOUCHDOWN · ${scoringTeam.city} ${scoringTeam.name} · ${scrim.isSeasonGame?'7 POINTS INCLUDING PAT':'6 POINTS'}`;
        changePossession=true;
      }else if(result.gain>=oldToGo){
        firstDown=true;scrim.down=1;scrim.toGo=Math.min(10,yardsToGoal(scrim.lineZ,scrim.direction));
@@ -1504,36 +1814,52 @@ function finishPlay(){
    chosenPlay=scrim.offense==='forge'?'Inside Zone':'Cover 3';
  }
  // Advance a realistic amount of game time for the snap, route, and dead-ball reset.
- const elapsed=Math.round(6+scrim.playDuration*1.7+Math.random()*5);
+ const elapsed=Math.round((scrim.isSeasonGame?20:6)+scrim.playDuration*(scrim.isSeasonGame?2.0:1.7)+Math.random()*(scrim.isSeasonGame?10:5));
  scrim.clock=Math.max(0,scrim.clock-elapsed);
- if(scrim.clock<=0&&scrim.quarter<4){scrim.quarter++;scrim.clock=900;$('gameStatus').textContent+=' · END OF QUARTER';}
- else if(scrim.clock<=0&&scrim.quarter===4){$('gameStatus').textContent+=' · END OF SCRIMMAGE PERIOD';}
+ if(scrim.clock<=0&&scrim.quarter<4){scrim.quarter++;scrim.clock=scrim.isSeasonGame?300:900;$('gameStatus').textContent+=' · END OF QUARTER';}
+ else if(scrim.clock<=0&&scrim.quarter===4){$('gameStatus').textContent+=' · FINAL WHISTLE';}
  scrim.lineZ=THREE.MathUtils.clamp(scrim.lineZ,-118.6,-34.4);
  scrim.outcome=null;scrim.carrier=null;scrim.throwTarget=null;scrim.interceptor=null;scrim.activeDefenseCall=null;
  $('nextGamePlay').style.display='inline-block';$('snapGamePlay').style.display='none';
  $('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';
  updateGameLabels();
+ if(scrim.isSeasonGame&&scrim.quarter===4&&scrim.clock<=0)finishSeasonGame();
 }
 
+function finishSeasonGame(){
+ if(!scrim.isSeasonGame||scrim.gameOver||!activeSeasonFixture)return;
+ scrim.gameOver=true;
+ const forgeScore=scrim.score.forge,opponentScore=scrim.score.riveters;
+ simulateLeagueWeek(careerState.week,{forge:forgeScore,opponent:opponentScore});
+ const opponent=leagueTeamById(activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home);
+ const result=forgeScore>opponentScore?'WIN':forgeScore<opponentScore?'LOSS':'TIE';
+ markCareerTaskDone('gameprep');careerState.gameReady=true;saveCareerState();
+ $('gameStatus').textContent=`FINAL · MILWAUKEE FORGE ${forgeScore} – ${opponent.city.toUpperCase()} ${opponentScore} · ${result}`;
+ $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('openGameSheet').style.display='none';$('exitScrimmage').textContent='RETURN TO FACILITY';
+ updateGameLabels();toast(`WEEK ${careerState.week} FINAL · ${result}`);
+}
 function nextScrimmagePlay(){
- if(!scrim.active||scrim.running)return;
+ if(!scrim.active||scrim.running||scrim.gameOver)return;
  if(scrim.offense==='forge'){scrim.activeDefenseCall=chooseCpuDefenseCall();}else{scrim.activeDefenseCall=chosenPlay;}
  setFormation();$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';$('nextGamePlay').style.display='none';$('snapGamePlay').style.display='inline-block';$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;updateGameLabels();
 }
 function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet();return;}openHeldSheet(scrim.offense!=='forge');}
 function startScrimmage(){
- buildGameTeams();scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
- scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
- closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
+ scrim.isSeasonGame=!!pendingSeasonGame;scrim.gameOver=false;
+ if(scrim.isSeasonGame&&activeSeasonFixture){scrim.opponentTeamId=activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home;}else{scrim.opponentTeamId='icr';}
+ buildGameTeams();pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
+ scrim.active=true;scrim.running=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.isSeasonGame?300:900;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.activeDefenseCall=chooseCpuDefenseCall();
+ closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent='SIDELINE · TEAM PERIOD';
  camera.position.set(25.8,8.7,scrim.lineZ-scrim.direction*5.2);camera.lookAt(0,1.1,scrim.lineZ+scrim.direction*3.8);camera.fov=57;camera.updateProjectionMatrix();
- setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent='Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
+ setFormation();gameHUD.style.display='block';$('openGameSheet').textContent='HOLD OFFENSIVE PLAY SHEET';updateGameLabels();$('gameStatus').textContent=scrim.isSeasonGame?`WEEK ${careerState.week} · MILWAUKEE FORGE vs ${forgeOpponentNameForWeek(careerState.week)} · Choose a play, then snap the ball.`:'Milwaukee Forge offense. Choose a play sheet call, then snap the ball.';$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';
 }
 function exitScrimmage(){
- if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
+ if(!scrim.active)return;scrim.active=false;scrim.running=false;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
- scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;toast('Returned to the practice field.');
+ scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;$('openGameSheet').style.display='inline-block';$('exitScrimmage').textContent='EXIT SCRIMMAGE';scrim.isSeasonGame=false;scrim.gameOver=false;activeSeasonFixture=null;toast('Returned to the practice field.');
 }
 $('careerHubButton').addEventListener('click',weekSchedulePanel);
+$('leagueHubButton').addEventListener('click',()=>leaguePanel('schedule'));
 $('openGameSheet').addEventListener('click',openGamePlaybook);
 $('snapGamePlay').addEventListener('click',snapPlay);
 $('nextGamePlay').addEventListener('click',nextScrimmagePlay);
