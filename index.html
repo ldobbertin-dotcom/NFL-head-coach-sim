@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V32</title>
+<title>NFL HEAD COACH — Milwaukee Forge V33</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -157,7 +157,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V32</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V33</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -716,10 +716,10 @@ function jerseyNumberTexture(number){
   ctx.fillStyle='#fffaf0';ctx.fillText(String(number),128,130);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
-// V32 IMPORTED CHARACTER CLOTHING ------------------------------------------------
+// V33 IMPORTED CHARACTER CLOTHING ------------------------------------------------
 // The original V31 clothing accessories were separate shells sitting over the
 // already-clothed GLB body. They intersected the source mesh and looked like
-// pieces were phasing through the character. V32 colors the existing skinned
+// pieces were phasing through the character. V33 colors the existing skinned
 // surface itself by bone influence, so uniforms follow the body without overlap.
 let importedHumanTemplate = null;
 let importedHumanClips = [];
@@ -805,7 +805,7 @@ function addPlayerFootballGear(rig,bones,cfg){
   const helmet=makeImportedMat(color,.36,.13);
   const mask=makeImportedMat(0xc6d0d8,.34,.52);
   const helmetShell=new THREE.Mesh(new THREE.SphereGeometry(.135,28,20,0,Math.PI*2,0,Math.PI*.72),helmet);
-  helmetShell.name='V32HelmetShell';
+  helmetShell.name='V33HelmetShell';
   helmetShell.position.set(0,.045,.012);
   helmetShell.scale.set(1.10,1.02,1.18);
   helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
@@ -819,14 +819,23 @@ function addPlayerFootballGear(rig,bones,cfg){
 function addCoachGear(rig,bones,cfg){
   // The skinned upper-body surface is the quarter-zip color. No oversized
   // jacket shell is added, preventing it from clipping through the base shirt.
+  // V33: the old full torus was rotated into a horizontal ring through the skull.
+  // Use a half-arc in the head's upright XY plane, from ear to ear over the crown.
   const headset=makeImportedMat(0x151d25,.43,.13);
-  const band=new THREE.Mesh(new THREE.TorusGeometry(.125,.010,7,24),headset);
-  band.rotation.x=Math.PI/2;band.position.set(0,.035,.005);bones.head.add(band);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.155,.012,8,28,Math.PI),headset);
+  band.position.set(0,.045,.008);
+  band.castShadow=true;band.receiveShadow=true;bones.head.add(band);
   for(const side of [-1,1]){
-    const cup=new THREE.Mesh(new THREE.SphereGeometry(.035,14,10),headset);
-    cup.scale.set(.62,1.15,.78);cup.position.set(side*.115,-.018,.012);bones.head.add(cup);
+    const cup=new THREE.Mesh(new THREE.BoxGeometry(.048,.105,.075),headset);
+    cup.position.set(side*.148,-.045,.008);
+    cup.castShadow=true;cup.receiveShadow=true;bones.head.add(cup);
+    const pad=new THREE.Mesh(new THREE.BoxGeometry(.012,.072,.052),makeImportedMat(0x303b45,.8,.02));
+    pad.position.set(side*.174,-.045,.008);bones.head.add(pad);
   }
-  localRod(bones.head,[.12,-.035,-.02],[.075,-.105,-.105],.006,headset);
+  // Boom mic sits just off the left ear and angles toward the mouth, in front of the face.
+  localRod(bones.head,[-.17,-.055,-.015],[-.135,-.105,-.115],.006,headset);
+  const micTip=new THREE.Mesh(new THREE.SphereGeometry(.009,10,8),headset);
+  micTip.position.set(-.135,-.105,-.115);bones.head.add(micTip);
 }
 function applyImportedHumanModel(model){
   if(!importedHumanTemplate||!cloneSkinnedScene||model.importedRig)return false;
@@ -860,7 +869,7 @@ function applyImportedHumanModel(model){
         else if(obj.material){obj.material=Array.isArray(obj.material)?obj.material.map(m=>m.clone()):obj.material.clone();}
       }
     });
-    if(!uniformMeshes)console.warn('V32 did not find a skinned body mesh for uniform surface coloring:',model.name);
+    if(!uniformMeshes)console.warn('V33 did not find a skinned body mesh for uniform surface coloring:',model.name);
     const restBones=[];
     rig.traverse(obj=>{if(obj.isBone)restBones.push({bone:obj,position:obj.position.clone(),quaternion:obj.quaternion.clone(),scale:obj.scale.clone()});});
     for(const child of [...model.group.children])model.group.remove(child);
@@ -918,15 +927,15 @@ async function loadImportedHumanModel(){
     for(const character of characterAnimations)if(applyImportedHumanModel(character))upgraded++;
     importedHumanStatus='loaded';
     setCharacterAssetStatus(`ANIMATED HUMAN MODELS READY · ${upgraded} CHARACTERS UPGRADED · ${importedHumanClips.length} MOTION CLIPS FOUND`,true);
-    console.info(`V32 animated human models applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
+    console.info(`V33 animated human models applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
     window.dispatchEvent(new CustomEvent('nfl:character-models-ready',{detail:{upgraded,clips:importedHumanClips.length}}));
   }catch(error){
     importedHumanStatus='fallback';
     setCharacterAssetStatus('PLAYER MODEL NOT FOUND · UPLOAD mint-player.glb BESIDE index.html · USING PROCEDURAL FALLBACK');
-    console.warn('V32 character model load failed; keeping procedural characters.',error);
+    console.warn('V33 character model load failed; keeping procedural characters.',error);
   }
 }
-// END V32 IMPORTED CHARACTER CLOTHING -------------------------------------------
+// END V33 IMPORTED CHARACTER CLOTHING -------------------------------------------
 
 
 function makeCharacter(config){
@@ -997,9 +1006,9 @@ function makeCharacter(config){
     else if(config.hairStyle==='fade')for(const side of [-1,1])localSphere(headGroup,.11,hair,side*.2,.035,0,.5,.75,.85);
     else if(config.hairStyle==='curly')for(let i=0;i<10;i++){const a=i*Math.PI*2/10;localSphere(headGroup,.065,hair,Math.cos(a)*.17,.15,Math.sin(a)*.17,.95,.9,.95);}
     // Headset cups, top band and boom mic.
-    const band=new THREE.Mesh(new THREE.TorusGeometry(.267,.026,7,24,Math.PI),M.black);band.rotation.x=Math.PI/2;band.position.y=.045;headGroup.add(band);
-    for(const side of [-1,1])localSphere(headGroup,.065,M.black,side*.245,-.005,0,1,.92,.8);
-    const mic=localCapsule(headGroup,.018,.18,M.black,.23,-.11,-.19);mic.rotation.z=-.82;
+    const band=new THREE.Mesh(new THREE.TorusGeometry(.267,.026,8,28,Math.PI),M.black);band.position.set(0,.045,.008);headGroup.add(band);
+    for(const side of [-1,1])localBox(headGroup,.075,.12,.09,M.black,side*.245,-.035,.008,{castShadow:true});
+    const mic=localCapsule(headGroup,.012,.15,M.black,-.245,-.085,-.115);mic.rotation.z=.62;
   }else{
     // Two-piece helmet shell, crown stripe, ear pads and a multi-bar metal facemask.
     const helmet=mat(teamColor,.32,.16),mask=mat(0xc4cbd0,.34,.58),helmetDark=mat(0x1d2a37,.42,.2);
@@ -2938,7 +2947,7 @@ function updateInteraction(){
 function animateCharacters(t,dt=0.016){
  for(const c of characterAnimations){
   if(!c.group.visible)continue;
-  // V32 uses the imported GLB skeleton with non-intersecting surface uniforms and locomotion clips.
+  // V33 uses the imported GLB skeleton with non-intersecting surface uniforms and locomotion clips.
   // Football-specific actions (blocking, catching, throwing, kicking, falling) retain
   // the existing tailored poses until sport-specific motion-capture clips are added.
   if(c.importedRig&&c.mixer){
