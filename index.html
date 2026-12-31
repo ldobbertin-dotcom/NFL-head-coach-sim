@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V35</title>
+<title>NFL HEAD COACH — Milwaukee Forge V36</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -120,6 +120,7 @@
 #gameScore .teams{font-size:20px;letter-spacing:1.2px}
 #gameMeta{font-size:9px;letter-spacing:1.8px;color:#e8c69f;margin-top:7px;font-weight:900}
 #playClock{position:absolute;right:-100px;top:6px;min-width:82px;padding:10px 8px;border-radius:6px;background:rgba(13,29,45,.94);border:1px solid rgba(244,207,165,.5);font-size:9px;letter-spacing:1px;font-weight:900;color:#f7dfc2}
+#skipPregame{position:fixed;top:18px;right:20px;z-index:85;pointer-events:auto;padding:11px 16px;letter-spacing:1.2px;font-size:10px;font-weight:900;box-shadow:0 8px 24px #0008}
 #gameCinematic{display:none;position:fixed;inset:0;z-index:60;align-items:center;justify-content:center;padding:20px;background:linear-gradient(120deg,rgba(7,17,29,.88),rgba(17,39,59,.72)),radial-gradient(ellipse at 50% 25%,rgba(194,126,76,.32),transparent 54%);backdrop-filter:blur(7px)}
 #gameCinematic.visible{display:flex;animation:cineFade .35s ease-out}
 .cine-card{width:min(760px,calc(100vw - 28px));padding:clamp(22px,4vw,42px);text-align:center;border:1px solid rgba(241,196,150,.58);border-radius:12px;background:linear-gradient(145deg,rgba(43,72,98,.97),rgba(14,30,46,.98));box-shadow:0 30px 90px #000b;position:relative;overflow:hidden}
@@ -157,7 +158,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V35</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V36</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -273,6 +274,7 @@
     <div class="cine-actions"><button id="cineCancel" class="btn secondary">BACK</button><button id="cineAction" class="btn">CONTINUE</button></div>
   </div>
 </div>
+<button id="skipPregame" class="btn secondary" type="button" style="display:none">SKIP PRESENTATION</button>
 
 <script type="module">
 // Try several pinned Three.js module hosts with a timeout for each source.
@@ -1759,9 +1761,11 @@ function beginTeamRunout(){
   });
  }
  pregameSequence={stage:'teamRunout',elapsed:0,duration:4.4,entries};
+ setPregameSkipMode('runout');
  $('gameStatus').textContent='THE STARTING LINEUPS ARE RUNNING ONTO THE FIELD';
 }
 function finishTeamRunout(){
+ setPregameSkipMode('');
  const all=scrim.teams.forge.all.concat(scrim.teams.riveters.all);
  all.forEach(p=>{p.model.group.visible=false;p.model.gameRunning=false;p.model.action='idle';});
  pregameSequence=null;
@@ -1770,6 +1774,7 @@ function finishTeamRunout(){
 }
 
 function beginCaptainWalk(){
+ setPregameSkipMode('coin');
  const [forgeCaptain,visitorCaptain]=getCoinTossCaptains();if(!forgeCaptain||!visitorCaptain){toast('Unable to assemble the captains for the coin toss.');return;}
  const props=ensureCoinTossProps();props.root.visible=true;props.coin.visible=false;
  // Clear the field for the ceremony, then stage two actual roster models at opposite sidelines.
@@ -1806,13 +1811,14 @@ function showCoinTossResult(){
  }
 }
 function beginCaptainWalkBack(){
- if(!pregameSequence)return;closeGameCinematic();pregameSequence.stage='captainsWalkBack';pregameSequence.elapsed=0;pregameSequence.duration=3.0;
+ if(!pregameSequence)return;setPregameSkipMode('coin');closeGameCinematic();pregameSequence.stage='captainsWalkBack';pregameSequence.elapsed=0;pregameSequence.duration=3.0;
  const side=scrim.cameraSide||1;
  for(const c of pregameSequence.captains){c.fromX=c.player.model.group.position.x;c.targetX=c.startX;}
  for(const c of pregameSequence.captains){c.player.model.gameRunning=true;c.player.model.action='route';}
  $('gameStatus').textContent='THE CAPTAINS RETURN TO THEIR SIDELINES';
 }
 function beginOpeningKickoff(){
+ setPregameSkipMode('');
  pregameSequence.props.ref.visible=false;pregameSequence.props.coin.visible=false;
  const receiver=scrim.firstHalfReceiver||'forge',kicking=receiver==='forge'?'riveters':'forge';
  const kicker=scrim.teams[kicking].offense.find(p=>p.role==='RB')||scrim.teams[kicking].offense[0];
@@ -1845,6 +1851,7 @@ function beginOpeningKickoff(){
 }
 
 function finishOpeningKickoff(){
+ setPregameSkipMode('');
  const receiver=pregameSequence.receiver;pregameSequence.props.root.visible=false;
  for(const p of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){p.model.group.visible=false;p.model.gameRunning=false;p.model.action='idle';}
  scrim.offense=receiver;scrim.direction=receiver==='forge'?-1:1;scrim.lineZ=own25Spot(receiver);scrim.down=1;scrim.toGo=10;scrim.playClock=40;scrim.firstHalfReceiver=receiver;scrim.secondHalfReceiver=receiver==='forge'?'riveters':'forge';chosenPlay=receiver==='forge'?'Inside Zone':'Cover 3';scrim.activeDefenseCall=chooseCpuDefenseCall();setFormation();updateGameLabels();
@@ -1858,14 +1865,21 @@ function updatePregameSequence(dt){
  if(s.stage==='teamRunout'){
   s.elapsed+=dt;const raw=clamp(s.elapsed/s.duration,0,1),p=raw*raw*(3-2*raw);
   for(const e of s.entries){
-   e.player.model.group.position.x=mix(e.start.x,e.target.x,p);
-   e.player.model.group.position.z=mix(e.start.z,e.target.z,p);
-   e.player.model.gameRunning=raw<.98;e.player.model.action=raw<.98?'route':'idle';
+   const model=e.player.model,oldX=model.group.position.x,oldZ=model.group.position.z;
+   const nextX=mix(e.start.x,e.target.x,p),nextZ=mix(e.start.z,e.target.z,p);
+   model.group.position.x=nextX;model.group.position.z=nextZ;
+   faceCharacterAlongMovement(model,nextX-oldX,nextZ-oldZ,.52);
+   model.gameRunning=raw<.98;model.action=raw<.98?'route':'idle';
   }
   if(raw>=1)finishTeamRunout();
  }else if(s.stage==='captainsWalkIn'||s.stage==='captainsWalkBack'){
   s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);
-  for(const c of s.captains){const from=c.fromX??c.startX;const x=from+(c.targetX-from)*p;c.player.model.group.position.x=x;c.player.model.group.position.z=-76.5;}
+  for(const c of s.captains){
+   const model=c.player.model,oldX=model.group.position.x,oldZ=model.group.position.z;
+   const from=c.fromX??c.startX,x=from+(c.targetX-from)*p;
+   model.group.position.x=x;model.group.position.z=-76.5;
+   faceCharacterAlongMovement(model,x-oldX,-76.5-oldZ,.58);
+  }
   if(p>=1){for(const c of s.captains){c.player.model.gameRunning=false;c.player.model.action='idle';}
    if(s.stage==='captainsWalkIn'){s.stage='awaitCall';s.props.ref.visible=true;showCoinCallPanel();}
    else{s.props.ref.visible=false;s.props.coin.visible=false;for(const c of s.captains)c.player.model.group.visible=false;beginOpeningKickoff();}
@@ -1883,35 +1897,39 @@ function updatePregameSequence(dt){
   s.kickCoverage.forEach((pl,i)=>{
    const st=pl.kickStart||{x:pl.model.group.position.x,z:s.kickZ};
    const targetZ=s.returnZ-s.kickDir*(7+(i%3)*1.4);
-   pl.model.group.position.x=mix(st.x,st.x*.72,p*.72);
-   pl.model.group.position.z=mix(st.z,targetZ,p*.82);
+   const oldX=pl.model.group.position.x,oldZ=pl.model.group.position.z;
+   const nextX=mix(st.x,st.x*.72,p*.72),nextZ=mix(st.z,targetZ,p*.82);
+   pl.model.group.position.x=nextX;pl.model.group.position.z=nextZ;
+   faceCharacterAlongMovement(pl.model,nextX-oldX,nextZ-oldZ,.42);
    pl.model.gameRunning=true;pl.model.action='rush';
   });
   s.returnBlockers.forEach((pl,i)=>{
    const st=pl.kickStart||{x:pl.model.group.position.x,z:s.returnZ};
-   pl.model.group.position.x=st.x+Math.sin(p*Math.PI+i*.7)*.35;
-   pl.model.group.position.z=st.z;
+   const oldX=pl.model.group.position.x,oldZ=pl.model.group.position.z;
+   const nextX=st.x+Math.sin(p*Math.PI+i*.7)*.35,nextZ=st.z;
+   pl.model.group.position.x=nextX;pl.model.group.position.z=nextZ;
+   faceCharacterAlongMovement(pl.model,nextX-oldX,nextZ-oldZ,.35);
    pl.model.gameRunning=true;pl.model.action='block';
   });
   if(p>=1){s.stage='kickReturn';s.elapsed=0;s.duration=2.6;s.returner.model.gameRunning=true;s.returner.model.action='catch';}
  }else if(s.stage==='kickReturn'){
   s.elapsed+=dt;const p=clamp(s.elapsed/s.duration,0,1);s.returner.model.action=p<.12?'catch':'carry';
   const z=s.returnZ+(s.targetZ-s.returnZ)*p;
-  s.returner.model.group.position.set(Math.sin(p*Math.PI*2)*1.2,0,z);
-  scrim.ball.position.set(s.returner.model.group.position.x+.22,.96,z-.14*s.returnDir);
+  const returner=s.returner.model,returnerOldX=returner.group.position.x,returnerOldZ=returner.group.position.z;
+  const returnerX=Math.sin(p*Math.PI*2)*1.2;
+  returner.group.position.set(returnerX,0,z);faceCharacterAlongMovement(returner,returnerX-returnerOldX,z-returnerOldZ,.46);
+  scrim.ball.position.set(returner.group.position.x+.22,.96,z-.14*s.returnDir);
   s.kickCoverage.forEach((pl,i)=>{
-   const st=pl.kickStart||{x:pl.model.group.position.x,z:s.kickZ};
-   const lane=(i%2===0?-1:1)*(.8+(i%3)*.5);
-   const current=pl.model.group.position;
-   pl.model.group.position.x=mix(current.x,s.returner.model.group.position.x+lane,.045);
-   pl.model.group.position.z=mix(current.z,s.returner.model.group.position.z+s.returnDir*.75,.055);
-   pl.model.gameRunning=true;pl.model.action='pursuit';
+   const lane=(i%2===0?-1:1)*(.8+(i%3)*.5),m=pl.model,oldX=m.group.position.x,oldZ=m.group.position.z;
+   const nx=mix(oldX,returner.group.position.x+lane,.045),nz=mix(oldZ,returner.group.position.z+s.returnDir*.75,.055);
+   m.group.position.x=nx;m.group.position.z=nz;faceCharacterAlongMovement(m,nx-oldX,nz-oldZ,.4);
+   m.gameRunning=true;m.action='pursuit';
   });
   s.returnBlockers.forEach((pl,i)=>{
-   const lane=(i%2===0?-1:1)*(1.1+(i%3)*.45);
-   pl.model.group.position.x=mix(pl.model.group.position.x,s.returner.model.group.position.x+lane,.035);
-   pl.model.group.position.z=mix(pl.model.group.position.z,s.returner.model.group.position.z+s.returnDir*1.0,.035);
-   pl.model.gameRunning=true;pl.model.action='block';
+   const lane=(i%2===0?-1:1)*(1.1+(i%3)*.45),m=pl.model,oldX=m.group.position.x,oldZ=m.group.position.z;
+   const nx=mix(oldX,returner.group.position.x+lane,.035),nz=mix(oldZ,returner.group.position.z+s.returnDir*1.0,.035);
+   m.group.position.x=nx;m.group.position.z=nz;faceCharacterAlongMovement(m,nx-oldX,nz-oldZ,.36);
+   m.gameRunning=true;m.action='block';
   });
   if(p>=1){s.returner.model.gameRunning=false;s.returner.model.action='idle';finishOpeningKickoff();}
  }
@@ -2120,6 +2138,64 @@ function pathAt(path,p){
  if(p<=path[0][0])return {x:path[0][1],z:path[0][2]};
  for(let i=1;i<path.length;i++)if(p<=path[i][0]){const a=path[i-1],b=path[i],t=(p-a[0])/(b[0]-a[0]);return lerpPoint({x:a[1],z:a[2]},{x:b[1],z:b[2]},t);}
  const last=path[path.length-1];return {x:last[1],z:last[2]};
+}
+function faceCharacterAlongMovement(model,dx,dz,turnRate=.34){
+ if(!model?.group)return;
+ const distanceSq=dx*dx+dz*dz;
+ if(distanceSq<.00008)return;
+ // All player rigs are authored facing local -Z. Rotate the character root
+ // toward the actual direction travelled, not just the original play direction.
+ const targetYaw=Math.atan2(-dx,-dz);
+ const currentYaw=model.group.rotation.y;
+ const delta=Math.atan2(Math.sin(targetYaw-currentYaw),Math.cos(targetYaw-currentYaw));
+ model.group.rotation.y+=delta*Math.min(1,turnRate);
+}
+function setPregameSkipMode(mode){
+ const button=$('skipPregame');if(!button)return;
+ button.dataset.mode=mode||'';
+ button.textContent=mode==='runout'?'SKIP TEAM RUNOUT':mode==='coin'?'SKIP COIN TOSS':'';
+ button.style.display=mode?'inline-flex':'none';
+}
+function skipTeamRunout(){
+ const s=pregameSequence;if(!s||s.stage!=='teamRunout')return;
+ for(const entry of (s.entries||[])){
+  const from=entry.player.model.group.position;
+  const dx=entry.target.x-from.x,dz=entry.target.z-from.z;
+  entry.player.model.group.position.set(entry.target.x,0,entry.target.z);
+  faceCharacterAlongMovement(entry.player.model,dx,dz,1);
+  entry.player.model.gameRunning=false;entry.player.model.action='idle';
+ }
+ finishTeamRunout();
+ toast('Team runout skipped.');
+}
+function skipCoinToss(){
+ const s=pregameSequence;
+ if(!s||!['captainsWalkIn','awaitCall','coinSpin','reveal','captainsWalkBack'].includes(s.stage))return;
+ // A skipped toss is still resolved and saved. If Milwaukee wins, the default
+ // is to defer; if the visitors win, they choose receive/defer automatically.
+ const call=s.call||(Math.random()<.5?'HEADS':'TAILS');
+ const result=s.result||(Math.random()<.5?'HEADS':'TAILS');
+ const winner=call===result?'forge':'riveters';
+ s.call=call;s.result=result;s.winner=winner;
+ let firstReceiver;
+ if(winner==='forge')firstReceiver='riveters';
+ else firstReceiver=Math.random()<.58?'riveters':'forge';
+ setCoinTossPossession(firstReceiver);
+ if(s.props?.root)s.props.root.visible=false;
+ if(s.props?.coin)s.props.coin.visible=false;
+ for(const captain of (s.captains||[])){
+  captain.player.model.gameRunning=false;captain.player.model.action='idle';captain.player.model.group.visible=false;
+ }
+ setPregameSkipMode('');
+ closeGameCinematic();
+ pregameSequence=s;
+ toast(`Coin toss skipped · ${winner==='forge'?'Milwaukee':'The visitors'} won. ${firstReceiver==='forge'?'Milwaukee':'The visitors'} receive.`);
+ beginOpeningKickoff();
+}
+function handlePregameSkip(){
+ const mode=$('skipPregame')?.dataset.mode;
+ if(mode==='runout')skipTeamRunout();
+ else if(mode==='coin')skipCoinToss();
 }
 function setPlan(pl,path,turnTo){pl.plan=path;pl.turnTo=turnTo;pl.isRunning=true;pl.model.gameRunning=true;}
 
@@ -2472,10 +2548,12 @@ function updateScrimmage(t){
     const blend=clamp01((p-.48)/.36)*.9;
     point={x:mix(point.x,jump.x,blend),z:mix(point.z,jump.z-dir*.25,blend)};
   }
-  const model=pl.model,before=pl.plan?pathAt(pl.plan,Math.max(0,p-.018)):point,after=pl.plan?pathAt(pl.plan,Math.min(1,p+.018)):point;
-  const dx=after.x-before.x,dz=after.z-before.z;
+  const model=pl.model,previousX=model.group.position.x,previousZ=model.group.position.z;
+  // The final target can be changed by man coverage, zone drops, pursuit, or
+  // route breaks. Face the resolved movement vector so defenders and receivers
+  // turn with their actual movement instead of keeping their pre-snap heading.
   model.group.position.x=point.x;model.group.position.z=point.z;
-  if(Math.hypot(dx,dz)>.025){const facing=Math.atan2(-dx,-dz);let delta=Math.atan2(Math.sin(facing-model.group.rotation.y),Math.cos(facing-model.group.rotation.y));model.group.rotation.y+=delta*.28;}
+  faceCharacterAlongMovement(model,point.x-previousX,point.z-previousZ,.42);
   if(pl.role==='OL')model.action='block';
   else if(pl.role==='DL')model.action='rush';
   else if(pl.role==='QB')model.action=scrim.outcome.kind==='sack'&&p>.78?'tackle':(!runPlayNames.has(scrim.activeOffenseCall)&&!rpoPlayNames.has(scrim.activeOffenseCall)&&p>.37&&p<.56?'throw':'dropback');
@@ -2694,8 +2772,15 @@ function updateSpecialTeams(dt){
   if(!s.ballEnd)s.ballEnd=end;
   scrim.ball.position.set(start.x+(s.ballEnd.x-start.x)*p,.45+Math.sin(Math.PI*p)*7.6,start.z+(s.ballEnd.z-start.z)*p);
   scrim.ball.rotation.x+=.22;s.kicker.model.action='kick';
-  s.startPositions.forEach((q,i)=>{const lane=(i%2===0?-1:1)*(.8+(i%3)*.34);q.player.model.group.position.x=q.x+(s.ballEnd.x+lane-q.x)*p*.55;q.player.model.group.position.z=q.z+(s.landingZ-s.dir*8-q.z)*p*.60;q.player.model.action='rush';q.player.model.gameRunning=true;});
-  s.returnPositions.forEach((q,i)=>{q.player.model.group.position.x=q.x;q.player.model.group.position.z=q.z+(s.landingZ-s.dir*3-q.z)*p*.15;q.player.model.action='block';q.player.model.gameRunning=true;});
+  s.startPositions.forEach((q,i)=>{
+   const lane=(i%2===0?-1:1)*(.8+(i%3)*.34),m=q.player.model,oldX=m.group.position.x,oldZ=m.group.position.z;
+   const nx=q.x+(s.ballEnd.x+lane-q.x)*p*.55,nz=q.z+(s.landingZ-s.dir*8-q.z)*p*.60;
+   m.group.position.x=nx;m.group.position.z=nz;faceCharacterAlongMovement(m,nx-oldX,nz-oldZ,.4);m.action='rush';m.gameRunning=true;
+  });
+  s.returnPositions.forEach((q,i)=>{
+   const m=q.player.model,oldX=m.group.position.x,oldZ=m.group.position.z,nz=q.z+(s.landingZ-s.dir*3-q.z)*p*.15;
+   m.group.position.x=q.x;m.group.position.z=nz;faceCharacterAlongMovement(m,q.x-oldX,nz-oldZ,.35);m.action='block';m.gameRunning=true;
+  });
   s.returner.model.group.position.set(s.returner.model.group.position.x,0,s.landingZ);s.returner.model.action='catch';
   if(p>=1){scrim.ball.position.set(s.returner.model.group.position.x,.78,s.landingZ);s.returner.model.action='catch';if(s.touchback||s.fairCatch){s.stage='end';s.elapsed=0;s.duration=.35;}else{s.stage='return';s.elapsed=0;s.duration=1.55;s.returnStart={x:s.returner.model.group.position.x,z:s.landingZ};}}
  }else if(s.stage==='kick'){
@@ -2713,10 +2798,19 @@ function updateSpecialTeams(dt){
   const start=s.returnStart,end={x:s.returnSpot===s.landingZ?start.x:start.x+(.8*(s.returnSpot-s.landingZ))*.03,z:s.returnSpot};
   const z=start.z+(end.z-start.z)*p;
   const x=start.x+Math.sin(p*Math.PI*2)*1.25;
-  s.returner.model.group.position.set(x,0,z);s.returner.model.action='carry';s.returner.model.gameRunning=true;
+  const runner=s.returner.model,runnerOldX=runner.group.position.x,runnerOldZ=runner.group.position.z;
+  runner.group.position.set(x,0,z);faceCharacterAlongMovement(runner,x-runnerOldX,z-runnerOldZ,.45);runner.action='carry';runner.gameRunning=true;
   scrim.ball.position.set(x+.18,.98,z-s.dir*.15);
-  s.startPositions.forEach((q,i)=>{const lane=(i%2===0?-1:1)*(.8+(i%3)*.35);q.player.model.group.position.x+=(x+lane-q.player.model.group.position.x)*.055;q.player.model.group.position.z+=(z-s.dir*.65-q.player.model.group.position.z)*.055;q.player.model.action=i%3===0?'tackleApproach':'pursuit';q.player.model.gameRunning=true;});
-  s.returnPositions.forEach(q=>{q.player.model.group.position.x+=(x+Math.sign(q.x-x)*1.2-q.player.model.group.position.x)*.035;q.player.model.group.position.z+=(z-s.dir*1.0-q.player.model.group.position.z)*.035;q.player.model.action='block';q.player.model.gameRunning=true;});
+  s.startPositions.forEach((q,i)=>{
+   const lane=(i%2===0?-1:1)*(.8+(i%3)*.35),m=q.player.model,oldX=m.group.position.x,oldZ=m.group.position.z;
+   const nx=oldX+(x+lane-oldX)*.055,nz=oldZ+(z-s.dir*.65-oldZ)*.055;
+   m.group.position.x=nx;m.group.position.z=nz;faceCharacterAlongMovement(m,nx-oldX,nz-oldZ,.42);m.action=i%3===0?'tackleApproach':'pursuit';m.gameRunning=true;
+  });
+  s.returnPositions.forEach(q=>{
+   const m=q.player.model,oldX=m.group.position.x,oldZ=m.group.position.z;
+   const nx=oldX+(x+Math.sign(q.x-x)*1.2-oldX)*.035,nz=oldZ+(z-s.dir*1.0-oldZ)*.035;
+   m.group.position.x=nx;m.group.position.z=nz;faceCharacterAlongMovement(m,nx-oldX,nz-oldZ,.36);m.action='block';m.gameRunning=true;
+  });
   if(p>=1){s.returner.model.gameRunning=false;s.returner.model.action='fall';s.stage='end';s.elapsed=0;s.duration=.45;}
  }else if(s.stage==='end'&&s.elapsed>=s.duration){finishSpecialTeamsPlay();}
 }
@@ -2856,11 +2950,13 @@ function startScrimmage(){
 
 }
 function exitScrimmage(){
+ setPregameSkipMode('');
  if(!scrim.active)return;if(document.pointerLockElement)document.exitPointerLock();locked=false;pregameSequence=null;if(coinTossProps){coinTossProps.root.visible=false;}scrim.active=false;scrim.running=false;scrim.specialPlay=null;scrim.breakActive=false;gameDayRoot.visible=false;sidelineRoot.visible=false;practiceFenceGroup.visible=true;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';closeGameCinematic();$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
  scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;$('openGameSheet').style.display='inline-block';$('callTimeout').style.display='none';$('exitScrimmage').textContent='EXIT SCRIMMAGE';scrim.isSeasonGame=false;scrim.gameOver=false;activeSeasonFixture=null;toast('Returned to the practice field.');
 }
 $('careerHubButton').addEventListener('click',weekSchedulePanel);
+$('skipPregame').addEventListener('click',handlePregameSkip);
 $('leagueHubButton').addEventListener('click',()=>leaguePanel('schedule'));
 $('openGameSheet').addEventListener('click',openGamePlaybook);
 $('snapGamePlay').addEventListener('click',snapPlay);
