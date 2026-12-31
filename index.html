@@ -446,7 +446,7 @@ for(let i=0;i<3;i++){
   box(1.35,.12,2.1,rackSteel,x,.37,z+.88);
   for(const dx of [-.55,.55])for(const dz of [-.82,.82])box(.10,.43,.10,rackSteel,x+dx,.215,z+.88+dz);
   box(1.4,.30,2.2,M.navyMid,x,.58,z+.88);
-  box(1.50,.12,2.3,cream,x,.79,z+.88);
+  box(1.50,.12,2.3,M.cream,x,.79,z+.88);
   // Plates are stored horizontally on short, visible pegs instead of floating in mid-air.
   for(const side of [-1,1]){
     const peg=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.62,12),chrome);peg.rotation.z=Math.PI/2;peg.position.set(x+side*.95,1.32,z+.1);scene.add(peg);
@@ -468,7 +468,7 @@ for(const [x,col] of [[9.1,0xb84f46],[11.0,0x3d7896],[12.9,0x78964b]])sphere(.42
 // Recovery table has four legs that meet the floor and a padded top.
 box(3.0,.16,1.0,M.navyMid,17.4,.86,-21.5,{block:true});
 for(const dx of [-1.25,1.25])for(const dz of [-.35,.35])box(.12,.78,.12,rackSteel,17.4+dx,.39,-21.5+dz);
-box(3.1,.12,1.05,cream,17.4,1.0,-21.5);
+box(3.1,.12,1.05,M.cream,17.4,1.0,-21.5);
 wallArt('TRAIN HARD · PLAY FAST',21.68,4.2,-14.0,-Math.PI/2,3.2,1.6);
 // Plants and trophy console in the central corridor. The corridor remains wide open.
 function plant(x,z){cylinder(.36,.43,.62,mat(0x4c4035),x,.31,z,16);for(let i=0;i<6;i++)sphere(.25,mat(0x42684d),x+Math.cos(i*1.05)*.24,1.0+(i%3)*.11,z+Math.sin(i*1.05)*.24,.7,1.35,.7);}
