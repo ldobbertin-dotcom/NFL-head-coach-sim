@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V22</title>
+<title>NFL HEAD COACH — Milwaukee Forge V27</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -97,6 +97,7 @@
 #gameControls{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:min(520px,70vw);pointer-events:auto;padding:10px;border-radius:7px}
 #gameControls button{cursor:pointer;pointer-events:auto}
 #gameStatus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:rgba(28,49,69,.84);font-size:11px;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
+#modal .tile{display:flex;flex-direction:column;justify-content:space-between;min-height:155px}#modal button:disabled{opacity:.42;cursor:not-allowed}
 #gamePlayHint{position:absolute;left:16px;bottom:16px;padding:10px 13px;border-radius:6px;font-size:10px;line-height:1.6}
 @media(max-width:700px){#gameScore{min-width:255px;font-size:10px}#gameScore .teams{font-size:14px}#gameControls{max-width:calc(100vw - 20px);right:10px;bottom:10px}#gameStatus{bottom:78px;font-size:10px}#gameSituation{top:78px;left:10px}}
 
@@ -146,10 +147,17 @@
 @media(max-width:700px){#gameScore{min-width:260px}#playClock{position:static;display:inline-block;margin-top:7px}.cine-matchup{gap:7px}.cine-adjustments{grid-template-columns:1fr}.cine-card{max-height:92vh;overflow:auto}}
 
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V22</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V27</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -164,7 +172,7 @@
   <div id="heldClipboard"><div id="heldSheetPaper"></div></div>
   <div class="sheet-help">CLICK A PLAY OR PRESS 1–9 · TAB / E / ESC TO LOWER THE SHEET</div>
 </div>
-<div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for a 17-game season across a 32-franchise league.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn" type="button">ENTER THE FACILITY</button><p id="engineMessage" class="muted" role="status" aria-live="polite" style="display:none;margin:12px auto 0;max-width:540px;color:#ffe0b8"></p></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. WASD / arrows move · mouse looks · TAB raises your physical play sheet · E interacts.</p></div></div>
+<div id="start" class="screen"><div class="panel"><div class="monogram">MF</div><div class="eyebrow">A NEW ERA OF FORGE FOOTBALL</div><h1>NFL HEAD COACH</h1><p class="muted">You're the new head coach of the Milwaukee Forge. Explore your headquarters, meet your staff, review the roster, and prepare the team for a 17-game season across a 32-franchise league.</p><div class="grid"><div class="tile"><b>HEAD COACH OFFICE</b><span>Review your call sheet, team roster, and staff.</span></div><div class="tile"><b>COACHES FILM ROOM</b><span>Meet your coordinators and establish the game plan.</span></div><div class="tile"><b>PLAYER FACILITIES</b><span>Visit the locker room, performance center, and practice field.</span></div></div><div class="actions" style="justify-content:center"><button id="enter" class="btn" type="button">ENTER THE FACILITY</button><p id="engineMessage" class="muted" role="status" aria-live="polite" style="display:none;margin:12px auto 0;max-width:540px;color:#ffe0b8"></p><p id="characterModelStatus" class="muted" role="status" aria-live="polite" style="font-size:10px;margin:8px auto 0;color:#e4d2bd">PLAYER MODELS · WAITING FOR GAME ENGINE</p></div><p class="muted" style="font-size:10px;margin-top:12px">Desktop recommended. WASD / arrows move · mouse looks · TAB raises your physical play sheet · E interacts.</p></div></div>
 <div id="modal" class="screen" style="display:none"><div id="modalContent" class="panel"></div></div>
 <script>
 // V13 boot guard: this handler is independent of the Three.js module.
@@ -305,6 +313,20 @@ if (!THREE) {
   const detail = threeLoadErrors.join(' | ').slice(0, 520);
   window.dispatchEvent(new CustomEvent('nfl:engine-error', { detail }));
   throw new Error('Unable to load Three.js from the available sources. ' + detail);
+}
+
+// V27: load the uploaded animated human GLB using the same pinned Three.js build.
+let GLTFLoaderClass = null;
+let cloneSkinnedScene = null;
+try {
+  const [loaderModule, skeletonUtilsModule] = await Promise.all([
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js'),
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/SkeletonUtils.js')
+  ]);
+  GLTFLoaderClass = loaderModule.GLTFLoader;
+  cloneSkinnedScene = skeletonUtilsModule.clone;
+} catch (modelLoaderError) {
+  console.warn('V27 GLTF support is unavailable; procedural character fallback will remain active.', modelLoaderError);
 }
 
 // ================================================================
@@ -665,7 +687,25 @@ function localRod(parent,a,b,radius,material){
   mesh.position.copy(start).add(end).multiplyScalar(.5);
   mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
   mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
+}const uniformFabricCache=new Map();
+function uniformFabric(color,roughness=.9){
+ const key=`${Number(color).toString(16)}:${roughness}`;
+ if(uniformFabricCache.has(key))return uniformFabricCache.get(key);
+ const c=document.createElement('canvas');c.width=128;c.height=128;
+ const ctx=c.getContext('2d');const base=new THREE.Color(color);
+ ctx.fillStyle=`#${base.getHexString()}`;ctx.fillRect(0,0,128,128);
+ // Fine woven threads and subtle fabric variation; deliberately low contrast.
+ for(let y=0;y<128;y+=4){ctx.fillStyle='rgba(255,255,255,.045)';ctx.fillRect(0,y,128,1);}
+ for(let x=0;x<128;x+=4){ctx.fillStyle='rgba(0,0,0,.055)';ctx.fillRect(x,0,1,128);}
+ for(let i=0;i<180;i++){
+  const x=(i*37)%128,y=(i*53)%128;
+  ctx.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';ctx.fillRect(x,y,2,2);
+ }
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.5,1.8);tex.anisotropy=4;
+ const material=new THREE.MeshStandardMaterial({map:tex,roughness,metalness:.01});uniformFabricCache.set(key,material);return material;
 }
+function stableNameHash(name){let h=2166136261;for(const ch of String(name||'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+
 function limbPivot(parent,x,y,z){
   const pivot=new THREE.Group();pivot.position.set(x,y,z);parent.add(pivot);return pivot;
 }
@@ -676,6 +716,230 @@ function jerseyNumberTexture(number){
   ctx.fillStyle='#fffaf0';ctx.fillText(String(number),128,130);
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;return tex;
 }
+// V27 IMPORTED CHARACTER SYSTEM ------------------------------------------------
+// One shared animated GLB is cloned safely per character. The uploaded file must
+// live beside index.html as ./mint-player.glb. If it is absent, the previous
+// procedural characters remain as a fallback and the game still starts.
+let importedHumanTemplate = null;
+let importedHumanClips = [];
+let importedHumanStatus = 'not-loaded';
+let importedHumanLoadStarted = false;
+
+function setCharacterAssetStatus(message, good=false){
+  const el=document.getElementById('characterModelStatus');
+  if(!el)return;
+  el.textContent=message;
+  el.style.color=good?'#b7e0bd':'#e4d2bd';
+}
+function makeImportedMat(color, roughness=.78, metalness=.02){
+  return new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide});
+}
+function makeJerseyShellGeometry(){
+  // Five elliptical rings produce a tapered, open-bottom jersey torso shell.
+  const rings=[
+    {y:-.11,rx:.205,rz:.132},
+    {y:.02,rx:.218,rz:.142},
+    {y:.20,rx:.235,rz:.153},
+    {y:.40,rx:.245,rz:.155},
+    {y:.54,rx:.190,rz:.125}
+  ];
+  const seg=28,verts=[],uvs=[],indices=[];
+  for(let r=0;r<rings.length;r++){
+    const ring=rings[r];
+    for(let i=0;i<seg;i++){
+      const a=(i/seg)*Math.PI*2;
+      verts.push(Math.cos(a)*ring.rx,ring.y,Math.sin(a)*ring.rz);
+      uvs.push(i/seg,r/(rings.length-1));
+    }
+  }
+  for(let r=0;r<rings.length-1;r++)for(let i=0;i<seg;i++){
+    const a=r*seg+i,b=r*seg+(i+1)%seg,c=(r+1)*seg+i,d=(r+1)*seg+(i+1)%seg;
+    indices.push(a,c,b,b,c,d);
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+  g.setIndex(indices);g.computeVertexNormals();return g;
+}
+function addJerseyNumber(parent, number, front=true){
+  if(!number)return;
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,256,256);
+  ctx.font='900 185px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.lineWidth=12;ctx.strokeStyle='#1d2b3a';ctx.strokeText(String(number),128,132);
+  ctx.fillStyle='#fffaf0';ctx.fillText(String(number),128,132);
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false});
+  const badge=new THREE.Mesh(new THREE.PlaneGeometry(.19,.22),material);
+  badge.position.set(0,.27,front?-.158:.158);if(!front)badge.rotation.y=Math.PI;
+  parent.add(badge);
+}
+function addPlayerFootballGear(rig, bones, cfg){
+  const color=cfg.teamColor||0x28618e;
+  const jersey=makeImportedMat(color,.9,.015), accent=makeImportedMat(0xc47d49,.62,.16);
+  const pantsAccent=makeImportedMat(0xd9e0e5,.86,.02), helmet=makeImportedMat(color,.36,.18);
+  const mask=makeImportedMat(0xc6d0d8,.32,.55), dark=makeImportedMat(0x1c2936,.5,.08);
+  // Jersey shell follows the lower trunk/spine; source body remains visible at neck,
+  // forearms, and below the hem for a layered human silhouette.
+  const jerseyShell=new THREE.Mesh(makeJerseyShellGeometry(),jersey);
+  jerseyShell.name='V27JerseyShell';bones.spine.add(jerseyShell);jerseyShell.castShadow=true;jerseyShell.receiveShadow=true;
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24),accent);
+  collar.rotation.x=Math.PI/2;collar.position.set(0,.51,0);bones.spine.add(collar);
+  addJerseyNumber(bones.spine,cfg.number,true);addJerseyNumber(bones.spine,cfg.number,false);
+  // Padded shoulder yoke on the chest bone.
+  const pads=new THREE.Mesh(new THREE.SphereGeometry(.235,24,16),dark);
+  pads.scale.set(1.52,.43,.83);pads.position.set(0,.018,0);bones.chest.add(pads);pads.castShadow=true;
+  const padCover=new THREE.Mesh(new THREE.SphereGeometry(.228,24,16),jersey);
+  padCover.scale.set(1.50,.40,.84);padCover.position.set(0,.043,0);bones.chest.add(padCover);padCover.castShadow=true;
+  for(const [side,bone] of [[-1,bones.leftUpperArm],[1,bones.rightUpperArm]]){
+    const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.079,.19,6,14),jersey);
+    sleeve.position.set(0,-.145,0);sleeve.rotation.z=side*.12;bone.add(sleeve);sleeve.castShadow=true;
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(.078,.012,6,18),accent);
+    cuff.rotation.x=Math.PI/2;cuff.position.set(0,-.265,0);bone.add(cuff);
+  }
+  // Helmet shell with a visible metal facemask, attached to the animated head bone.
+  const shell=new THREE.Mesh(new THREE.SphereGeometry(.173,28,20,0,Math.PI*2,0,Math.PI*.70),helmet);
+  shell.position.set(0,.045,.025);shell.scale.set(1.08,1.02,1.16);bones.head.add(shell);shell.castShadow=true;
+  const rear=new THREE.Mesh(new THREE.SphereGeometry(.135,20,14),dark);rear.scale.set(1.08,.48,.72);rear.position.set(0,-.08,.085);bones.head.add(rear);
+  for(const side of [-1,1]){
+    localRod(bones.head,[side*.145,.015,-.105],[side*.145,-.205,-.19],.012,mask);
+    localRod(bones.head,[side*.145,-.08,-.19],[side*.145,-.205,-.19],.012,mask);
+  }
+  localRod(bones.head,[-.15,-.08,-.19],[.15,-.08,-.19],.013,mask);
+  localRod(bones.head,[-.145,-.205,-.19],[.145,-.205,-.19],.013,mask);
+  localRod(bones.head,[0,.015,-.20],[0,-.215,-.205],.012,mask);
+  // Gloves and narrow outer-leg stripes add football equipment without hiding the rig.
+  const glove=makeImportedMat(0xf0eee7,.82,.01);
+  for(const hand of [bones.leftHand,bones.rightHand]){
+    const g=new THREE.Mesh(new THREE.SphereGeometry(.071,14,10),glove);g.scale.set(1.12,.82,1.1);hand.add(g);g.position.set(0,-.015,-.01);
+  }
+  for(const [side,leg] of [[-1,bones.leftUpperLeg],[1,bones.rightUpperLeg]]){
+    const stripe=new THREE.Mesh(new THREE.BoxGeometry(.024,.28,.018),accent);
+    stripe.position.set(side*.116,-.19,-.112);leg.add(stripe);
+  }
+}
+function addCoachGear(rig,bones,cfg){
+  const jacket=makeImportedMat(cfg.teamColor||0x203954,.88,.01),accent=makeImportedMat(0xc47d49,.62,.15);
+  const shell=new THREE.Mesh(makeJerseyShellGeometry(),jacket);shell.name='V27QuarterZipShell';bones.spine.add(shell);shell.castShadow=true;
+  const zip=new THREE.Mesh(new THREE.BoxGeometry(.012,.43,.012),accent);zip.position.set(0,.22,-.155);bones.spine.add(zip);
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24),jacket);collar.rotation.x=Math.PI/2;collar.position.set(0,.51,0);bones.spine.add(collar);
+  for(const [side,bone] of [[-1,bones.leftUpperArm],[1,bones.rightUpperArm]]){
+    const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.077,.18,6,14),jacket);sleeve.position.set(0,-.145,0);bone.add(sleeve);
+  }
+  const headset=makeImportedMat(0x111820,.43,.16);
+  const band=new THREE.Mesh(new THREE.TorusGeometry(.166,.013,7,24),headset);band.rotation.x=Math.PI/2;band.position.set(0,.045,.012);bones.head.add(band);
+  for(const side of [-1,1]){
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(.047,14,10),headset);cup.scale.set(.55,1.2,.75);cup.position.set(side*.158,-.015,.015);bones.head.add(cup);
+  }
+  localRod(bones.head,[.17,-.04,-.025],[.105,-.12,-.13],.009,headset);
+  // Deterministic subtle height/shoulder variation helps staff not appear cloned.
+  const hash=stableNameHash(cfg.name||'coach');
+  bones.head.scale.set(.98+(hash%5)*.01,.98+(hash%7)*.008,.98+(hash%4)*.012);
+}
+function applyImportedHumanModel(model){
+  if(!importedHumanTemplate||!cloneSkinnedScene||model.importedRig)return false;
+  try{
+    const rig=cloneSkinnedScene(importedHumanTemplate);
+    const find=name=>rig.getObjectByName(name);
+    const bones={
+      hips:find('Hips'),spine:find('Spine'),chest:find('Chest'),head:find('Head'),
+      leftUpperArm:find('LeftUpperArm'),rightUpperArm:find('RightUpperArm'),
+      leftLowerArm:find('LeftLowerArm'),rightLowerArm:find('RightLowerArm'),
+      leftHand:find('LeftHand'),rightHand:find('RightHand'),
+      leftUpperLeg:find('LeftUpperLeg'),rightUpperLeg:find('RightUpperLeg'),
+      leftLowerLeg:find('LeftLowerLeg'),rightLowerLeg:find('RightLowerLeg')
+    };
+    if(Object.values(bones).some(v=>!v))throw new Error('The GLB is missing one or more expected skeleton bones.');
+    const bounds=new THREE.Box3().setFromObject(rig);
+    const height=Math.max(.1,bounds.max.y-bounds.min.y);
+    const cfg=model.config||{};
+    const bodyWidth=['OL','DL'].includes(cfg.position)?1.12:(['TE','LB'].includes(cfg.position)?1.06:1.0);
+    const scale=(cfg.scale||1)*(2.12/height);
+    rig.scale.set(scale*bodyWidth,scale,scale);
+    rig.position.y=-bounds.min.y*scale;
+    rig.name='MintAnimatedHuman_'+(cfg.name||'Character');
+    rig.traverse(obj=>{
+      if(obj.isMesh){obj.castShadow=true;obj.receiveShadow=true;obj.frustumCulled=false;
+        if(obj.material){obj.material=obj.material.clone();obj.material.needsUpdate=true;}
+      }
+    });
+    // Save skeleton rest pose for custom football-specific procedural poses.
+    const restBones=[];
+    rig.traverse(obj=>{if(obj.isBone)restBones.push({bone:obj,position:obj.position.clone(),quaternion:obj.quaternion.clone(),scale:obj.scale.clone()});});
+    // Remove the old procedural body only after the imported rig and bones validate.
+    for(const child of [...model.group.children])model.group.remove(child);
+    model.group.add(rig);
+    model.importedRoot=rig;model.importedRig=true;model.importedBones=bones;model.restBones=restBones;
+    model.torso=bones.chest;model.headGroup=bones.head;
+    model.arms=[bones.leftUpperArm,bones.rightUpperArm];
+    model.elbows=[bones.leftLowerArm,bones.rightLowerArm];
+    model.legs=[bones.leftUpperLeg,bones.rightUpperLeg];
+    model.knees=[bones.leftLowerLeg,bones.rightLowerLeg];
+    model.mixer=new THREE.AnimationMixer(rig);
+    model.importedActions={};model.importedClips={};
+    for(const clip of importedHumanClips){
+      model.importedClips[clip.name]=clip;
+      model.importedActions[clip.name]=model.mixer.clipAction(clip);
+    }
+    model.importedMode='none';model.activeImportedClip=null;
+    if(model.kind==='player')addPlayerFootballGear(rig,bones,cfg);else addCoachGear(rig,bones,cfg);
+    return true;
+  }catch(error){
+    console.warn('Could not apply imported human model to',model.name,error);
+    return false;
+  }
+}
+function resetImportedHumanPose(model){
+  if(!model.restBones)return;
+  for(const item of model.restBones){
+    item.bone.position.copy(item.position);item.bone.quaternion.copy(item.quaternion);item.bone.scale.copy(item.scale);
+  }
+}
+function setImportedHumanClip(model,name,dt){
+  const action=model.importedActions?.[name];if(!action)return false;
+  if(model.activeImportedClip!==name){
+    const previous=model.importedActions[model.activeImportedClip];
+    action.reset();action.enabled=true;action.setEffectiveTimeScale(name==='sprint'?1.12:1);action.setEffectiveWeight(1);action.play();
+    if(previous)previous.crossFadeTo(action,.18,false);else action.fadeIn(.18);
+    model.activeImportedClip=name;model.importedMode='animated';
+  }
+  model.mixer.update(dt);
+  return true;
+}
+function desiredImportedClip(model){
+  const a=model.action||'idle';
+  if(!model.gameRunning||a==='idle')return 'idle-subtle';
+  if(a==='walk')return 'walk';
+  if(['rush','pursuit','tackleApproach'].includes(a))return 'sprint';
+  if(['route','carry','dropback'].includes(a))return 'jog';
+  return null; // blocking, catching, throwing, kicking, and falls use football-specific poses below.
+}
+async function loadImportedHumanModel(){
+  if(importedHumanLoadStarted)return;importedHumanLoadStarted=true;
+  if(!GLTFLoaderClass||!cloneSkinnedScene){
+    importedHumanStatus='fallback';setCharacterAssetStatus('PLAYER MODELS · GLTF LOADER UNAVAILABLE · USING PROCEDURAL FALLBACK');return;
+  }
+  try{
+    setCharacterAssetStatus('PLAYER MODELS · LOADING ANIMATED HUMAN MODEL…');
+    const loader=new GLTFLoaderClass();loader.setCrossOrigin('anonymous');
+    const gltf=await loader.loadAsync('./mint-player.glb');
+    importedHumanTemplate=gltf.scene;importedHumanClips=gltf.animations||[];
+    const valid=['idle-subtle','walk','jog','sprint'].every(name=>importedHumanClips.some(c=>c.name===name));
+    if(!valid)throw new Error('The model loaded, but one or more expected locomotion animations were missing.');
+    let upgraded=0;
+    for(const character of characterAnimations)if(applyImportedHumanModel(character))upgraded++;
+    importedHumanStatus='loaded';
+    setCharacterAssetStatus(`ANIMATED HUMAN MODELS READY · ${upgraded} CHARACTERS UPGRADED · ${importedHumanClips.length} MOTION CLIPS FOUND`,true);
+    console.info(`V27 imported animated human model applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
+    window.dispatchEvent(new CustomEvent('nfl:character-models-ready',{detail:{upgraded,clips:importedHumanClips.length}}));
+  }catch(error){
+    importedHumanStatus='fallback';
+    setCharacterAssetStatus('PLAYER MODEL NOT FOUND · UPLOAD mint-player.glb BESIDE index.html · USING PROCEDURAL FALLBACK');
+    console.warn('V27 character model load failed; keeping procedural characters.',error);
+  }
+}
+// END V27 IMPORTED CHARACTER SYSTEM -------------------------------------------
+
 function makeCharacter(config){
   const {name,x,z,kind='coach',skin=M.skin1,hair=M.hair1,teamColor=0x203954,number='',position='coach'}=config;
   const group=new THREE.Group();group.position.set(x,0,z);group.rotation.y=config.rotation??0;
@@ -683,9 +947,10 @@ function makeCharacter(config){
   const linePlayer=['OL','DL'].includes(position),bigPlayer=['OL','DL','TE','LB'].includes(position);
   const bodyScale=config.scale||1;
   const bodyWidth=linePlayer?1.17:(bigPlayer?1.06:(player?.98:1));
-  const jersey=mat(teamColor,.82,.02),pants=mat(player?0x34485c:0x354555,.86),bootMat=mat(0x17232e,.56),soleMat=mat(0x0b1118,.72);
-  const sleeveMat=player?jersey:mat(teamColor,.78),skinMat=skin,gloveMat=mat(player?0xeee9df:0x5a6976,.68);
-  const torso=new THREE.Group();torso.position.y=1.14;torso.scale.set(bodyScale*bodyWidth,bodyScale,bodyScale);group.add(torso);
+  const jersey=uniformFabric(teamColor,.92),pants=uniformFabric(player?0x34485c:0x354555,.95),bootMat=mat(0x17232e,.56),soleMat=mat(0x0b1118,.72);
+  const sleeveMat=jersey,skinMat=skin,gloveMat=mat(player?0xe8e5de:0x5a6976,.78);
+  const nameHash=stableNameHash(name),bodyVariant=(nameHash%9)/100;
+  const torso=new THREE.Group();torso.position.y=1.14;torso.scale.set(bodyScale*bodyWidth*(.95+bodyVariant),bodyScale*(.98+(nameHash%5)*.01),bodyScale*.97);group.add(torso);
   // Layered chest, abdomen and pelvis create a more natural human silhouette than one capsule.
   localSphere(torso,.36,jersey,0,.27,0,1.05,1.08,.82);
   localSphere(torso,.30,jersey,0,-.13,.008,.98,.78,.82);
@@ -695,9 +960,10 @@ function makeCharacter(config){
   if(player){
     // Padded shoulders sit beneath the jersey; sleeve caps and piping add fabric structure.
     for(const side of [-1,1]){
-      localSphere(torso,.205,jersey,side*.405,.43,0,1.06,.8,1.0);
-      const sleeve=localCapsule(torso,.145,.25,sleeveMat,side*.45,.27,0);sleeve.rotation.z=side*.38;
+      localSphere(torso,.235,jersey,side*.405,.43,0,1.08,.78,1.03);
+      const sleeve=localCapsule(torso,.151,.27,sleeveMat,side*.45,.27,0);sleeve.rotation.z=side*.38;
       localBox(torso,.22,.045,.255,M.copperBright,side*.47,.31,-.025,{castShadow:false});
+      localBox(torso,.24,.025,.12,M.cream,side*.45,.20,-.125,{castShadow:false});
       localBox(torso,.045,.035,.28,M.cream,side*.47,.11,-.01,{castShadow:false});
     }
     // Jersey collar, belt and pants side stripe.
@@ -728,9 +994,14 @@ function makeCharacter(config){
     localBox(headGroup,.085,.022,.023,hair,side*.083,.09,-.238,{castShadow:false});
     localBox(headGroup,.09,.027,.023,hair,side*.083,.113,-.235,{castShadow:false});
   }
-  localSphere(headGroup,.032,skinMat,0,-.018,-.239,.62,.8,1.12); // nose
+  localSphere(headGroup,.041,skinMat,0,-.005,-.248,.62,1.05,1.12); // shaped nose bridge
   localSphere(headGroup,.105,skinMat,0,-.115,-.16,.95,.62,.78); // jaw
-  localBox(headGroup,.075,.012,.014,mat(0x70443e),0,-.135,-.246,{castShadow:false});
+  localSphere(headGroup,.052,skinMat,0,-.087,-.237,.90,.44,.52); // upper lip / muzzle plane
+  localBox(headGroup,.079,.014,.018,mat(0x70443e),0,-.135,-.252,{castShadow:false});
+  localBox(headGroup,.105,.018,.018,hair,-.083,.115,-.225,{castShadow:false});
+  localBox(headGroup,.105,.018,.018,hair,.083,.115,-.225,{castShadow:false});
+  // Deterministic facial variation keeps generated staff from sharing one face.
+  headGroup.scale.set(.96+(nameHash%7)*.012,.97+(nameHash%5)*.014,.97+(nameHash%6)*.012);
   if(!player){
     localSphere(headGroup,.255,hair,0,.105,.012,1.02,.58,1.02);
     if(config.hairStyle==='short')localSphere(headGroup,.22,hair,0,-.005,.11,1.02,.8,.8);
@@ -743,18 +1014,25 @@ function makeCharacter(config){
   }else{
     // Two-piece helmet shell, crown stripe, ear pads and a multi-bar metal facemask.
     const helmet=mat(teamColor,.32,.16),mask=mat(0xc4cbd0,.34,.58),helmetDark=mat(0x1d2a37,.42,.2);
-    localSphere(headGroup,.295,helmet,0,.075,.015,1.13,1.0,1.18);
-    localSphere(headGroup,.19,helmetDark,0,-.105,.01,1.12,.45,1.05);
+    const shellGeo=new THREE.SphereGeometry(.305,28,20,0,Math.PI*2,0,Math.PI*.63);
+    const shell=new THREE.Mesh(shellGeo,helmet);shell.position.set(0,.075,.025);shell.scale.set(1.12,1.0,1.18);shell.castShadow=true;shell.receiveShadow=true;headGroup.add(shell);
+    // Rear lower shell and ear pads leave the eyes and face visible through the cage.
+    localSphere(headGroup,.19,helmetDark,0,-.125,.105,1.08,.42,.66);
+    localBox(headGroup,.49,.065,.12,helmet,0,-.055,-.205,{castShadow:false});
     localBox(headGroup,.035,.015,.47,M.copperBright,0,.365,.005,{castShadow:false});
     for(const side of [-1,1]){
       localSphere(headGroup,.075,helmetDark,side*.255,-.045,.005,1,.82,.72);
       localRod(headGroup,[side*.235,-.02,-.18],[side*.235,-.285,-.37],.023,mask);
       localRod(headGroup,[side*.235,-.12,-.32],[side*.235,-.30,-.34],.018,mask);
+      localRod(headGroup,[side*.19,-.205,-.365],[side*.19,-.285,-.37],.016,mask);
     }
     localRod(headGroup,[-.245,-.105,-.35],[.245,-.105,-.35],.022,mask);
     localRod(headGroup,[-.235,-.205,-.37],[.235,-.205,-.37],.022,mask);
     localRod(headGroup,[0,-.02,-.38],[0,-.255,-.39],.019,mask);
+    localRod(headGroup,[-.18,-.285,-.36],[0,-.315,-.40],.014,mask);localRod(headGroup,[0,-.315,-.40],[.18,-.285,-.36],.014,mask);
     localSphere(headGroup,.09,helmetDark,0,-.265,-.285,1.15,.42,.6);
+    const visorMat=new THREE.MeshStandardMaterial({color:0x9fb9c8,transparent:true,opacity:.12,roughness:.2,metalness:.2,side:THREE.DoubleSide});
+    const visor=new THREE.Mesh(new THREE.PlaneGeometry(.34,.075),visorMat);visor.position.set(0,.075,-.306);headGroup.add(visor);
   }
   // Articulated arms: upper sleeve, elbow pivot, forearm and hand are separate meshes.
   const arms=[],elbows=[];
@@ -769,6 +1047,8 @@ function makeCharacter(config){
     if(player){
       localBox(elbow,.13,.025,.12,gloveMat,0,-.405,-.015,{castShadow:false});
       localBox(elbow,.10,.09,.11,M.copperBright,0,-.455,-.012,{castShadow:false});
+      for(let finger=0;finger<4;finger++)localCapsule(elbow,.022,.075,gloveMat,(finger-1.5)*.045,-.47,-.055);
+      localBox(upper,.255,.075,.22,M.navyDark,0,-.37,0,{castShadow:false});
     }
     arms.push(upper);
   }
@@ -791,8 +1071,8 @@ function makeCharacter(config){
     localBox(torso,.48,.045,.03,M.copperBright,0,.47,.29,{castShadow:false});
     localBox(torso,.28,.055,.026,M.cream,0,.39,.307,{castShadow:false});
   }
-  const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0};
-  characterAnimations.push(model);scene.add(group);return model;
+  const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,config:{...config,kind,position,name,skin,hair,teamColor,number},phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0,importedRig:false,mixer:null};
+  characterAnimations.push(model);scene.add(group);if(importedHumanTemplate)applyImportedHumanModel(model);return model;
 }
 // V20 GAME-DAY ENVIRONMENT: stadium crowd and both team sidelines.
 // All stadium seating, spectators, benches, and sideline staff remain hidden during practice.
@@ -1069,7 +1349,7 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,quarterLengthSeconds:300,clock:300,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:27.8,firstHalfReceiver:null,secondHalfReceiver:null,coinTossWinner:null,tackleState:null};
+const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,quarterLengthSeconds:300,clock:300,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:27.8,firstHalfReceiver:null,secondHalfReceiver:null,coinTossWinner:null,tackleState:null,specialPlay:null};
 const teamRosters={
  forge:{
   offense:[
@@ -1747,7 +2027,7 @@ function resetGameTeamsForRosterChange(){
  const oldModels=new Set(oldPlayers.map(p=>p.model));
  for(const p of oldPlayers)scene.remove(p.model.group);
  for(let i=characterAnimations.length-1;i>=0;i--)if(oldModels.has(characterAnimations[i]))characterAnimations.splice(i,1);
- scrim.teams={forge:{offense:[],defense:[],all:[]},riveters:{offense:[],defense:[],all:[]}};
+ scrim.teams={forge:{offense:[],defense:[],special:[],all:[]},riveters:{offense:[],defense:[],special:[],all:[]}};
  if(scrim.ball){scene.remove(scrim.ball);scrim.ball=null;}
 }
 function generatedOpponentRoster(teamId){
@@ -1773,7 +2053,12 @@ function buildGameTeams(){
    return {team,name,number,role,rating,model,plan:null,pos:new THREE.Vector3(),isRunning:false};
   });
   const offense=makeUnit('offense'),defense=makeUnit('defense');
-  scrim.teams[team]={offense,defense,all:[...offense,...defense]};
+  const special=[
+   {team,name:team==='forge'?'Gavin Price':'Elliot Vaughn',number:9,role:'K',rating:team==='forge'?84:82,model:makeCharacter({name:team==='forge'?'Gavin Price':'Elliot Vaughn',x:0,z:0,kind:'player',helmet:true,number:9,teamColor:color,skin:M.skin2,hair:M.hair1,hairStyle:'short',position:'K',scale:.94})},
+   {team,name:team==='forge'?'Brady Knox':'Cameron Wells',number:8,role:'P',rating:team==='forge'?82:80,model:makeCharacter({name:team==='forge'?'Brady Knox':'Cameron Wells',x:0,z:0,kind:'player',helmet:true,number:8,teamColor:color,skin:M.skin4,hair:M.hair3,hairStyle:'fade',position:'P',scale:.94})}
+  ];
+  special.forEach(p=>{p.model.group.visible=false;p.pos=new THREE.Vector3();p.plan=null;p.isRunning=false;});
+  scrim.teams[team]={offense,defense,special,all:[...offense,...defense,...special]};
  }
  const ballGroup=new THREE.Group();
  const football=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),mat(0x754326,.52));football.scale.set(.76,.76,1.32);ballGroup.add(football);
@@ -1822,6 +2107,7 @@ function setFormation(){
  // Exactly 22 active players: reserves remain off the practice field.
  const bench=scrim.teams[scrim.offense].defense.concat(scrim.teams[scrim.offense==='forge'?'riveters':'forge'].offense);
  bench.forEach(pl=>pl.model.group.visible=false);
+ for(const team of ['forge','riveters'])for(const specialist of (scrim.teams[team].special||[]))specialist.model.group.visible=false;
  scrim.ball.position.set(0,.45,line);scrim.ball.visible=true;
  updateGameLabels();
 }
@@ -1833,7 +2119,7 @@ function pathAt(path,p){
 }
 function setPlan(pl,path,turnTo){pl.plan=path;pl.turnTo=turnTo;pl.isRunning=true;pl.model.gameRunning=true;}
 
-// V25: visible tackle resolution. A selected defender closes to the carrier,
+// V26: visible tackle resolution. A selected defender closes to the carrier,
 // makes contact, and the carrier is stopped/falls before the play is recorded.
 function scheduleTackle(carrier,defenders,result,isPass=false){
  if(!carrier||!carrier.plan||!defenders?.length)return null;
@@ -2268,6 +2554,168 @@ function updateGameLabels(){
 function own25Spot(team){return team==='forge'?-34-(25*.85):-119+(25*.85);}
 function goalLineFor(direction){return direction===-1?-119:-34;}
 function yardsToGoal(z,direction){return Math.max(1,Math.ceil(Math.abs(goalLineFor(direction)-z)/.85));}
+function own20Spot(team){return team==='forge'?-34-20*.85:-119+20*.85;}
+function otherTeamId(team){return team==='forge'?'riveters':'forge';}
+function specialPlayer(team,role){return (scrim.teams[team].special||[]).find(p=>p.role===role);}
+function showFourthDownDecision(){
+ if(!scrim.active||scrim.running||scrim.breakActive||scrim.down!==4)return;
+ const distance=yardsToGoal(scrim.lineZ,scrim.direction)+17;
+ const inRange=distance<=65;
+ const rangeLabel=inRange?`${distance}-YARD FIELD-GOAL ATTEMPT`:`FIELD GOAL OUT OF RANGE · ${distance} YARDS`;
+ openPanel(`<div class="eyebrow">FOURTH DOWN · SIDELINE DECISION</div><h2>What do you want to do, Coach?</h2><p class="muted">${scrim.down===4?`Fourth down and ${scrim.toGo} at the ${$('fieldPosition').textContent}.`:''} Choose your special-teams call or keep the offense on the field.</p>
+ <div class="grid"><div class="tile"><b>PUNT</b><span>Send the punting unit out and flip field position.</span><button class="btn" id="fourthPunt" style="margin-top:12px;width:100%">PUNT THE BALL</button></div>
+ <div class="tile"><b>FIELD GOAL</b><span>${rangeLabel}. Kicker rating and distance affect the chance of success.</span><button class="btn" id="fourthFG" style="margin-top:12px;width:100%" ${inRange?'':'disabled'}>${inRange?'ATTEMPT FIELD GOAL':'OUT OF RANGE'}</button></div>
+ <div class="tile"><b>GO FOR IT</b><span>Keep your offense on the field and try to earn the first down.</span><button class="btn secondary" id="fourthGo" style="margin-top:12px;width:100%">GO FOR IT</button></div></div>
+ <div class="actions"><button class="btn secondary" id="fourthCancel">CLOSE</button></div>`);
+ $('fourthPunt').addEventListener('click',()=>{closePanel();beginSpecialTeamsPlay('punt');});
+ if(inRange)$('fourthFG').addEventListener('click',()=>{closePanel();beginSpecialTeamsPlay('fieldGoal');});
+ $('fourthGo').addEventListener('click',()=>{closePanel();$('gameStatus').textContent='FOURTH DOWN · GOING FOR IT. Open the play sheet and make your call.';openGamePlaybook();});
+ $('fourthCancel').addEventListener('click',closePanel);
+}
+function cpuFourthDownDecision(){
+ const distance=yardsToGoal(scrim.lineZ,scrim.direction)+17;
+ const yardsToOppGoal=yardsToGoal(scrim.lineZ,scrim.direction);
+ if(distance<=54&&yardsToOppGoal<=42&&Math.random()<.82){beginSpecialTeamsPlay('fieldGoal');return;}
+ if(scrim.toGo<=2&&yardsToOppGoal<=60&&Math.random()<.48){scrim.down=4;$('gameStatus').textContent='THE VISITORS ARE GOING FOR IT ON FOURTH DOWN.';$('nextGamePlay').style.display='inline-block';$('snapGamePlay').style.display='none';return;}
+ beginSpecialTeamsPlay('punt');
+}
+function placeSpecialPlayer(player,x,z,dir,action='idle'){
+ if(!player)return;player.model.group.visible=true;player.model.group.position.set(x,0,z);player.model.group.rotation.set(0,dir===-1?0:Math.PI,0);player.model.group.rotation.x=0;player.model.group.rotation.z=0;player.model.gameRunning=action!=='idle';player.model.action=action;player.pos.set(x,0,z);player.plan=null;player.isRunning=action!=='idle';
+}
+function beginSpecialTeamsPlay(kind){
+ if(!scrim.active||scrim.specialPlay||scrim.running||!['punt','fieldGoal'].includes(kind))return;
+ const kickingId=scrim.offense,receivingId=otherTeamId(kickingId),kicking=scrim.teams[kickingId],receiving=scrim.teams[receivingId];
+ const kickUnit=kicking.offense,returnUnit=kind==='punt'?receiving.offense:receiving.defense;
+ const kicker=specialPlayer(kickingId,kind==='punt'?'P':'K');
+ const holder=kickUnit.find(p=>p.role==='QB')||kickUnit[9];
+ const line=scrim.lineZ,dir=scrim.direction;
+ const all=[...scrim.teams.forge.all,...scrim.teams.riveters.all];
+ all.forEach(p=>{p.model.group.visible=false;p.model.gameRunning=false;p.model.action='idle';p.plan=null;});
+ const xLine=[-3.2,-1.6,0,1.6,3.2];
+ if(kind==='punt'){
+  // Punt unit: five protectors, wings, gunners, personal protector, and a deep punter.
+  const offsets=[[-3.2,0],[-1.6,0],[0,0],[1.6,0],[3.2,0],[5.6,-.25],[-21,-.15],[21,-.15],[12,-.4],[-6,-5.5],[0,-8.3]];
+  kickUnit.forEach((p,i)=>placeSpecialPlayer(p,offsets[i][0],line+dir*offsets[i][1],dir,i<9?'block':'idle'));
+  const punterX=0,punterZ=line-dir*13.0;placeSpecialPlayer(kicker,punterX,punterZ,dir,'idle');
+  const puntYards=THREE.MathUtils.clamp(42+((kicker.rating||80)-80)*.32+(Math.random()*9-4.5),34,55);
+  const rawLanding=line+dir*puntYards*.85;
+  const touchback=dir===-1?rawLanding<=-119:rawLanding>=-34;
+  const landingZ=THREE.MathUtils.clamp(rawLanding,-118.5,-34.5);
+  const returner=returnUnit.find(p=>p.role==='RB')||returnUnit.find(p=>p.role==='WR')||returnUnit[0];
+  const otherReturners=returnUnit.filter(p=>p!==returner);
+  const returnX=(Math.random()-.5)*4.2;
+  placeSpecialPlayer(returner,returnX,landingZ,-dir,'idle');
+  otherReturners.forEach((p,i)=>{
+   let x,z;
+   if(i<5){x=(i-2)*4.0;z=landingZ-dir*17.5;}
+   else{x=((i-7)*5.0);z=landingZ-dir*(8.5+(i%2)*3);}
+   placeSpecialPlayer(p,x,z,-dir,'block');
+  });
+  const fairCatch=!touchback&&Math.random()<.19;
+  const returnYards=touchback||fairCatch?0:Math.round(5+Math.random()*7+((returner.rating||80)-80)*.18);
+  const returnSpot=touchback?own20Spot(receivingId):fairCatch?landingZ:THREE.MathUtils.clamp(landingZ-dir*returnYards*.85,-118.5,-34.5);
+  const startPositions=kickUnit.filter(p=>p!==kicker).map(p=>({player:p,x:p.model.group.position.x,z:p.model.group.position.z}));
+  const returnPositions=otherReturners.map(p=>({player:p,x:p.model.group.position.x,z:p.model.group.position.z}));
+  const punterStart={x:punterX,z:punterZ};
+  scrim.ball.position.set(0,.42,line);scrim.ball.rotation.set(0,0,0);scrim.ball.visible=true;
+  scrim.specialPlay={kind,stage:'snap',elapsed:0,duration:.62,kickingId,receivingId,kicking,receiving,kickUnit,returnUnit,kicker,holder,returner,landingZ,rawLanding,returnSpot,touchback,fairCatch,puntYards,returnYards,dir,line,punterStart,startPositions,returnPositions};
+  $('gameStatus').textContent='PUNT TEAM · THE LONG SNAP IS UNDERWAY';
+ }else{
+  const holderZ=line-dir*7.4,kickerZ=line-dir*9.3;
+  const offensePositions=[[-3.1,0],[-1.55,0],[0,0],[1.55,0],[3.1,0],[5.2,0],[-10,0],[10,0],[-6,-.25],[0,-7.4],[7,-.4]];
+  kickUnit.forEach((p,i)=>placeSpecialPlayer(p,offensePositions[i][0],line+dir*offensePositions[i][1],dir,i===9?'idle':'block'));
+  placeSpecialPlayer(holder,0,holderZ,dir,'catch');
+  const k=specialPlayer(kickingId,'K');placeSpecialPlayer(k,1.1,kickerZ,dir,'idle');
+  // Eleven field-goal defenders align across the line and in the rush lanes.
+  const defMap=[[-3.5,1.0],[-1.5,1.0],[0,1.0],[1.5,1.0],[3.5,1.0],[-6.5,3.0],[0,3.2],[6.5,3.0],[-14,5],[14,5],[0,8]];
+  returnUnit.forEach((p,i)=>placeSpecialPlayer(p,defMap[i][0],line+dir*defMap[i][1],-dir,i<8?'rush':'idle'));
+  const distance=yardsToGoal(line,dir)+17;
+  const rating=k?.rating||80;
+  const successChance=THREE.MathUtils.clamp(.975-Math.max(0,distance-30)*.009-Math.max(0,distance-48)*.014+(rating-80)*.006,.12,.985);
+  const blocked=Math.random()<.035;
+  const good=!blocked&&Math.random()<successChance;
+  const missWide=!good&&Math.random()<.72;
+  const goalZ=goalLineFor(dir)+dir*3.0;
+  const endX=good?0:missWide?(Math.random()<.5?-5.4:5.4):(Math.random()<.5?-1.0:1.0);
+  const endY=good?8.1:blocked?2.3:missWide?8.1:5.4;
+  scrim.ball.position.set(0,.42,line);scrim.ball.rotation.set(0,0,0);scrim.ball.visible=true;
+  scrim.specialPlay={kind,stage:'snap',elapsed:0,duration:.56,kickingId,receivingId,kicking,receiving,kickUnit,returnUnit,kicker:k,holder,landingZ:goalZ,returnSpot:own25Spot(receivingId),dir,line,distance,successChance,good,blocked,endX,endY,goalZ};
+  $('gameStatus').textContent=`FIELD GOAL UNIT · ${distance}-YARD ATTEMPT`;
+ }
+ closeHeldSheet(false);scrim.running=false;scrim.breakActive=true;
+ $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='none';$('openGameSheet').style.display='none';$('callTimeout').style.display='none';$('simToFinal').style.display='none';
+ updateGameLabels();
+}
+function finishSpecialTeamsPlay(){
+ const s=scrim.specialPlay;if(!s)return;
+ const oldDirection=s.dir,receiveId=s.receivingId;
+ let line,description;
+ if(s.kind==='punt'){
+  scrim.offense=receiveId;scrim.direction=-oldDirection;line=s.returnSpot;
+  description=s.touchback?'PUNT · TOUCHBACK. The receiving team starts at its own 20.':s.fairCatch?`PUNT · FAIR CATCH AT THE ${Math.round(Math.abs((line-(receiveId==='forge'?-34:-119))/.85))}.`:`PUNT · ${s.puntYards} YARDS IN THE AIR, ${s.returnYards} YARD RETURN.`;
+ }else{
+  if(s.good){scrim.score[s.kickingId]+=3;line=own25Spot(receiveId);description=`FIELD GOAL IS GOOD · ${s.distance} YARDS · ${s.kicker.name} puts three points on the board.`;}
+  else{line=s.line;description=s.blocked?'FIELD GOAL BLOCKED · THE DEFENSE GETS THE BALL.':`FIELD GOAL NO GOOD · ${s.distance}-YARD ATTEMPT MISSED.`;}
+  scrim.offense=receiveId;scrim.direction=-oldDirection;
+ }
+ scrim.specialPlay=null;scrim.breakActive=false;scrim.running=false;scrim.down=1;scrim.toGo=10;scrim.lineZ=THREE.MathUtils.clamp(line,-118.5,-34.5);scrim.playClock=40;
+ for(const team of ['forge','riveters'])for(const p of scrim.teams[team].all){p.model.gameRunning=false;p.model.action='idle';p.model.group.visible=false;p.plan=null;}
+ if(scrim.clock>0)scrim.clock=Math.max(0,scrim.clock-(s.kind==='punt'?8:5));
+ setFormation();
+ $('gameStatus').textContent=description;
+ $('openGameSheet').style.display='inline-block';$('openGameSheet').textContent=scrim.offense==='forge'?'HOLD OFFENSIVE PLAY SHEET':'HOLD DEFENSIVE CALL SHEET';
+ $('snapGamePlay').style.display='none';$('nextGamePlay').style.display='inline-block';$('nextGamePlay').textContent='NEXT PLAY';$('callTimeout').style.display=scrim.isSeasonGame?'inline-block':'none';$('simToFinal').style.display=scrim.isSeasonGame?'inline-block':'none';
+ updateGameLabels();
+}
+function updateSpecialTeams(dt){
+ const s=scrim.specialPlay;if(!s)return;
+ s.elapsed+=dt;const p=THREE.MathUtils.clamp(s.elapsed/s.duration,0,1);
+ if(s.stage==='snap'){
+  if(s.kind==='punt'){
+   const target=s.punterStart;
+   const start={x:0,z:s.line};
+   scrim.ball.position.set(start.x+(target.x-start.x)*p,.42+Math.sin(p*Math.PI)*.42,start.z+(target.z-start.z)*p);
+   s.kicker.model.action=p>.72?'catch':'idle';s.kicker.model.gameRunning=p>.72;
+   s.startPositions.forEach((q,i)=>{q.player.model.action=i<8?'block':'rush';q.player.model.gameRunning=true;});
+   if(p>=1){s.stage='flight';s.elapsed=0;s.duration=1.72; s.ballStart={x:target.x,z:target.z};s.kicker.model.action='kick';}
+  }else{
+   const holderPos=s.holder.model.group.position;
+   scrim.ball.position.set(0,.42, s.line+(holderPos.z-s.line)*p);
+   s.holder.model.action='catch';
+   if(p>=1){s.stage='kick';s.elapsed=0;s.duration=.82;s.kicker.model.action='kick';}
+  }
+ }else if(s.stage==='flight'){
+  const start=s.ballStart,end={x:(Math.random()-.5)*0.02,z:s.landingZ};
+  // Recompute a stable arc endpoint once; never randomize the ball's target each frame.
+  if(!s.ballEnd)s.ballEnd=end;
+  scrim.ball.position.set(start.x+(s.ballEnd.x-start.x)*p,.45+Math.sin(Math.PI*p)*7.6,start.z+(s.ballEnd.z-start.z)*p);
+  scrim.ball.rotation.x+=.22;s.kicker.model.action='kick';
+  s.startPositions.forEach((q,i)=>{const lane=(i%2===0?-1:1)*(.8+(i%3)*.34);q.player.model.group.position.x=q.x+(s.ballEnd.x+lane-q.x)*p*.55;q.player.model.group.position.z=q.z+(s.landingZ-s.dir*8-q.z)*p*.60;q.player.model.action='rush';q.player.model.gameRunning=true;});
+  s.returnPositions.forEach((q,i)=>{q.player.model.group.position.x=q.x;q.player.model.group.position.z=q.z+(s.landingZ-s.dir*3-q.z)*p*.15;q.player.model.action='block';q.player.model.gameRunning=true;});
+  s.returner.model.group.position.set(s.returner.model.group.position.x,0,s.landingZ);s.returner.model.action='catch';
+  if(p>=1){scrim.ball.position.set(s.returner.model.group.position.x,.78,s.landingZ);s.returner.model.action='catch';if(s.touchback||s.fairCatch){s.stage='end';s.elapsed=0;s.duration=.35;}else{s.stage='return';s.elapsed=0;s.duration=1.55;s.returnStart={x:s.returner.model.group.position.x,z:s.landingZ};}}
+ }else if(s.stage==='kick'){
+  const holderPos=s.holder.model.group.position;
+  const startZ=holderPos.z;
+  const x=s.endX*p;
+  const z=startZ+(s.goalZ-startZ)*p;
+  const y=.42+(s.endY-.42)*Math.sin(p*Math.PI/2);
+  scrim.ball.position.set(x,y,z);scrim.ball.rotation.x+=.38;
+  s.kicker.model.group.position.x=1.1+(0.28*p);s.kicker.model.action='kick';s.kicker.model.gameRunning=p<.8;
+  s.kickUnit.filter(q=>q!==s.holder).forEach(q=>{q.model.action='block';q.model.gameRunning=true;});
+  s.returnUnit.forEach(q=>{q.model.action='rush';q.model.gameRunning=true;});
+  if(p>=1){s.stage='end';s.elapsed=0;s.duration=.42;}
+ }else if(s.stage==='return'){
+  const start=s.returnStart,end={x:s.returnSpot===s.landingZ?start.x:start.x+(.8*(s.returnSpot-s.landingZ))*.03,z:s.returnSpot};
+  const z=start.z+(end.z-start.z)*p;
+  const x=start.x+Math.sin(p*Math.PI*2)*1.25;
+  s.returner.model.group.position.set(x,0,z);s.returner.model.action='carry';s.returner.model.gameRunning=true;
+  scrim.ball.position.set(x+.18,.98,z-s.dir*.15);
+  s.startPositions.forEach((q,i)=>{const lane=(i%2===0?-1:1)*(.8+(i%3)*.35);q.player.model.group.position.x+=(x+lane-q.player.model.group.position.x)*.055;q.player.model.group.position.z+=(z-s.dir*.65-q.player.model.group.position.z)*.055;q.player.model.action=i%3===0?'tackleApproach':'pursuit';q.player.model.gameRunning=true;});
+  s.returnPositions.forEach(q=>{q.player.model.group.position.x+=(x+Math.sign(q.x-x)*1.2-q.player.model.group.position.x)*.035;q.player.model.group.position.z+=(z-s.dir*1.0-q.player.model.group.position.z)*.035;q.player.model.action='block';q.player.model.gameRunning=true;});
+  if(p>=1){s.returner.model.gameRunning=false;s.returner.model.action='fall';s.stage='end';s.elapsed=0;s.duration=.45;}
+ }else if(s.stage==='end'&&s.elapsed>=s.duration){finishSpecialTeamsPlay();}
+}
 function finishPlay(){
  scrim.running=false;
  for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){pl.model.gameRunning=false;pl.plan=null;pl.coverTarget=null;pl.pursueCarrier=false;pl.zoneDrop=false;pl.breakTarget=null;pl.blockTarget=null;pl.rushTarget=null;pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;}
@@ -2335,6 +2783,10 @@ function finishPlay(){
  if(showHalf)showHalftimePresentation();
  else if(showOT)showOvertimePresentation();
  else if(showFinal&&scrim.isSeasonGame)finishSeasonGame();
+ else if(!scrim.gameOver&&scrim.down===4){
+  $('nextGamePlay').style.display='none';
+  if(scrim.offense==='forge')showFourthDownDecision();else cpuFourthDownDecision();
+ }
 }
 function simulateScheduledSeasonGame(){
  const week=Math.min(17,Math.max(1,careerState.week));
@@ -2390,7 +2842,7 @@ function startScrimmage(){
  scrim.isSeasonGame=!!pendingSeasonGame;scrim.gameOver=false;
  if(scrim.isSeasonGame&&activeSeasonFixture){scrim.opponentTeamId=activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home;}else{scrim.opponentTeamId='icr';}
  buildGameTeams();buildGameSidelines(scrim.opponentTeamId);pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
- scrim.active=true;scrim.running=false;scrim.tackleState=null;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.quarterLengthSeconds||300;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.firstHalfReceiver=null;scrim.secondHalfReceiver=null;scrim.coinTossWinner=null;scrim.activeDefenseCall=chooseCpuDefenseCall();
+ scrim.active=true;scrim.running=false;scrim.specialPlay=null;scrim.tackleState=null;scrim.breakActive=false;scrim.offense='forge';scrim.direction=-1;scrim.lineZ=own25Spot('forge');scrim.down=1;scrim.toGo=10;scrim.quarter=1;scrim.clock=scrim.quarterLengthSeconds||300;scrim.playClock=40;scrim.timeouts={forge:3,riveters:3};scrim.twoMinuteWarning=false;scrim.score={forge:0,riveters:0};scrim.playIndex=0;scrim.firstHalfReceiver=null;scrim.secondHalfReceiver=null;scrim.coinTossWinner=null;scrim.activeDefenseCall=chooseCpuDefenseCall();
  closePanel();document.exitPointerLock?.();locked=false;$('controls').style.display='none';$('objective').style.display='none';$('careerHubButton').style.display='none';$('leagueHubButton').style.display='none';$('location').textContent=scrim.isSeasonGame?'FOUNDRY FIELD · SIDELINE':'PRACTICE SIDELINE';
  gameDayRoot.visible=scrim.isSeasonGame;sidelineRoot.visible=scrim.isSeasonGame;practiceFenceGroup.visible=!scrim.isSeasonGame;setGameDayBoard(scrim.isSeasonGame&&activeSeasonFixture?leagueTeamById(activeSeasonFixture.home):null);
  scrim.cameraSide=(scrim.isSeasonGame&&activeSeasonFixture&&activeSeasonFixture.home!=='forge')?-1:1;scrim.cameraX=27.8;
@@ -2400,7 +2852,7 @@ function startScrimmage(){
 
 }
 function exitScrimmage(){
- if(!scrim.active)return;if(document.pointerLockElement)document.exitPointerLock();locked=false;pregameSequence=null;if(coinTossProps){coinTossProps.root.visible=false;}scrim.active=false;scrim.running=false;scrim.breakActive=false;gameDayRoot.visible=false;sidelineRoot.visible=false;practiceFenceGroup.visible=true;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';closeGameCinematic();$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
+ if(!scrim.active)return;if(document.pointerLockElement)document.exitPointerLock();locked=false;pregameSequence=null;if(coinTossProps){coinTossProps.root.visible=false;}scrim.active=false;scrim.running=false;scrim.specialPlay=null;scrim.breakActive=false;gameDayRoot.visible=false;sidelineRoot.visible=false;practiceFenceGroup.visible=true;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';closeGameCinematic();$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
  scrim.teams.forge.all.concat(scrim.teams.riveters.all).forEach(pl=>{pl.model.group.visible=false;pl.model.gameRunning=false;});scrim.ball.visible=false;$('openGameSheet').style.display='inline-block';$('callTimeout').style.display='none';$('exitScrimmage').textContent='EXIT SCRIMMAGE';scrim.isSeasonGame=false;scrim.gameOver=false;activeSeasonFixture=null;toast('Returned to the practice field.');
 }
@@ -2494,9 +2946,24 @@ function updateInteraction(){
 }
 
 // Layered animation: natural idle breathing, sprint cycles, blocking, throwing, catching and pursuit.
-function animateCharacters(t){
+function animateCharacters(t,dt=0.016){
  for(const c of characterAnimations){
   if(!c.group.visible)continue;
+  // V27 uses the GLB's real skeletal walk/jog/sprint/idle clips for normal movement.
+  // Football-specific actions (blocking, catching, throwing, kicking, falling) retain
+  // the existing tailored poses until sport-specific motion-capture clips are added.
+  if(c.importedRig&&c.mixer){
+    const clipName=desiredImportedClip(c);
+    if(clipName){
+      if(setImportedHumanClip(c,clipName,dt)){
+        c.group.position.y=c.baseY;
+        continue;
+      }
+    }
+    if(c.importedMode==='animated'){
+      c.mixer.stopAllAction();c.activeImportedClip=null;resetImportedHumanPose(c);c.importedMode='procedural';
+    }
+  }
   const phase=t*13.2+c.phase,run=Math.sin(phase),runOpp=Math.sin(phase+Math.PI);
   c.group.position.y=c.baseY+(c.gameRunning?Math.max(0,Math.sin(phase*2))*.025:Math.sin(t*1.7+c.phase)*.008);
   if(c.kind==='player'&&c.gameRunning){
@@ -2536,6 +3003,15 @@ function animateCharacters(t){
    }else if(c.action==='carry'){
     c.torso.rotation.x=.12;c.arms[0].rotation.x=-.95;c.arms[0].rotation.z=-.35;c.elbows[0].rotation.x=-.55;
     c.arms[1].rotation.x=.40;c.elbows[1].rotation.x=.22;
+   }else if(c.action==='kick'){
+    // Kicker/punter motion: support leg plants while the kicking leg swings through.
+    const kickPhase=Math.max(0,Math.sin(t*3.1+c.phase));
+    c.torso.rotation.x=-.13;c.torso.rotation.z=.035;
+    c.legs[0].rotation.x=-.48-.76*kickPhase;c.knees[0].rotation.x=.16+.78*kickPhase;
+    c.legs[1].rotation.x=.12;c.knees[1].rotation.x=.12;
+    c.arms[0].rotation.x=-.48;c.arms[0].rotation.z=-.15;
+    c.arms[1].rotation.x=-.68;c.arms[1].rotation.z=.18;
+    c.elbows.forEach(e=>e.rotation.x=-.24);
    }else if(c.action==='throw'){
     c.torso.rotation.y=.16;c.torso.rotation.x=-.06;
     c.arms[1].rotation.x=-1.35;c.arms[1].rotation.z=-.48;c.elbows[1].rotation.x=-1.0;
@@ -2607,7 +3083,7 @@ function updateGameSidelineCamera(dt){
 }
 
 function updatePlayClock(dt){
- if(!scrim.active||!scrim.isSeasonGame||scrim.running||scrim.breakActive||scrim.gameOver||sheetOpen)return;
+ if(!scrim.active||!scrim.isSeasonGame||scrim.running||scrim.breakActive||scrim.gameOver||sheetOpen||panelOpen||scrim.specialPlay)return;
  scrim.playClock=Math.max(0,scrim.playClock-dt);
  if(scrim.playClock<=0){
   // Delay-of-game penalty: five yards, same down, then reset the play clock.
@@ -2617,7 +3093,8 @@ function updatePlayClock(dt){
  if(scrim.clock<=120&&(scrim.quarter===2||scrim.quarter===4)&&!scrim.twoMinuteWarning){scrim.twoMinuteWarning=true;toast('TWO-MINUTE WARNING');$('gameStatus').textContent='TWO-MINUTE WARNING · Manage the clock.';}
  $('playClock').textContent=`PLAY CLOCK · ${Math.ceil(scrim.playClock).toString().padStart(2,'0')}`;
 }
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updatePregameSequence(dt);updateScrimmage(clock.elapsedTime);updateGameSidelineCamera(dt);updatePlayClock(dt);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime,dt);updatePregameSequence(dt);updateScrimmage(clock.elapsedTime);updateSpecialTeams(dt);updateGameSidelineCamera(dt);updatePlayClock(dt);renderer.render(scene,camera);}
+loadImportedHumanModel();
 animate();
 window.__nflGameReady=true;
 window.dispatchEvent(new Event('nfl:engine-ready'));
