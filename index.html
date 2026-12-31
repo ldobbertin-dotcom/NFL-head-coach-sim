@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V8</title>
+<title>NFL HEAD COACH — Milwaukee Forge V9</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -25,11 +25,10 @@
 #sheetHint b{color:#f6d7ad}
 #sheetHint.visible{display:block}
 
-/* V8: visible in-view clipboard. This is deliberately screen-space so its printed calls
-   remain readable and clickable in both the facility view and the elevated scrimmage view. */
+/* V9: clean in-view call sheet. No hand or arm is rendered yet. */
 #heldSheetUI{display:none;position:fixed;inset:0;z-index:30;pointer-events:none;}
 #heldSheetUI.visible{display:block}
-#heldClipboard{position:absolute;left:50%;bottom:2.4vh;transform:translateX(-50%) rotate(-2deg);width:min(448px,calc(100vw - 34px));height:min(650px,78vh);padding:13px;background:linear-gradient(135deg,#263c50,#122131);border:5px solid #172633;border-radius:15px;box-shadow:0 24px 55px #0009, inset 0 0 0 2px #8e9ba4;pointer-events:auto;z-index:2;}
+#heldClipboard{position:absolute;left:50%;bottom:2.0vh;transform:translateX(-50%);width:min(448px,calc(100vw - 34px));height:min(620px,70vh);padding:12px;background:linear-gradient(135deg,#344b60,#1d3043);border:4px solid #172633;border-radius:10px;box-shadow:0 24px 55px #0009, inset 0 0 0 2px #8e9ba4;pointer-events:auto;z-index:2;}
 #heldSheetPaper{height:100%;overflow:auto;background:#f7f5ee;color:#243447;border:1px solid #c9c5b9;border-radius:4px;padding:12px 13px 10px;box-shadow:inset 0 0 15px #d7d2c6;}
 .sheet-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-bottom:3px solid #b87545;padding:3px 2px 9px;margin-bottom:8px;}
 .sheet-head strong{display:block;font-size:14px;letter-spacing:1.1px;color:#1d344b;}
@@ -49,13 +48,10 @@
 .sheet-call em{display:block;color:#a4653d;font-size:8px;font-style:normal;font-weight:900;letter-spacing:1.2px;margin-top:3px;}
 .sheet-diagram{flex:0 0 104px;width:104px;height:43px;background:#f0f3ef;border-left:1px solid #d7ddd8;border-radius:3px;}
 .sheet-foot{border-top:2px solid #d2d5d2;margin-top:8px;padding:7px 2px 1px;color:#586875;font-size:8px;line-height:1.45;font-weight:800;letter-spacing:.45px;}
-.sheet-arm{position:absolute;z-index:1;left:calc(50% - 218px);bottom:-112px;width:104px;height:270px;border-radius:52px 52px 20px 20px;background:linear-gradient(90deg,#172b40,#38536d 55%,#20384f);transform:rotate(23deg);box-shadow:inset -7px 0 9px #08152266;pointer-events:none;}
-.sheet-hand{position:absolute;z-index:3;left:calc(50% - 185px);bottom:19vh;width:78px;height:68px;border-radius:48% 40% 45% 50%;background:linear-gradient(135deg,#d8a98a,#a8755c);border:1px solid #8b604d;transform:rotate(-21deg);box-shadow:0 5px 10px #0004;pointer-events:none;}
-.sheet-hand:before,.sheet-hand:after{content:'';position:absolute;left:38px;width:17px;height:39px;border-radius:12px;background:linear-gradient(90deg,#d9ad8d,#a97960);border:1px solid #966b53;}
-.sheet-hand:before{top:-17px;transform:rotate(13deg)}.sheet-hand:after{top:-11px;left:54px;height:32px;transform:rotate(24deg)}
+
 .sheet-help{position:absolute;left:50%;bottom:1.1vh;transform:translateX(-50%);padding:6px 10px;border-radius:4px;background:#172b3edc;color:#fff;font-size:9px;letter-spacing:.4px;white-space:nowrap;pointer-events:none;z-index:4;}
 #sheetHint{display:none!important}
-@media(max-width:650px){#heldClipboard{height:76vh;width:calc(100vw - 24px);bottom:2vh;padding:9px}.sheet-diagram{width:82px;flex-basis:82px}.sheet-hand{left:calc(50% - 165px);bottom:17vh}.sheet-arm{left:calc(50% - 190px)}.sheet-help{font-size:8px}}
+@media(max-width:650px){#heldClipboard{height:68vh;width:calc(100vw - 24px);bottom:2vh;padding:9px}.sheet-diagram{width:82px;flex-basis:82px}.sheet-help{font-size:8px}}
 
 @media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:18px}#controls{font-size:9px;max-width:175px}}
 
@@ -75,7 +71,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V8</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V9</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <div id="crosshair"></div>
   <div id="prompt" class="glass"><kbd>E</kbd><span id="promptText">INTERACT</span></div>
@@ -85,7 +81,6 @@
 <div id="toast"></div>
 <div id="sheetHint" aria-hidden="true"><b>PLAY SHEET IN HAND</b><br>Click a play on the clipboard or press <b>1–6</b> to choose it.<br>Press <b>E</b>, <b>TAB</b>, or <b>ESC</b> to put it away.</div>
 <div id="heldSheetUI" aria-hidden="true">
-  <div class="sheet-arm"></div><div class="sheet-hand"></div>
   <div id="heldClipboard"><div id="heldSheetPaper"></div></div>
   <div class="sheet-help">CLICK A PLAY OR PRESS 1–6 · TAB / E / ESC TO LOWER THE SHEET</div>
 </div>
@@ -132,72 +127,7 @@ const M={
   skin1:mat(0xc58f70),skin2:mat(0x895b43),skin3:mat(0xe0b394),skin4:mat(0x68452f),
   hair1:mat(0x211b19),hair2:mat(0x594331),hair3:mat(0x302b27),shirt:mat(0x1d3046)
 };
-// First-person held clipboard: actual 3D geometry parented to the coach camera.
-// Its printed play sheet is a canvas texture; the board follows the camera like a held prop.
-const clipboardRig = new THREE.Group();
-clipboardRig.visible = false;
-clipboardRig.position.set(.49, -1.30, -1.24);
-clipboardRig.rotation.set(-.045, -.12, -.045);
-camera.add(clipboardRig);
-const clipBoardMaterial = mat(0x24394d,.52,.12);
-const clipPaperCanvas = document.createElement('canvas');
-clipPaperCanvas.width = 768; clipPaperCanvas.height = 1024;
-const clipPaperCtx = clipPaperCanvas.getContext('2d');
-const clipPaperTexture = new THREE.CanvasTexture(clipPaperCanvas);
-clipPaperTexture.colorSpace = THREE.SRGBColorSpace;
-const clipboardBoard = new THREE.Mesh(new THREE.BoxGeometry(.76,1.00,.055),clipBoardMaterial);
-clipboardBoard.position.set(0,0,-.015); clipboardBoard.castShadow=false; clipboardBoard.receiveShadow=false; clipboardRig.add(clipboardBoard);
-const clipboardPaper = new THREE.Mesh(new THREE.PlaneGeometry(.685,.925),new THREE.MeshBasicMaterial({map:clipPaperTexture,toneMapped:false}));
-clipboardPaper.position.set(0,0,.016); clipboardRig.add(clipboardPaper);
-const clipMetal = new THREE.Mesh(new THREE.BoxGeometry(.19,.055,.045),new THREE.MeshStandardMaterial({color:0x9caab4,metalness:.72,roughness:.3}));
-clipMetal.position.set(0,.472,.045); clipboardRig.add(clipMetal);
-const clipJaw = new THREE.Mesh(new THREE.BoxGeometry(.13,.025,.018),new THREE.MeshStandardMaterial({color:0x4f5e68,metalness:.5,roughness:.4}));
-clipJaw.position.set(0,.438,.052); clipboardRig.add(clipJaw);
-function clipboardLimb(a,b,radius,material){
-  const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),delta=new THREE.Vector3().subVectors(vb,va);
-  const mesh=new THREE.Mesh(new THREE.CapsuleGeometry(radius,Math.max(.02,delta.length()-radius*2),4,10),material);
-  mesh.position.copy(va).add(vb).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
-  mesh.castShadow=false;mesh.receiveShadow=false;clipboardRig.add(mesh);return mesh;
-}
-const sleeveMaterial=mat(0x284762,.82),coachSkinMaterial=mat(0xc58f70,.8);
-// Forearm comes up from the lower edge and supports the clipboard; the hand wraps over its lower-left corner.
-clipboardLimb([-.43,-.71,.11],[-.22,-.31,.13],.115,sleeveMaterial);
-const handPalm=new THREE.Mesh(new THREE.SphereGeometry(.105,16,12),coachSkinMaterial);handPalm.scale.set(1.05,.72,.62);handPalm.position.set(-.205,-.285,.145);handPalm.castShadow=false;clipboardRig.add(handPalm);
-for(let i=0;i<3;i++){
-  const finger=new THREE.Mesh(new THREE.CapsuleGeometry(.025,.105,3,8),coachSkinMaterial);
-  finger.position.set(-.13+i*.045,-.255-i*.015,.155);finger.rotation.z=-.35;clipboardRig.add(finger);
-}
-const thumb=new THREE.Mesh(new THREE.CapsuleGeometry(.03,.10,3,8),coachSkinMaterial);thumb.position.set(-.31,-.22,.16);thumb.rotation.z=-.8;clipboardRig.add(thumb);
-let clipboardTargetY=-1.30, clipboardResumeLock=false;
-function drawClipboardTexture(defense=false){
-  const c=clipPaperCtx,w=clipPaperCanvas.width,h=clipPaperCanvas.height;
-  c.clearRect(0,0,w,h);c.fillStyle='#f7f4ea';c.fillRect(0,0,w,h);
-  c.strokeStyle='#c17b4c';c.lineWidth=8;c.strokeRect(17,17,w-34,h-34);
-  c.fillStyle='#1e3952';c.font='bold 35px Arial';c.fillText('MILWAUKEE FORGE',40,65);
-  c.fillStyle='#9a613d';c.font='bold 21px Arial';c.fillText(defense?'DEFENSIVE CALL SHEET':'OFFENSIVE CALL SHEET',40,103);
-  c.fillStyle='#657583';c.font='bold 15px Arial';c.fillText('WEEKLY GAME PLAN  ·  SIDELINE COPY',40,133);
-  c.strokeStyle='#bd794b';c.lineWidth=4;c.beginPath();c.moveTo(38,155);c.lineTo(w-38,155);c.stroke();
-  const calls=defense?defensiveCalls:offensiveCalls;
-  const selected=chosenPlay;
-  calls.forEach(([name,desc,tag],i)=>{
-    const y=177+i*116, selectedCall=name===selected;
-    c.fillStyle=selectedCall?'#f7e6d3':'#fffdf8';c.strokeStyle=selectedCall?'#bd7549':'#cbd2d5';c.lineWidth=selectedCall?4:2;
-    c.beginPath();c.roundRect(35,y,w-70,101,9);c.fill();c.stroke();
-    c.fillStyle='#294762';c.beginPath();c.arc(75,y+34,22,0,Math.PI*2);c.fill();
-    c.fillStyle='#fff';c.font='bold 20px Arial';c.textAlign='center';c.fillText(String(i+1),75,y+41);c.textAlign='left';
-    c.fillStyle='#20384e';c.font='bold 22px Arial';c.fillText(name.toUpperCase(),115,y+34);
-    c.fillStyle='#64717e';c.font='15px Arial';c.fillText(`${tag}  ·  ${desc}`,115,y+61);
-    // Mini route/coverage sketch printed on the card.
-    const sx=118,sy=y+82;c.strokeStyle='#c15d52';c.lineWidth=3;c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+42,sy-10);c.lineTo(sx+75,sy-2);c.stroke();
-    c.strokeStyle='#4778a3';c.beginPath();c.moveTo(sx+104,sy);c.lineTo(sx+136,sy-12);c.lineTo(sx+163,sy-4);c.stroke();
-    c.strokeStyle='#5a8a67';c.beginPath();c.moveTo(sx+194,sy);c.lineTo(sx+218,sy-10);c.stroke();
-    if(selectedCall){c.fillStyle='#a85f36';c.font='bold 13px Arial';c.fillText('CURRENT CALL',w-165,y+84);}
-  });
-  c.fillStyle='#344c62';c.font='bold 17px Arial';c.fillText(`CURRENT: ${selected.toUpperCase()}`,40,914);
-  c.fillStyle='#7b858d';c.font='14px Arial';c.fillText('1–6 SELECT  ·  CLICK A PLAY  ·  E / TAB / ESC PUT AWAY',40,947);
-  clipPaperTexture.needsUpdate=true;
-}
-
+// The play sheet is a foreground UI prop; no hand or arm model is rendered in V9.
 const staticColliders=[];
 function box(w,h,d,material,x,y,z,opts={}){
   const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);mesh.position.set(x,y,z);
@@ -299,6 +229,34 @@ wallSign('HEAD COACH OFFICE',5.17,5.05,14.0,-Math.PI/2,3.8,.9);
 wallSign('PLAYER LOCKER ROOM',-5.17,5.05,-14.0,Math.PI/2,3.8,.9);
 wallSign('PERFORMANCE CENTER',5.17,5.05,-14.0,-Math.PI/2,3.8,.9);
 wallSign('PRACTICE FIELD',0,5.25,-25.68,0,4.1,.9);
+
+// Interior room entrances: framed automatic glass doors. The two leaves are slid apart,
+// leaving a clear central passage so the coach can walk through without clipping.
+const interiorDoorGlass=new THREE.MeshStandardMaterial({color:0x9bc4d4,transparent:true,opacity:.34,roughness:.2,metalness:.08});
+const interiorDoorFrame=mat(0x71818c,.34,.56),interiorDoorHandle=mat(0xc58b55,.35,.52);
+function sideRoomDoor(x,z){
+  // Openings in the left/right corridor partitions; panels sit along the X-facing wall.
+  box(.10,4.25,1.72,interiorDoorGlass,x,2.12,z-1.90,{castShadow:false});
+  box(.10,4.25,1.72,interiorDoorGlass,x,2.12,z+1.90,{castShadow:false});
+  for(const dz of [-3.12,3.12])box(.16,4.45,.16,interiorDoorFrame,x,2.22,z+dz);
+  box(.16,.15,6.35,interiorDoorFrame,x,4.38,z);
+  box(.16,.12,6.35,interiorDoorFrame,x,.08,z);
+  for(const dz of [-1.10,1.10]){
+    box(.13,.48,.055,interiorDoorHandle,x+(x<0?.11:-.11),1.22,z+dz);
+  }
+}
+function crossRoomDoor(x,z){
+  // Openings in the divider walls between the front/back rooms on each wing.
+  box(1.72,4.25,.10,interiorDoorGlass,x-1.90,2.12,z,{castShadow:false});
+  box(1.72,4.25,.10,interiorDoorGlass,x+1.90,2.12,z,{castShadow:false});
+  for(const dx of [-3.12,3.12])box(.16,4.45,.16,interiorDoorFrame,x+dx,2.22,z);
+  box(6.35,.15,.16,interiorDoorFrame,x,4.38,z);
+  box(6.35,.12,.16,interiorDoorFrame,x,.08,z);
+  for(const dx of [-1.10,1.10])box(.055,.48,.13,interiorDoorHandle,x+dx,1.22,z+(z<0?.11:-.11));
+}
+for(const side of [-1,1])for(const z of [-13.125,13.125])sideRoomDoor(side*5.35,z);
+for(const x of [-13,13])crossRoomDoor(x,0);
+
 wallArt('ONE TEAM · ONE STANDARD',-21.68,4.15,5.5,Math.PI/2,3.2,1.55);
 wallArt('BUILT IN MILWAUKEE',21.68,4.15,5.5,-Math.PI/2,3.2,1.55);
 
@@ -368,30 +326,22 @@ for(const [z,n] of [[-42,10],[-51,20],[-59,30],[-68,40],[-76,50],[-85,40],[-94,3
 const midCanvas=document.createElement('canvas');midCanvas.width=512;midCanvas.height=256;const midCtx=midCanvas.getContext('2d');midCtx.fillStyle='#eee8dc';midCtx.font='bold 90px Arial';midCtx.textAlign='center';midCtx.textBaseline='middle';midCtx.fillText('FORGE',256,130);const midTex=new THREE.CanvasTexture(midCanvas);midTex.colorSpace=THREE.SRGBColorSpace;const midMesh=new THREE.Mesh(new THREE.PlaneGeometry(13,5),new THREE.MeshBasicMaterial({map:midTex,transparent:true,depthWrite:false}));midMesh.rotation.x=-Math.PI/2;midMesh.position.set(0,-.12,-76.5);scene.add(midMesh);
 // Goalpost at the far end.
 cylinder(.16,.2,9,M.copper,0,4.5,-124,16);box(15,.22,.22,M.copper,0,9,-124);box(.22,5,.22,M.copper,-7.4,11.4,-124);box(.22,5,.22,M.copper,7.4,11.4,-124);
-// Instanced stylized crowd: hundreds of spectators rendered in two draw calls.
-const crowdColors=[0x355c7d,0x71899c,0xb17a5a,0xe0e3e6,0x648a70,0xb65c56];
-const crowdCount=2*8*37;
-const crowdBodyMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
-const crowdHeadMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1});
-const crowdBodies=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.12,.32,2,5),crowdBodyMat,crowdCount);
-const crowdHeads=new THREE.InstancedMesh(new THREE.SphereGeometry(.105,6,5),crowdHeadMat,crowdCount);
-const crowdDummy=new THREE.Object3D();let crowdIndex=0;
+// Outdoor practice facility: no fans or spectator stands during practice.
+// A low, open safety fence defines the training-field perimeter without creating a stadium crowd.
+const practiceFence=mat(0x87939a,.7,.22);
 for(const side of [-1,1]){
-  box(9,8,91,mat(0x6b8295),side*37,3.8,-76.5,{castShadow:false});
-  for(let row=0;row<8;row++){
-    const y=.7+row*.84,z=-39-row*1.18;
-    for(let col=0;col<37;col++){
-      const x=side*34+(col-18)*.48+(row%2)*.12,depth=z+(col%3)*.1;
-      crowdDummy.position.set(x,y+.38,depth);crowdDummy.scale.set(1,.92+(col%4)*.05,1);crowdDummy.updateMatrix();crowdBodies.setMatrixAt(crowdIndex,crowdDummy.matrix);
-      crowdBodies.setColorAt(crowdIndex,new THREE.Color(crowdColors[(row*5+col*3)%crowdColors.length]));
-      crowdDummy.position.set(x,y+.77,depth);crowdDummy.scale.set(1,1,1);crowdDummy.updateMatrix();crowdHeads.setMatrixAt(crowdIndex,crowdDummy.matrix);
-      crowdHeads.setColorAt(crowdIndex,new THREE.Color([0xc58f70,0x895b43,0xe0b394,0x68452f][(row+col*3)%4]));crowdIndex++;
-    }
-  }
+  const fx=side*32.8;
+  box(.12,.12,91,practiceFence,fx,.78,-76.5,{castShadow:false});
+  box(.12,.12,91,practiceFence,fx,1.55,-76.5,{castShadow:false});
+  for(let z=-121;z<=-31;z+=7.5)box(.14,2.0,.14,practiceFence,fx,1.0,z,{castShadow:false});
 }
-crowdBodies.instanceMatrix.needsUpdate=true;crowdHeads.instanceMatrix.needsUpdate=true;scene.add(crowdBodies,crowdHeads);
-// A simple scoreboard at the far end of the field.
-box(18,7,.7,M.navyDark,0,15,-128);box(17.2,6.2,.08,mat(0x3d6485),0,15,-127.58,{castShadow:false});
+for(const z of [-31,-122]){
+  box(65,.12,.12,practiceFence,0,.78,z,{castShadow:false});
+  box(65,.12,.12,practiceFence,0,1.55,z,{castShadow:false});
+  for(let x=-32;x<=32;x+=7.5)box(.14,2.0,.14,practiceFence,x,1.0,z,{castShadow:false});
+}
+// Practice-center field clock and team sign; no spectator seating or fans.
+box(18,5,.7,M.navyDark,0,13,-128);box(17.2,4.2,.08,mat(0x3d6485),0,13,-127.58,{castShadow:false});
 
 // ================================================================
 // Character system v4: modular body parts with individual variation.
@@ -513,7 +463,7 @@ function toast(message){const t=$('toast');t.textContent=message;t.style.opacity
 function openPanel(html){closeHeldSheet(false);panelOpen=true;document.exitPointerLock?.();modalContent.innerHTML=html;modal.style.display='flex';}
 function closePanel(){modal.style.display='none';panelOpen=false;}
 function closeButton(){modalContent.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closePanel));}
-let sheetOpen=false,sheetDefense=false;
+let sheetOpen=false,sheetDefense=false,sheetReturnCamera=null,clipboardResumeLock=false;
 const offensiveCalls=[
  ['Inside Zone','Balanced interior run','RUN'],['Outside Zone','Stretch the defense to the edge','RUN'],['Duo','Downhill power concept','RUN'],
  ['Mesh Concept','Crossing routes underneath','PASS'],['PA Boot','Play action and moving pocket','PASS'],['Four Verticals','Attack deep coverage','PASS']
@@ -523,15 +473,23 @@ const defensiveCalls=[
 ];
 function closeHeldSheet(resume=true){
  if(!sheetOpen)return;
- sheetOpen=false;clipboardTargetY=-1.30;clipboardRig.visible=false;
+ sheetOpen=false;
  $('heldSheetUI').classList.remove('visible');$('heldSheetUI').setAttribute('aria-hidden','true');
  sheetHint.classList.remove('visible');sheetHint.setAttribute('aria-hidden','true');
+ // While scrimmaging, lower the sheet and return to the elevated play-follow camera.
+ if(scrim.active&&sheetReturnCamera){
+   camera.position.copy(sheetReturnCamera.position);
+   camera.rotation.copy(sheetReturnCamera.rotation);
+   camera.fov=sheetReturnCamera.fov;camera.updateProjectionMatrix();
+   yaw=sheetReturnCamera.yaw;pitch=sheetReturnCamera.pitch;
+ }
+ sheetReturnCamera=null;
  if(scrim.active)$('gameControls').style.visibility='visible';
  if(resume&&clipboardResumeLock&&!scrim.active&&!panelOpen)requestLock();
  clipboardResumeLock=false;
 }
 function selectSheetCall(name){
- chosenPlay=name;drawClipboardTexture(sheetDefense);closeHeldSheet(true);
+ chosenPlay=name;closeHeldSheet(true);
  if(scrim.active){$('gameStatus').textContent=`${chosenPlay} selected. Ready for the snap.`;$('snapGamePlay').style.display='inline-block';$('nextGamePlay').style.display='none';}
  else toast(`Play sheet call selected: ${chosenPlay}`);
 }
@@ -568,7 +526,16 @@ function renderHeldSheet(){
 function openHeldSheet(defense=false){
  if(panelOpen||sheetOpen)return;
  sheetDefense=!!defense;sheetOpen=true;clipboardResumeLock=locked&&!scrim.active;
- clipboardRig.visible=false;renderHeldSheet();$('heldSheetUI').classList.add('visible');$('heldSheetUI').setAttribute('aria-hidden','false');
+ // Save the elevated coaching camera, then step down to a first-person sideline viewpoint.
+ // The sheet is shown in front of the coach; no hand/arm art is rendered in this version.
+ if(scrim.active){
+   sheetReturnCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
+   camera.position.set(30.7,1.72,-76.5);
+   camera.lookAt(0,1.55,-76.5);
+   camera.fov=72;camera.updateProjectionMatrix();
+   yaw=camera.rotation.y;pitch=camera.rotation.x;
+ }
+ renderHeldSheet();$('heldSheetUI').classList.add('visible');$('heldSheetUI').setAttribute('aria-hidden','false');
  if(scrim.active)$('gameControls').style.visibility='hidden';
  if(document.pointerLockElement)document.exitPointerLock();locked=false;
 }
@@ -579,7 +546,7 @@ function rosterPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · FOOTBA
 function meetingPanel(){openPanel(`<div class="eyebrow">COACHES MEETING · PRESEASON DAY 1</div><h2>Establish the team's identity</h2><p class="muted">Your coordinators are ready for direction. Choose the opening emphasis for the Milwaukee Forge.</p>${[['physical','Establish the run','Build around physical football and a strong run game.'],['offense','Start fast on offense','Emphasize timing, spacing, and explosive passing.'],['defense','Win with the defense','Prioritize tackling, pressure, and coverage communication.']].map(([v,t,d])=>`<div class="play-row"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary priority" data-value="${v}">SELECT</button></div>`).join('')}<p class="muted">Current identity: <b style="color:#f0c49c">${teamPriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);modalContent.querySelectorAll('.priority').forEach(b=>b.addEventListener('click',()=>{teamPriority=b.dataset.value;toast('Team identity set: '+teamPriority);closePanel();$('objectiveTitle').textContent='Team identity established';$('objectiveText').textContent='Next, inspect the roster and set your first practice emphasis.';}));closeButton();}
 function playersPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · PLAYER OPERATIONS</div><h2>Player facilities</h2><p class="muted">The locker room and performance center are open. The practice field stays behind the glass doors until you deliberately start the 11-on-11 team period.</p><div class="grid"><div class="tile"><b>LOCKER ROOM</b><span>Individual lockers, team benches, and player meeting space.</span></div><div class="tile"><b>PERFORMANCE CENTER</b><span>Strength racks, conditioning equipment, and recovery area.</span></div><div class="tile"><b>PLAYER DEVELOPMENT</b><span>Position coaching and individual improvement plans.</span></div></div><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);closeButton();}
 function practicePanel(){openPanel(`<div class="eyebrow">PRACTICE PLANNING</div><h2>First team practice</h2><p class="muted">Choose what the team should emphasize. Full practice drills and player progression are planned for a later build.</p>${[['offense','Offensive fundamentals','Run concepts, route timing, and pass protection.'],['defense','Defensive fundamentals','Run fits, tackling angles, and coverage communication.'],['special','Special teams','Kicking operation, coverage, and field position.']].map(([v,t,d])=>`<div class="play-row"><div><b>${t}</b><small>${d}</small></div><button class="btn secondary practice" data-value="${v}">SELECT</button></div>`).join('')}<p class="muted">Practice emphasis: <b style="color:#f0c49c">${practicePriority}</b></p><div class="actions"><button class="btn secondary" data-close>CLOSE</button></div>`);modalContent.querySelectorAll('.practice').forEach(b=>b.addEventListener('click',()=>{practicePriority=b.dataset.value;toast('Practice emphasis saved: '+practicePriority);closePanel();$('objectiveTitle').textContent='Practice emphasis saved';$('objectiveText').textContent='Your first practice plan is ready for the team.';}));closeButton();}
-function fieldPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OUTDOOR PRACTICE</div><h2>11-on-11 team period</h2><p class="muted">The glass field doors stay closed while you prepare. Select START SCRIMMAGE to move to the sideline and begin the 11-on-11 team period; simply walking up to the doors will not start or enter the field.</p><div class="grid"><div class="tile"><b>OFFENSE</b><span>11 players · run and pass concepts · downs and distance.</span></div><div class="tile"><b>DEFENSE</b><span>11 defenders · pass rush, coverage, pursuit, and tackles.</span></div><div class="tile"><b>COACHING</b><span>Call plays, watch the action, and adjust on the next snap.</span></div></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="startScrimmage">START 11-ON-11 SCRIMMAGE</button></div>`);closeButton();$('startScrimmage').addEventListener('click',startScrimmage);} 
+function fieldPanel(){openPanel(`<div class="eyebrow">MILWAUKEE FORGE · OUTDOOR PRACTICE</div><h2>11-on-11 team period</h2><p class="muted">The glass field doors stay closed while you prepare. Select START SCRIMMAGE to move to the sideline and begin the 11-on-11 team period; simply walking up to the doors will not start or enter the field.</p><div class="grid"><div class="tile"><b>OFFENSE</b><span>11 players · run and pass concepts · empty practice facility.</span></div><div class="tile"><b>DEFENSE</b><span>11 defenders · pass rush, coverage, pursuit, and tackles.</span></div><div class="tile"><b>COACHING</b><span>Call plays, watch the action, and adjust on the next snap.</span></div></div><div class="actions"><button class="btn secondary" data-close>CANCEL</button><button class="btn" id="startScrimmage">START 11-ON-11 SCRIMMAGE</button></div>`);closeButton();$('startScrimmage').addEventListener('click',startScrimmage);} 
 function interact(station){switch(station.type){case'playbook':playbookPanel();break;case'roster':rosterPanel();break;case'meeting':meetingPanel();break;case'players':playersPanel();break;case'practice':practicePanel();break;case'field':fieldPanel();break;}}
 
 // ================================================================
@@ -876,11 +843,10 @@ function updateInteraction(){
 
 // Gentle idle and warm-up animations keep characters from looking frozen.
 function animateCharacters(t){for(const c of characterAnimations){if(!c.group.visible)continue;const warm=c.kind==='player';c.group.position.y=Math.sin(t*1.7+c.phase)*.012;if(warm&&c.gameRunning){c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*11+c.phase+i*Math.PI)*.48);c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*11+c.phase+i*Math.PI)*.52);}else if(warm){c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*2.3+c.phase+i*Math.PI)*.13);c.legs.forEach((l,i)=>l.rotation.x=Math.sin(t*2.3+c.phase+i*Math.PI)*.08);}else{c.arms.forEach((a,i)=>a.rotation.x=Math.sin(t*1.25+c.phase+i)*.035);}}}
-function updateHeldClipboard(t){if(!clipboardRig.visible)return;clipboardRig.position.y=THREE.MathUtils.lerp(clipboardRig.position.y,clipboardTargetY,.18);clipboardRig.rotation.z=-.045+Math.sin(t*1.8)*.006;clipboardRig.rotation.x=-.045+Math.sin(t*1.35)*.004;}
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updateScrimmage(clock.elapsedTime);updateHeldClipboard(clock.elapsedTime);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime);updateScrimmage(clock.elapsedTime);renderer.render(scene,camera);}
 animate();
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));});
 </script>
-<!-- V8: Visible in-view play sheet overlay; complete, framed field entrance. -->
+<!-- V9: first-person sideline play sheet, interior doors, fan-free practice field. -->
 </body>
 </html>
