@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V41</title>
+<title>NFL HEAD COACH — Milwaukee Forge V42</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -160,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V41</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V42</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -986,26 +986,31 @@ function setImportedHumanClip(model,name,dt,movementSpeed=0){
   }
   // Match the stride cadence to the distance the character actually travels.
   // This reduces foot sliding when the scripted football paths accelerate/decelerate.
-  const referenceSpeed={ 'walk':1.65, 'jog':3.25, 'sprint':5.25, 'idle-subtle':1.0 }[name]||3.2;
-  // The source clips are short (jog 1.17s, sprint 0.79s). V40 clamped them
-  // too low, making the limbs look slow even when the root moved quickly.
+  // These free GLB clips are generic locomotion cycles. Their native jog/sprint
+  // cadence is too gentle for football movement, so use a faster, distance-aware
+  // playback rate. The model root still controls world travel; this only drives
+  // the in-place skeleton animation.
+  const referenceSpeed={ 'walk':1.6, 'jog':2.75, 'sprint':4.1, 'idle-subtle':1.0 }[name]||2.75;
   const measuredRatio=(movementSpeed>0.12?movementSpeed:referenceSpeed)/referenceSpeed;
-  const targetRate=THREE.MathUtils.clamp(measuredRatio*1.28,1.08,1.78);
-  model.clipRate=(model.clipRate??1)+(targetRate-(model.clipRate??1))*Math.min(1,dt*8.5);
+  const cadenceBoost={ 'walk':1.45, 'jog':1.95, 'sprint':2.25, 'idle-subtle':1.0 }[name]||1.9;
+  const minRate=name==='walk'?1.18:name==='idle-subtle'?.88:1.55;
+  const maxRate=name==='sprint'?2.65:2.4;
+  const targetRate=THREE.MathUtils.clamp(measuredRatio*cadenceBoost,minRate,maxRate);
+  model.clipRate=(model.clipRate??1)+(targetRate-(model.clipRate??1))*Math.min(1,dt*12);
   action.setEffectiveTimeScale(model.clipRate);
   model.mixer.update(dt);
-  // The free generic locomotion clips have weak upper-body motion. Add a small,
-  // alternating shoulder/forearm layer after the mixer so the run reads clearly
-  // without replacing the source animation or changing the character scale.
-  const gaitHz=name==='walk'?7.6:name==='jog'?11.2:name==='sprint'?14.4:2.4;
-  model.gaitPhase=(model.gaitPhase||0)+dt*gaitHz*model.clipRate;
+  // Strengthen the otherwise subtle upper-body swing in the free locomotion
+  // clips. Keep this additive and modest so it reinforces, rather than replaces,
+  // the authored shoulder and elbow animation.
+  const gaitHz=name==='walk'?8.5:name==='jog'?12.2:name==='sprint'?14.8:2.4;
+  model.gaitPhase=(model.gaitPhase||0)+dt*gaitHz;
   const gait=Math.sin(model.gaitPhase);
-  const armAmplitude=name==='walk'?.17:name==='jog'?.29:name==='sprint'?.36:.035;
+  const armAmplitude=name==='walk'?.24:name==='jog'?.47:name==='sprint'?.60:.035;
   const bones=model.importedBones;
   if(bones?.leftUpperArm)bones.leftUpperArm.rotation.x+=gait*armAmplitude;
   if(bones?.rightUpperArm)bones.rightUpperArm.rotation.x-=gait*armAmplitude;
-  if(bones?.leftLowerArm)bones.leftLowerArm.rotation.x+=.035+Math.max(0,-gait)*armAmplitude*.24;
-  if(bones?.rightLowerArm)bones.rightLowerArm.rotation.x+=.035+Math.max(0,gait)*armAmplitude*.24;
+  if(bones?.leftLowerArm)bones.leftLowerArm.rotation.x+=.055+Math.max(0,-gait)*armAmplitude*.30;
+  if(bones?.rightLowerArm)bones.rightLowerArm.rotation.x+=.055+Math.max(0,gait)*armAmplitude*.30;
   // A restrained forward lean reinforces acceleration while preserving the
   // head and torso motion authored in the GLB clip.
   if((name==='jog'||name==='sprint')&&bones?.chest){
@@ -1022,8 +1027,8 @@ function desiredImportedClip(model){
   // generic locomotion clip, so catches, throws, blocks and falls stay legible.
   if(['block','throw','catch','kick','tackle','tackleApproach','wrap','hit','fall','brace','tackleMiss'].includes(action))return null;
   const speed=model.motionSpeed||0;
-  if(['rush','pursuit'].includes(action))return speed>2.65?'sprint':'jog';
-  if(['route','carry','dropback'].includes(action))return speed>4.15?'sprint':'jog';
+  if(['rush','pursuit'].includes(action))return speed>2.05?'sprint':'jog';
+  if(['route','carry','dropback'].includes(action))return speed>2.75?'sprint':'jog';
   return null;
 }
 async function loadImportedHumanModel(){
@@ -1463,7 +1468,7 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-// V41: highly visible live-ball carrier marker. The gold ring follows the
+// V42: highly visible live-ball carrier marker. The gold ring follows the
 // current ball holder and the HUD badge names them; during a pass it reports
 // BALL IN FLIGHT instead of highlighting the wrong player.
 const ballCarrierRing=new THREE.Mesh(
@@ -2748,7 +2753,7 @@ function setupPlayAnimation(playName){
 
  scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;
  scrim.outcome=result;
- scrim.playDuration=runPlay?5.65:(result.kind==='sack'?4.75:6.15);
+ scrim.playDuration=runPlay?4.35:(result.kind==='sack'?3.85:4.75);
  scrim.playTime=clock.elapsedTime;scrim.lastUpdate=scrim.playTime;
  scrim.ballMode=runPlay?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='sack'?'sack':'incomplete';
  scrim.ballStart={x:0,z:line};scrim.ballTarget={x:qbStart.x,z:qbStart.z};
@@ -3346,7 +3351,7 @@ function animateCharacters(t,dt=0.016){
     if(c.lastAnimationPosition&&dt>.001){
       const dx=rootPos.x-c.lastAnimationPosition.x,dz=rootPos.z-c.lastAnimationPosition.z;
       const rawSpeed=Math.hypot(dx,dz)/dt;
-      c.motionSpeed=(c.motionSpeed||0)+(rawSpeed-(c.motionSpeed||0))*Math.min(1,dt*8);
+      c.motionSpeed=(c.motionSpeed||0)+(rawSpeed-(c.motionSpeed||0))*Math.min(1,dt*14);
     }
     if(c.lastAnimationPosition)c.lastAnimationPosition.set(rootPos.x,0,rootPos.z);
     const clipName=desiredImportedClip(c);
