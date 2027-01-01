@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V42</title>
+<title>NFL HEAD COACH — Milwaukee Forge V43</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -160,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V42</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V43</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -1468,7 +1468,7 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-// V42: highly visible live-ball carrier marker. The gold ring follows the
+// V43: highly visible live-ball carrier marker. The gold ring follows the
 // current ball holder and the HUD badge names them; during a pass it reports
 // BALL IN FLIGHT instead of highlighting the wrong player.
 const ballCarrierRing=new THREE.Mesh(
@@ -2753,7 +2753,8 @@ function setupPlayAnimation(playName){
 
  scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;
  scrim.outcome=result;
- scrim.playDuration=runPlay?4.35:(result.kind==='sack'?3.85:4.75);
+ // V43: move players through the same authored routes much faster. This changes root-position travel time, not just limb animation cadence.
+  scrim.playDuration=runPlay?2.65:(result.kind==='sack'?2.75:3.15);
  scrim.playTime=clock.elapsedTime;scrim.lastUpdate=scrim.playTime;
  scrim.ballMode=runPlay?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='sack'?'sack':'incomplete';
  scrim.ballStart={x:0,z:line};scrim.ballTarget={x:qbStart.x,z:qbStart.z};
