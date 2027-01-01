@@ -916,54 +916,54 @@ bones.head.add(helmetShell);
     );
   }
 
-  // Front facemask.
-  // The upper section is raised toward eye level.
+ // V46: Facemask centered on the actual face.
+for (const side of [-1, 1]) {
+  // Side rails connect directly to the helmet.
   localRod(
     bones.head,
-    [-.105,.035,.185],
-    [.105,.035,.185],
+    [side * .125, .125, .055],
+    [side * .130, .075, .165],
     .007,
     mask
   );
 
-  // Middle face protection.
   localRod(
     bones.head,
-    [-.105,-.035,.205],
-    [.105,-.035,.205],
-    .0065,
+    [side * .130, .075, .165],
+    [side * .105, -.005, .220],
+    .007,
     mask
   );
+}
 
-  // Lower face protection.
+// Upper face cage.
+localRod(bones.head, [-.105,.105,.190], [.105,.105,.190], .0065, mask);
+
+// Middle face cage.
+localRod(bones.head, [-.105,.055,.215], [.105,.055,.215], .0065, mask);
+
+// Lower face cage.
+localRod(bones.head, [-.085,.005,.225], [.085,.005,.225], .0065, mask);
+
+// Vertical supports.
+for (const x of [-.065,.065]) {
   localRod(
     bones.head,
-    [-.080,-.105,.215],
-    [.080,-.105,.215],
-    .0065,
+    [x,.105,.195],
+    [x,.005,.225],
+    .0055,
     mask
   );
+}
 
-  // Interior vertical cage bars.
-  for(const x of [-.065,.065]){
-    localRod(
-      bones.head,
-      [x,.030,.188],
-      [x,-.105,.215],
-      .0055,
-      mask
-    );
-  }
-
-  // Chin cup.
-  const chinCup=new THREE.Mesh(
-    new THREE.SphereGeometry(.035,20,14),
-    padMat
-  );
-
-  chinCup.position.set(0,-.125,.175);
-  chinCup.scale.set(1.25,.48,.65);
-  bones.head.add(chinCup);
+// Chin cup.
+const chinCup = new THREE.Mesh(
+  new THREE.SphereGeometry(.035, 20, 14),
+  padMat
+);
+chinCup.position.set(0,-.025,.185);
+chinCup.scale.set(1.25,.48,.65);
+bones.head.add(chinCup);
 
   // Shoulder pad caps.
   const padTrim=makeImportedMat(
