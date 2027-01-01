@@ -815,71 +815,247 @@ function applyUniformMaterialsToSkinnedMesh(mesh,cfg){
   mesh.material.forEach(m=>{m.needsUpdate=true;});
   return true;
 }
-function addPlayerFootballGear(rig,bones,cfg){
-  // V40: open-front football helmet fitted to the imported head bone.
-  // The model's face points toward local +Z. Remove the forward shell sector so
-  // the eyes/visor area stays open and the facemask protects only the lower face.
-  const color=cfg.teamColor||0x28618e;
-  const helmet=makeImportedMat(color,.31,.13);
-  const mask=makeImportedMat(0xcbd4dc,.28,.52);
-  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.56).getHex(),.58,.08);
-  const padMat=makeImportedMat(0x202a33,.82,.01);
 
-  // Keep the rear and side shell, omitting a wide front-facing wedge (+Z).
+function addPlayerFootballGear(rig,bones,cfg){
+  // V45: Complete football helmet with a proper front opening.
+  // Imported player faces +Z.
+  const color=cfg.teamColor||0x28618e;
+  const helmet=makeImportedMat(color,.27,.16);
+  const mask=makeImportedMat(0xcbd4dc,.28,.58);
+  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.48).getHex(),.55,.10);
+  const padMat=makeImportedMat(0x202a33,.82,.01);
+  const strap=makeImportedMat(0x171e25,.86,.01);
+
+  // CONTINUOUS HELMET SHELL.
+  // Full 360-degree dome. No giant missing front section.
+  const shellRadius=.145;
+  const shellX=1.10;
+  const shellY=1.32;
+  const shellZ=1.18;
+  const shellY0=.105;
+  const shellZ0=.002;
+  const shellTheta=1.72;
+
   const helmetShell=new THREE.Mesh(
-   new THREE.SphereGeometry(.145,56,40,2.27,4.887,0,2.16),
+    new THREE.SphereGeometry(
+      shellRadius,
+      56,
+      40,
+      0,
+      Math.PI*2,
+      0,
+      shellTheta
+    ),
     helmet
   );
-  helmetShell.name='V40OpenFaceFootballHelmetShell';
-  helmetShell.position.set(0,.105,.002);
-  helmetShell.scale.set(1.10,1.32,1.18);
-  helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
 
-  // Side lower trim stops at the face opening; no solid shell crosses the eyes.
-  for(const side of [-1,1]){
-    localRod(bones.head,[side*.105,.055,-.055],[side*.112,.035,.035],.0075,darkTeam);
-    const earPad=new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),padMat);
-    earPad.position.set(side*.108,.018,.006);earPad.scale.set(.62,1.12,1.38);
-    earPad.castShadow=true;earPad.receiveShadow=true;bones.head.add(earPad);
-    const clip=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),mask);
-    clip.position.set(side*.116,.028,.052);clip.castShadow=true;bones.head.add(clip);
-    // Side supports connect the helmet shell to the cheek-level cage.
-    localRod(bones.head,[side*.112,.035,.052],[side*.095,.022,.145],.0062,mask);
-    // Uprights remain below the eye line, leaving the visor/eye opening clear.
-    localRod(bones.head,[side*.095,.018,.145],[side*.090,-.060,.181],.0063,mask);
-  }
-  // Lower-face cage: eye line stays open above the top crossbar.
-  localRod(bones.head,[-.090,-.006,.178],[.090,-.006,.178],.0062,mask);
-  localRod(bones.head,[-.086,-.058,.184],[.086,-.058,.184],.0060,mask);
-  localRod(bones.head,[-.060,-.026,.184],[.060,-.026,.184],.0055,mask);
+  helmetShell.name='V45FullFootballHelmet';
+  helmetShell.position.set(0,shellY0,shellZ0);
+  helmetShell.scale.set(shellX,shellY,shellZ);
+  helmetShell.castShadow=true;
+  helmetShell.receiveShadow=true;
+  bones.head.add(helmetShell);
 
-  // Chin strap attaches under the cheek pads and closes below the jaw.
-  const strap=makeImportedMat(0x202a33,.86,.01);
-  for(const side of [-1,1]){
-    localRod(bones.head,[side*.108,.005,.035],[side*.082,-.085,.105],.0040,strap);
+  // Continuous lower helmet rim.
+  const rimPoints=[];
+
+  for(let i=0;i<120;i++){
+    const phi=(i/120)*Math.PI*2;
+
+    rimPoints.push(new THREE.Vector3(
+      -shellRadius*Math.cos(phi)*Math.sin(shellTheta)*shellX,
+      shellY0+shellRadius*Math.cos(shellTheta)*shellY,
+      shellZ0+shellRadius*Math.sin(phi)*Math.sin(shellTheta)*shellZ
+    ));
   }
 
-  // Shoulder-pad caps follow the animated chest, with restrained proportions.
-  const padTrim=makeImportedMat(new THREE.Color(color).multiplyScalar(.72).getHex(),.68,.02);
+  const rim=new THREE.Mesh(
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3(rimPoints,true),
+      120,
+      .008,
+      10,
+      true
+    ),
+    darkTeam
+  );
+
+  rim.position.set(0,0,0);
+  bones.head.add(rim);
+
+  // Ear pads and helmet side hardware.
   for(const side of [-1,1]){
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(.105,20,14),helmet);
-    cap.position.set(side*.178,.105,-.018);cap.scale.set(1.35,.62,1.12);
-    cap.castShadow=true;cap.receiveShadow=true;bones.chest.add(cap);
-    const edge=new THREE.Mesh(new THREE.SphereGeometry(.106,18,12),padTrim);
-    edge.position.set(side*.178,.082,-.018);edge.scale.set(1.32,.35,1.13);
-    edge.castShadow=true;edge.receiveShadow=true;bones.chest.add(edge);
+    const earCup=new THREE.Mesh(
+      new THREE.CylinderGeometry(.026,.026,.018,24),
+      padMat
+    );
+
+    earCup.rotation.z=Math.PI/2;
+    earCup.position.set(side*.139,.015,.005);
+    bones.head.add(earCup);
+
+    const earPlate=new THREE.Mesh(
+      new THREE.CylinderGeometry(.021,.021,.020,24),
+      helmet
+    );
+
+    earPlate.rotation.z=Math.PI/2;
+    earPlate.position.set(side*.145,.015,.005);
+    bones.head.add(earPlate);
+
+    // Facemask mounting brackets attached to helmet.
+    localRod(
+      bones.head,
+      [side*.115,.075,.025],
+      [side*.132,.045,.125],
+      .009,
+      mask
+    );
+
+    // Outer facemask rails surround the cheeks.
+    localRod(
+      bones.head,
+      [side*.132,.045,.125],
+      [side*.115,-.055,.205],
+      .008,
+      mask
+    );
+
+    localRod(
+      bones.head,
+      [side*.115,-.055,.205],
+      [side*.080,-.115,.215],
+      .007,
+      mask
+    );
+
+    // Chin straps.
+    localRod(
+      bones.head,
+      [side*.135,.015,.015],
+      [side*.095,-.105,.135],
+      .005,
+      strap
+    );
+  }
+
+  // Front facemask.
+  // The upper section is raised toward eye level.
+  localRod(
+    bones.head,
+    [-.105,.035,.185],
+    [.105,.035,.185],
+    .007,
+    mask
+  );
+
+  // Middle face protection.
+  localRod(
+    bones.head,
+    [-.105,-.035,.205],
+    [.105,-.035,.205],
+    .0065,
+    mask
+  );
+
+  // Lower face protection.
+  localRod(
+    bones.head,
+    [-.080,-.105,.215],
+    [.080,-.105,.215],
+    .0065,
+    mask
+  );
+
+  // Interior vertical cage bars.
+  for(const x of [-.065,.065]){
+    localRod(
+      bones.head,
+      [x,.030,.188],
+      [x,-.105,.215],
+      .0055,
+      mask
+    );
+  }
+
+  // Chin cup.
+  const chinCup=new THREE.Mesh(
+    new THREE.SphereGeometry(.035,20,14),
+    padMat
+  );
+
+  chinCup.position.set(0,-.125,.175);
+  chinCup.scale.set(1.25,.48,.65);
+  bones.head.add(chinCup);
+
+  // Shoulder pad caps.
+  const padTrim=makeImportedMat(
+    new THREE.Color(color).multiplyScalar(.72).getHex(),
+    .68,
+    .02
+  );
+
+  for(const side of [-1,1]){
+    const cap=new THREE.Mesh(
+      new THREE.SphereGeometry(.105,20,14),
+      helmet
+    );
+
+    cap.position.set(side*.178,.105,-.018);
+    cap.scale.set(1.35,.62,1.12);
+    bones.chest.add(cap);
+
+    const edge=new THREE.Mesh(
+      new THREE.SphereGeometry(.106,18,12),
+      padTrim
+    );
+
+    edge.position.set(side*.178,.082,-.018);
+    edge.scale.set(1.32,.35,1.13);
+    bones.chest.add(edge);
+
     const gloveMat=makeImportedMat(0x202b35,.82,.02);
-    const glove=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),gloveMat);
-    glove.position.set(0,-.005,.018);glove.scale.set(1.18,.82,1.05);
+
+    const glove=new THREE.Mesh(
+      new THREE.SphereGeometry(.045,14,10),
+      gloveMat
+    );
+
+    glove.position.set(0,-.005,.018);
+    glove.scale.set(1.18,.82,1.05);
+
     (side<0?bones.leftHand:bones.rightHand).add(glove);
   }
+
+  // Jersey numbers.
   if(cfg.number!==undefined&&cfg.number!==null&&String(cfg.number)!==''){
     const tex=jerseyNumberTexture(cfg.number);
-    const numberMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
-    const front=new THREE.Mesh(new THREE.PlaneGeometry(.115,.145),numberMat);
-    front.position.set(0,.012,.126);bones.chest.add(front);
-    const back=new THREE.Mesh(new THREE.PlaneGeometry(.115,.145),numberMat.clone());
-    back.position.set(0,.012,-.126);back.rotation.y=Math.PI;bones.chest.add(back);
+
+    const numberMat=new THREE.MeshBasicMaterial({
+      map:tex,
+      transparent:true,
+      depthWrite:false,
+      side:THREE.DoubleSide,
+      polygonOffset:true,
+      polygonOffsetFactor:-2
+    });
+
+    const front=new THREE.Mesh(
+      new THREE.PlaneGeometry(.115,.145),
+      numberMat
+    );
+
+    front.position.set(0,.012,.126);
+    bones.chest.add(front);
+
+    const back=new THREE.Mesh(
+      new THREE.PlaneGeometry(.115,.145),
+      numberMat.clone()
+    );
+
+    back.position.set(0,.012,-.126);
+    back.rotation.y=Math.PI;
+    bones.chest.add(back);
   }
 }
 function addCoachGear(rig,bones,cfg){
