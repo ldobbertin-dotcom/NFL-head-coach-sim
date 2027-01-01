@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V38</title>
+<title>NFL HEAD COACH — Milwaukee Forge V39</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -158,7 +158,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V38</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V39</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -813,24 +813,52 @@ function applyUniformMaterialsToSkinnedMesh(mesh,cfg){
   return true;
 }
 function addPlayerFootballGear(rig,bones,cfg){
-  // The body mesh itself is color-partitioned; these are small equipment pieces
-  // attached to the skeleton, not duplicate torso/clothing shells.
+  // V39: helmet crown and facemask are fitted to the uploaded GLB head bone.
+  // The source head spans roughly x +/- .093, y -.01 to .223, z -.102 to .126;
+  // its face points toward local +Z. Keep the character's approved scale intact.
   const color=cfg.teamColor||0x28618e;
-  const helmet=makeImportedMat(color,.36,.13);
-  const mask=makeImportedMat(0xc6d0d8,.34,.52);
-  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.62).getHex(),.62,.08);
-  const helmetShell=new THREE.Mesh(new THREE.SphereGeometry(.135,32,24,0,Math.PI*2,0,Math.PI*.72),helmet);
-  helmetShell.name='V38HelmetShell';
-  helmetShell.position.set(0,.045,.012);
-  helmetShell.scale.set(1.10,1.02,1.18);
+  const helmet=makeImportedMat(color,.34,.10);
+  const mask=makeImportedMat(0xcbd4dc,.30,.48);
+  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.60).getHex(),.58,.08);
+
+  // A higher, more complete dome covers the scalp without hanging over the face.
+  const helmetShell=new THREE.Mesh(
+    new THREE.SphereGeometry(.135,36,28,0,Math.PI*2,0,Math.PI*.58),
+    helmet
+  );
+  helmetShell.name='V39FootballHelmetShell';
+  helmetShell.position.set(0,.105,.002);
+  helmetShell.scale.set(1.10,1.32,1.18);
   helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
-  // Compact facemask aligned to the GLB's confirmed forward (+Z) direction.
-  localRod(bones.head,[-.105,.075,.115],[-.105,-.055,.205],.0055,mask);
-  localRod(bones.head,[.105,.075,.115],[.105,-.055,.205],.0055,mask);
-  localRod(bones.head,[-.105,.035,.205],[.105,.035,.205],.0065,mask);
-  localRod(bones.head,[-.105,-.045,.215],[.105,-.045,.215],.0065,mask);
-  localRod(bones.head,[0,.075,.215],[0,-.055,.215],.0055,mask);
-  // Subtle shoulder-pad caps follow the chest bone and broaden the football silhouette.
+
+  // Lower helmet rim and small side clips visually connect the cage to the shell.
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.113,.007,8,36),darkTeam);
+  rim.rotation.x=Math.PI/2;
+  rim.position.set(0,.055,.002);
+  rim.scale.set(1.04,.98,1);
+  rim.castShadow=true;bones.head.add(rim);
+  for(const side of [-1,1]){
+    const clip=new THREE.Mesh(new THREE.SphereGeometry(.013,12,10),mask);
+    clip.position.set(side*.105,.048,.055);
+    clip.castShadow=true;bones.head.add(clip);
+
+    // Side support travels forward from the helmet clip to the face cage.
+    localRod(bones.head,[side*.103,.048,.058],[side*.091,.045,.151],.0065,mask);
+    // Front vertical rail runs from cheek level to just below the brow.
+    localRod(bones.head,[side*.091,.060,.151],[side*.091,-.012,.178],.0062,mask);
+  }
+  // Two crossbars and a narrow centre bar form a compact, recognizable cage.
+  localRod(bones.head,[-.091,.045,.177],[.091,.045,.177],.0062,mask);
+  localRod(bones.head,[-.086,-.004,.181],[.086,-.004,.181],.0060,mask);
+  localRod(bones.head,[0,.045,.184],[0,-.004,.187],.0054,mask);
+
+  // Small chin strap anchors sit at the lower sides of the helmet.
+  const strap=makeImportedMat(0x202a33,.86,.01);
+  for(const side of [-1,1]){
+    localRod(bones.head,[side*.105,.025,.018],[side*.082,-.025,.105],.0038,strap);
+  }
+
+  // Shoulder-pad caps follow the animated chest, with restrained proportions.
   const padMat=makeImportedMat(color,.66,.04);
   const padTrim=makeImportedMat(new THREE.Color(color).multiplyScalar(.72).getHex(),.68,.02);
   for(const side of [-1,1]){
@@ -840,13 +868,11 @@ function addPlayerFootballGear(rig,bones,cfg){
     const edge=new THREE.Mesh(new THREE.SphereGeometry(.106,18,12),padTrim);
     edge.position.set(side*.178,.082,-.018);edge.scale.set(1.32,.35,1.13);
     edge.castShadow=true;bones.chest.add(edge);
-    // Dark glove cuffs are attached to the animated hands, so they follow arm motion.
     const gloveMat=makeImportedMat(0x202b35,.82,.02);
     const glove=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),gloveMat);
     glove.position.set(0,-.005,.018);glove.scale.set(1.18,.82,1.05);
     (side<0?bones.leftHand:bones.rightHand).add(glove);
   }
-  // Small front/back jersey numbers remain attached to the animated chest.
   if(cfg.number!==undefined&&cfg.number!==null&&String(cfg.number)!==''){
     const tex=jerseyNumberTexture(cfg.number);
     const numberMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
@@ -928,6 +954,7 @@ function applyImportedHumanModel(model){
     for(const child of [...model.group.children])model.group.remove(child);
     model.group.add(rig);
     model.importedRoot=rig;model.importedRig=true;model.importedBones=bones;model.restBones=restBones;
+    model.lastAnimationPosition=new THREE.Vector3(model.group.position.x,0,model.group.position.z);model.motionSpeed=0;model.clipRate=1;
     setCharacterFacingDirection(model,priorFacing.x,priorFacing.z);
     model.torso=bones.chest;model.headGroup=bones.head;
     model.arms=[bones.leftUpperArm,bones.rightUpperArm];
@@ -949,22 +976,38 @@ function resetImportedHumanPose(model){
   if(!model.restBones)return;
   for(const item of model.restBones){item.bone.position.copy(item.position);item.bone.quaternion.copy(item.quaternion);item.bone.scale.copy(item.scale);}
 }
-function setImportedHumanClip(model,name,dt){
+function setImportedHumanClip(model,name,dt,movementSpeed=0){
   const action=model.importedActions?.[name];if(!action)return false;
   if(model.activeImportedClip!==name){
     const previous=model.importedActions[model.activeImportedClip];
-    action.reset();action.enabled=true;action.setEffectiveTimeScale(name==='sprint'?1.12:1);action.setEffectiveWeight(1);action.play();
-    if(previous)previous.crossFadeTo(action,.18,false);else action.fadeIn(.18);
+    action.reset();action.enabled=true;action.setEffectiveWeight(1);action.play();
+    if(previous)previous.crossFadeTo(action,.22,false);else action.fadeIn(.22);
     model.activeImportedClip=name;model.importedMode='animated';
   }
-  model.mixer.update(dt);return true;
+  // Match the stride cadence to the distance the character actually travels.
+  // This reduces foot sliding when the scripted football paths accelerate/decelerate.
+  const referenceSpeed={ 'walk':1.65, 'jog':3.25, 'sprint':5.25, 'idle-subtle':1.0 }[name]||3.2;
+  const targetRate=THREE.MathUtils.clamp((movementSpeed||referenceSpeed*.88)/referenceSpeed,.78,1.38);
+  model.clipRate=(model.clipRate??1)+(targetRate-(model.clipRate??1))*Math.min(1,dt*5.5);
+  action.setEffectiveTimeScale(model.clipRate);
+  model.mixer.update(dt);
+  // A small chest counter-lean helps the generic running clips read as field movement.
+  if((name==='jog'||name==='sprint')&&model.importedBones?.chest){
+    const intensity=THREE.MathUtils.clamp((movementSpeed||0)/5.8,0,1);
+    model.importedBones.chest.rotateX(-(name==='sprint'?.075:.035)*intensity);
+  }
+  return true;
 }
 function desiredImportedClip(model){
-  const a=model.action||'idle';
-  if(!model.gameRunning||a==='idle')return 'idle-subtle';
-  if(a==='walk')return 'walk';
-  if(['rush','pursuit','tackleApproach'].includes(a))return 'sprint';
-  if(['route','carry','dropback'].includes(a))return 'jog';
+  const action=model.action||'idle';
+  if(!model.gameRunning||action==='idle')return 'idle-subtle';
+  if(action==='walk')return 'walk';
+  // Contact/skill actions use the dedicated procedural pose path instead of a
+  // generic locomotion clip, so catches, throws, blocks and falls stay legible.
+  if(['block','throw','catch','kick','tackle','tackleApproach','wrap','hit','fall','brace','tackleMiss'].includes(action))return null;
+  const speed=model.motionSpeed||0;
+  if(['rush','pursuit'].includes(action))return speed>2.65?'sprint':'jog';
+  if(['route','carry','dropback'].includes(action))return speed>4.15?'sprint':'jog';
   return null;
 }
 async function loadImportedHumanModel(){
@@ -981,7 +1024,7 @@ async function loadImportedHumanModel(){
     for(const character of characterAnimations)if(applyImportedHumanModel(character))upgraded++;
     importedHumanStatus='loaded';
     setCharacterAssetStatus(`ANIMATED HUMAN MODELS READY · ${upgraded} CHARACTERS UPGRADED · ${importedHumanClips.length} MOTION CLIPS FOUND`,true);
-    console.info(`V38 animated human models applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
+    console.info(`V39 animated human models applied to ${upgraded} characters. Clips:`,importedHumanClips.map(c=>c.name));
     window.dispatchEvent(new CustomEvent('nfl:character-models-ready',{detail:{upgraded,clips:importedHumanClips.length}}));
   }catch(error){
     importedHumanStatus='fallback';
@@ -3190,9 +3233,18 @@ function animateCharacters(t,dt=0.016){
   // Football-specific actions (blocking, catching, throwing, kicking, falling) retain
   // the existing tailored poses until sport-specific motion-capture clips are added.
   if(c.importedRig&&c.mixer){
+    // Measure root travel between frames; the GLB clips are in-place motions.
+    // Their playback rate is synchronized to this measured world-space speed.
+    const rootPos=c.group.position;
+    if(c.lastAnimationPosition&&dt>.001){
+      const dx=rootPos.x-c.lastAnimationPosition.x,dz=rootPos.z-c.lastAnimationPosition.z;
+      const rawSpeed=Math.hypot(dx,dz)/dt;
+      c.motionSpeed=(c.motionSpeed||0)+(rawSpeed-(c.motionSpeed||0))*Math.min(1,dt*8);
+    }
+    if(c.lastAnimationPosition)c.lastAnimationPosition.set(rootPos.x,0,rootPos.z);
     const clipName=desiredImportedClip(c);
     if(clipName){
-      if(setImportedHumanClip(c,clipName,dt)){
+      if(setImportedHumanClip(c,clipName,dt,c.motionSpeed||0)){
         c.group.position.y=c.baseY;
         continue;
       }
