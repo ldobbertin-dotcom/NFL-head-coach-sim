@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V47</title>
+<title>NFL HEAD COACH — Milwaukee Forge V48</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -160,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V47</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V48</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -1270,16 +1270,17 @@ function makeCharacter(config){
   const model={group,torso,headGroup,arms,elbows,legs,knees,kind,position,name,config:{...config,kind,position,name,skin,hair,teamColor,number},phase:characterAnimations.length*1.37,gameRunning:false,action:'idle',baseY:0,importedRig:false,mixer:null,facingDirection:{x:-Math.sin(group.rotation.y),z:-Math.cos(group.rotation.y)}};
   characterAnimations.push(model);scene.add(group);if(importedHumanTemplate)applyImportedHumanModel(model);return model;
 }
-// V47 GAME-DAY ENVIRONMENT: full stadium bowl, visible crowd, and both team sidelines.
+// V48 GAME-DAY ENVIRONMENT: full stadium bowl, animated crowd, and both team sidelines.
 // All stadium seating, spectators, benches, and sideline staff remain hidden during practice.
 const gameDayRoot=new THREE.Group();scene.add(gameDayRoot);gameDayRoot.visible=false;
 const stadiumCrowdRoot=new THREE.Group();gameDayRoot.add(stadiumCrowdRoot);
 const sidelineRoot=new THREE.Group();gameDayRoot.add(sidelineRoot);
 function groupedBox(root,w,h,d,material,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;root.add(m);return m;}
 let stadiumBoardCanvasRef=null,stadiumBoardTextureRef=null;
+let stadiumCrowdMotion=null;
 function setGameDayBoard(homeTeam){if(!stadiumBoardCanvasRef||!stadiumBoardTextureRef)return;const ctx=stadiumBoardCanvasRef.getContext('2d');const venue=homeTeam?.id==='forge'?'FOUNDRY FIELD':`${homeTeam?.city||'AWAY'} STADIUM`;ctx.fillStyle='#10253a';ctx.fillRect(0,0,1024,320);ctx.fillStyle='#d49a68';ctx.fillRect(0,0,1024,14);ctx.fillStyle='#f6f0e6';ctx.font='900 76px Arial';ctx.textAlign='center';ctx.fillText(venue,512,145);ctx.font='bold 32px Arial';ctx.fillStyle='#efc99f';ctx.fillText(homeTeam?`${homeTeam.city.toUpperCase()} · GAME DAY`:'MILWAUKEE FORGE · PRACTICE',512,225);stadiumBoardTextureRef.needsUpdate=true;}
 function buildGameCrowd(){
- // V47 GAME-DAY STADIUM: a full, multi-level bowl with a much more readable crowd.
+ // V48 GAME-DAY STADIUM: full bowl with animated spectator reactions.
  // Practice mode remains empty because gameDayRoot is hidden outside season games.
  const concrete=mat(0x657582,.88),darkConcrete=mat(0x27394a,.86),
        standMat=mat(0x344b60,.84),seatMat=mat(0x526b80,.78),
@@ -1366,11 +1367,12 @@ function buildGameCrowd(){
  const armMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.86});
  const bodies=new THREE.InstancedMesh(bodyGeo,bodyMat,count);
  const heads=new THREE.InstancedMesh(headGeo,headMat,count);
- const leftArms=new THREE.InstancedMesh(armGeo,armMat,Math.max(1,fanSpots.filter(f=>f.wave).length));
- const rightArms=new THREE.InstancedMesh(armGeo,armMat,Math.max(1,fanSpots.filter(f=>f.wave).length));
+ const leftArms=new THREE.InstancedMesh(armGeo,armMat,count);
+ const rightArms=new THREE.InstancedMesh(armGeo,armMat,count);
  bodies.instanceMatrix.setUsage(THREE.StaticDrawUsage);heads.instanceMatrix.setUsage(THREE.StaticDrawUsage);
- leftArms.instanceMatrix.setUsage(THREE.StaticDrawUsage);rightArms.instanceMatrix.setUsage(THREE.StaticDrawUsage);
- const dummy=new THREE.Object3D();let waveIndex=0;
+ leftArms.instanceMatrix.setUsage(THREE.DynamicDrawUsage);rightArms.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ const dummy=new THREE.Object3D();
+ const crowdFans=[];
  for(let i=0;i<count;i++){
   const f=fanSpots[i];
   // Larger upper bodies and heads remain readable from the sideline camera.
@@ -1378,19 +1380,23 @@ function buildGameCrowd(){
   bodies.setMatrixAt(i,dummy.matrix);bodies.setColorAt(i,new THREE.Color(f.shirt));
   dummy.position.set(f.x,f.y+1.06,f.z);dummy.scale.set(1,1,1);dummy.updateMatrix();
   heads.setMatrixAt(i,dummy.matrix);heads.setColorAt(i,new THREE.Color(f.skin));
-  if(f.wave){
-   for(const [which,armMesh] of [[-1,leftArms],[1,rightArms]]){
-    dummy.position.set(f.x+which*.27,f.y+.83,f.z);
-    dummy.rotation.set(0,f.rot,which<0?-.78:.78);
-    dummy.scale.set(1,1,1);dummy.updateMatrix();armMesh.setMatrixAt(waveIndex,dummy.matrix);armMesh.setColorAt(waveIndex,new THREE.Color(f.shirt));
-   }
-   waveIndex++;
+  // Every spectator has arms. Most rest at their sides; selected fans wave between plays.
+  const phase=seeded(i+831)*Math.PI*2;
+  crowdFans.push({x:f.x,y:f.y,z:f.z,rot:f.rot,wave:f.wave,phase});
+  for(const [which,armMesh] of [[-1,leftArms],[1,rightArms]]){
+   const offsetX=Math.cos(f.rot)*which*.255;
+   const offsetZ=-Math.sin(f.rot)*which*.255;
+   dummy.position.set(f.x+offsetX,f.y+.60,f.z+offsetZ);
+   dummy.rotation.set(0,f.rot,which*.055);
+   dummy.scale.set(1,1,1);dummy.updateMatrix();
+   armMesh.setMatrixAt(i,dummy.matrix);armMesh.setColorAt(i,new THREE.Color(f.shirt));
   }
  }
  for(const mesh of [bodies,heads,leftArms,rightArms]){mesh.castShadow=false;mesh.receiveShadow=false;mesh.frustumCulled=false;stadiumCrowdRoot.add(mesh);}
  bodies.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;leftArms.instanceMatrix.needsUpdate=true;rightArms.instanceMatrix.needsUpdate=true;
  if(bodies.instanceColor)bodies.instanceColor.needsUpdate=true;if(heads.instanceColor)heads.instanceColor.needsUpdate=true;
  if(leftArms.instanceColor)leftArms.instanceColor.needsUpdate=true;if(rightArms.instanceColor)rightArms.instanceColor.needsUpdate=true;
+ stadiumCrowdMotion={leftArms,rightArms,fans:crowdFans,intensity:0,hold:0,lastMatrixUpdate:-1,dummy:new THREE.Object3D()};
  // Large end-zone video board and a second-level scoreboard fascia.
  const boardCanvas=document.createElement('canvas');boardCanvas.width=1024;boardCanvas.height=320;
  const boardCtx=boardCanvas.getContext('2d');boardCtx.fillStyle='#10253a';boardCtx.fillRect(0,0,1024,320);
@@ -1406,6 +1412,43 @@ function buildGameCrowd(){
    groupedBox(stadiumCrowdRoot,15,.55,1.0,roofEdgeMat,side*59.5,23.0,z);
   }
  }
+}
+function triggerCrowdReaction(intensity=0.55,duration=2.6){
+ if(!stadiumCrowdMotion)return;
+ const c=stadiumCrowdMotion;
+ c.intensity=Math.max(c.intensity,THREE.MathUtils.clamp(intensity,0,1));
+ c.hold=Math.max(c.hold,duration);
+}
+function updateStadiumCrowd(time,dt){
+ const c=stadiumCrowdMotion;
+ if(!c||!gameDayRoot.visible)return;
+ if(c.hold>0)c.hold=Math.max(0,c.hold-dt);
+ else c.intensity=Math.max(0,c.intensity-dt*.72);
+ const cheer=c.intensity;
+ // Crowd arm matrices update at 30 Hz to keep thousands of spectators inexpensive.
+ if(c.lastMatrixUpdate>=0&&time-c.lastMatrixUpdate<1/30)return;
+ c.lastMatrixUpdate=time;
+ const dummy=c.dummy;
+ for(let i=0;i<c.fans.length;i++){
+  const f=c.fans[i];
+  const rhythm=time*(cheer>.05?7.2:2.15)+f.phase;
+  const pulse=Math.sin(rhythm);
+  const randomWave=f.wave?1:0;
+  const lift=(randomWave ? .075+.045*pulse : 0)+cheer*(.24+.085*(.5+.5*pulse));
+  const sway=(randomWave ? .12*pulse : .018*Math.sin(time*1.6+f.phase))+cheer*.34*pulse;
+  for(let armSide=-1;armSide<=1;armSide+=2){
+   const armMesh=armSide<0?c.leftArms:c.rightArms;
+   const offsetX=Math.cos(f.rot)*armSide*.255;
+   const offsetZ=-Math.sin(f.rot)*armSide*.255;
+   dummy.position.set(f.x+offsetX,f.y+.60+lift,f.z+offsetZ);
+   // Hands rise together on big moments, then wave with slightly different timing.
+   dummy.rotation.set(0,f.rot,armSide*(.055+sway));
+   dummy.scale.set(1,1,1);dummy.updateMatrix();
+   armMesh.setMatrixAt(i,dummy.matrix);
+  }
+ }
+ c.leftArms.instanceMatrix.needsUpdate=true;
+ c.rightArms.instanceMatrix.needsUpdate=true;
 }
 function buildGameSidelines(opponentId){
  // Remove last game's sideline models from both the scene and animation registry.
@@ -3152,7 +3195,7 @@ function finishSpecialTeamsPlay(){
   scrim.offense=receiveId;scrim.direction=-oldDirection;line=s.returnSpot;
   description=s.touchback?'PUNT · TOUCHBACK. The receiving team starts at its own 20.':s.fairCatch?`PUNT · FAIR CATCH AT THE ${Math.round(Math.abs((line-(receiveId==='forge'?-34:-119))/.85))}.`:`PUNT · ${s.puntYards} YARDS IN THE AIR, ${s.returnYards} YARD RETURN.`;
  }else{
-  if(s.good){scrim.score[s.kickingId]+=3;line=own25Spot(receiveId);description=`FIELD GOAL IS GOOD · ${s.distance} YARDS · ${s.kicker.name} puts three points on the board.`;}
+  if(s.good){scrim.score[s.kickingId]+=3;triggerCrowdReaction(.82,4.0);line=own25Spot(receiveId);description=`FIELD GOAL IS GOOD · ${s.distance} YARDS · ${s.kicker.name} puts three points on the board.`;}
   else{line=s.line;description=s.blocked?'FIELD GOAL BLOCKED · THE DEFENSE GETS THE BALL.':`FIELD GOAL NO GOOD · ${s.distance}-YARD ATTEMPT MISSED.`;}
   scrim.offense=receiveId;scrim.direction=-oldDirection;
  }
@@ -3247,6 +3290,7 @@ function finishPlay(){
    scrim.lineZ=THREE.MathUtils.clamp(rawSpot,-118.6,-34.4);
    if(touchdown){
     scrim.score[scrim.offense]+=scrim.isSeasonGame?7:6;
+    triggerCrowdReaction(1,5.2);
     const scoringTeam=scrim.offense==='forge'?leagueTeamById('forge'):leagueTeamById(scrim.opponentTeamId||'icr');
     $('gameStatus').textContent=`TOUCHDOWN · ${scoringTeam.city} ${scoringTeam.name} · ${scrim.isSeasonGame?'7 POINTS INCLUDING PAT':'6 POINTS'}`;
     changePossession=true;
@@ -3266,6 +3310,8 @@ function finishPlay(){
    $('gameStatus').textContent+=' · TURNOVER ON DOWNS';changePossession=true;turnoverSpot=scrim.lineZ;
   }
  }
+ if(!touchdown&&result.kind==='interception')triggerCrowdReaction(.72,3.4);
+ if(!touchdown&&((result.kind==='run'&&result.gain>=12)||(result.kind==='complete'&&result.gain>=16)))triggerCrowdReaction(.62,2.8);
  if(changePossession){
   const scoringDrive=touchdown;
   scrim.offense=scrim.offense==='forge'?'riveters':'forge';
@@ -3655,7 +3701,7 @@ function updatePlayClock(dt){
  if(scrim.clock<=120&&(scrim.quarter===2||scrim.quarter===4)&&!scrim.twoMinuteWarning){scrim.twoMinuteWarning=true;toast('TWO-MINUTE WARNING');$('gameStatus').textContent='TWO-MINUTE WARNING · Manage the clock.';}
  $('playClock').textContent=`PLAY CLOCK · ${Math.ceil(scrim.playClock).toString().padStart(2,'0')}`;
 }
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime,dt);updatePregameSequence(dt);updateScrimmage(clock.elapsedTime);updateSpecialTeams(dt);updateGameSidelineCamera(dt);updatePlayClock(dt);renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);updateMovement(dt);updateInteraction();animateCharacters(clock.elapsedTime,dt);updatePregameSequence(dt);updateScrimmage(clock.elapsedTime);updateSpecialTeams(dt);updateStadiumCrowd(clock.elapsedTime,dt);updateGameSidelineCamera(dt);updatePlayClock(dt);renderer.render(scene,camera);}
 loadImportedHumanModel();
 animate();
 window.__nflGameReady=true;
