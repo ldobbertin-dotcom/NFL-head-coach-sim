@@ -828,61 +828,38 @@ function addPlayerFootballGear(rig,bones,cfg){
 
   // CONTINUOUS HELMET SHELL.
   // Full 360-degree dome. No giant missing front section.
-  const shellRadius=.145;
-  const shellX=1.10;
-  const shellY=1.32;
-  const shellZ=1.18;
-  const shellY0=.105;
-  const shellZ0=.002;
-  const shellTheta=1.72;
+ // V46: Football helmet shell with a controlled front opening.
+const shellRadius = .145;
+const shellX = 1.10;
+const shellY = 1.32;
+const shellZ = 1.18;
+const shellY0 = .105;
+const shellZ0 = .002;
 
-  const helmetShell=new THREE.Mesh(
-    new THREE.SphereGeometry(
-      shellRadius,
-      56,
-      40,
-      0,
-      Math.PI*2,
-      0,
-      shellTheta
-    ),
-    helmet
-  );
+// Narrow opening centered toward the player's face (+Z).
+const shellPhi = 2.112;
+const shellPhiLength = 5.201;
+const shellTheta = 2.02;
 
-  helmetShell.name='V45FullFootballHelmet';
-  helmetShell.position.set(0,shellY0,shellZ0);
-  helmetShell.scale.set(shellX,shellY,shellZ);
-  helmetShell.castShadow=true;
-  helmetShell.receiveShadow=true;
-  bones.head.add(helmetShell);
+const helmetShell = new THREE.Mesh(
+  new THREE.SphereGeometry(
+    shellRadius,
+    56,
+    40,
+    shellPhi,
+    shellPhiLength,
+    0,
+    shellTheta
+  ),
+  helmet
+);
 
-  // Continuous lower helmet rim.
-  const rimPoints=[];
-
-  for(let i=0;i<120;i++){
-    const phi=(i/120)*Math.PI*2;
-
-    rimPoints.push(new THREE.Vector3(
-      -shellRadius*Math.cos(phi)*Math.sin(shellTheta)*shellX,
-      shellY0+shellRadius*Math.cos(shellTheta)*shellY,
-      shellZ0+shellRadius*Math.sin(phi)*Math.sin(shellTheta)*shellZ
-    ));
-  }
-
-  const rim=new THREE.Mesh(
-    new THREE.TubeGeometry(
-      new THREE.CatmullRomCurve3(rimPoints,true),
-      120,
-      .008,
-      10,
-      true
-    ),
-    darkTeam
-  );
-
-  rim.position.set(0,0,0);
-  bones.head.add(rim);
-
+helmetShell.name = 'V46FootballHelmet';
+helmetShell.position.set(0, shellY0, shellZ0);
+helmetShell.scale.set(shellX, shellY, shellZ);
+helmetShell.castShadow = true;
+helmetShell.receiveShadow = true;
+bones.head.add(helmetShell);
   // Ear pads and helmet side hardware.
   for(const side of [-1,1]){
     const earCup=new THREE.Mesh(
