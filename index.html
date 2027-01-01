@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V44</title>
+<title>NFL HEAD COACH — Milwaukee Forge V45</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -160,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V44</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V45</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -807,46 +807,69 @@ function applyUniformMaterialsToSkinnedMesh(mesh,cfg){
   return true;
 }
 function addPlayerFootballGear(rig,bones,cfg){
-  // V40: open-front football helmet fitted to the imported head bone.
-  // The model's face points toward local +Z. Remove the forward shell sector so
-  // the eyes/visor area stays open and the facemask protects only the lower face.
+  // V45: stylized football helmet fitted to the enlarged imported head bone.
+  // The imported face points toward local +Z. The shell wraps the crown,
+  // sides and back; a brow piece closes the upper front while the eyes remain open.
   const color=cfg.teamColor||0x28618e;
-  const helmet=makeImportedMat(color,.31,.13);
-  const mask=makeImportedMat(0xcbd4dc,.28,.52);
-  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.56).getHex(),.58,.08);
-  const padMat=makeImportedMat(0x202a33,.82,.01);
+  const helmet=makeImportedMat(color,.42,.04);
+  const mask=makeImportedMat(0xcbd4dc,.36,.22);
+  const padMat=makeImportedMat(0x202a33,.84,.01);
 
-  // Keep the rear and side shell, omitting a wide front-facing wedge (+Z).
-  const helmetShell=new THREE.Mesh(
-    new THREE.SphereGeometry(.135,44,32,2.25,4.783,0,Math.PI*.58),
+  const shellPosition=new THREE.Vector3(0,.105,.002);
+  const shellScale=new THREE.Vector3(1.10,1.32,1.18);
+  const radius=.145;
+  const frontWedge=1.50;
+  const frontStart=Math.PI/2-frontWedge/2;
+  const rearStart=frontStart+frontWedge;
+  const rearLength=Math.PI*2-frontWedge;
+  const shellDepth=2.02;
+
+  // Main shell: all sides and rear, with only the lower front intentionally open.
+  const shellBack=new THREE.Mesh(
+    new THREE.SphereGeometry(radius,44,32,rearStart,rearLength,0,shellDepth),
     helmet
   );
-  helmetShell.name='V40OpenFaceFootballHelmetShell';
-  helmetShell.position.set(0,.105,.002);
-  helmetShell.scale.set(1.10,1.32,1.18);
-  helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
+  shellBack.name='V45HelmetMainShell';
+  shellBack.position.copy(shellPosition);
+  shellBack.scale.copy(shellScale);
+  shellBack.castShadow=true;shellBack.receiveShadow=true;bones.head.add(shellBack);
 
-  // Side lower trim stops at the face opening; no solid shell crosses the eyes.
+  // Brow: fills the upper-front gap over the forehead, not across the eyes.
+  const brow=new THREE.Mesh(
+    new THREE.SphereGeometry(radius+.0015,26,20,frontStart,frontWedge,0,1.20),
+    helmet
+  );
+  brow.name='V45HelmetForeheadBrow';
+  brow.position.copy(shellPosition);
+  brow.scale.copy(shellScale);
+  brow.castShadow=true;brow.receiveShadow=true;bones.head.add(brow);
+
+  // Soft ear pads and low-profile mounting hardware.
   for(const side of [-1,1]){
-    localRod(bones.head,[side*.105,.055,-.055],[side*.112,.035,.035],.0075,darkTeam);
-    const earPad=new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),padMat);
-    earPad.position.set(side*.108,.018,.006);earPad.scale.set(.62,1.12,1.38);
+    const earPad=new THREE.Mesh(new THREE.SphereGeometry(.021,16,12),padMat);
+    earPad.position.set(side*.137,.035,.004);
+    earPad.scale.set(.62,1.12,1.30);
     earPad.castShadow=true;earPad.receiveShadow=true;bones.head.add(earPad);
-    const clip=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),mask);
-    clip.position.set(side*.116,.028,.052);clip.castShadow=true;bones.head.add(clip);
-    // Side supports connect the helmet shell to the cheek-level cage.
-    localRod(bones.head,[side*.112,.035,.052],[side*.095,.022,.145],.0062,mask);
-    // Uprights remain below the eye line, leaving the visor/eye opening clear.
-    localRod(bones.head,[side*.095,.018,.145],[side*.090,-.060,.181],.0063,mask);
+
+    const mount=new THREE.Mesh(new THREE.SphereGeometry(.010,12,10),mask);
+    mount.position.set(side*.125,.105,.075);
+    bones.head.add(mount);
+
+    // Facemask side rail reaches from the temple to the jaw line.
+    localRod(bones.head,[side*.122,.105,.075],[side*.112,.090,.157],.0068,mask);
+    localRod(bones.head,[side*.112,.090,.157],[side*.103,-.055,.193],.0068,mask);
   }
-  // Lower-face cage: eye line stays open above the top crossbar.
-  localRod(bones.head,[-.090,-.006,.178],[.090,-.006,.178],.0062,mask);
-  localRod(bones.head,[-.086,-.058,.184],[.086,-.058,.184],.0060,mask);
-  localRod(bones.head,[-.060,-.026,.184],[.060,-.026,.184],.0055,mask);
 
-  // V44: no chin strap or chin cup.
+  // Three horizontal bars sit in front of the lower face, below the eye opening.
+  localRod(bones.head,[-.103,.095,.176],[.103,.095,.176],.0068,mask);
+  localRod(bones.head,[-.103,.025,.192],[.103,.025,.192],.0065,mask);
+  localRod(bones.head,[-.087,-.050,.188],[.087,-.050,.188],.0065,mask);
+  // A narrow center support protects the nose without covering the eye area.
+  localRod(bones.head,[0,.095,.181],[0,-.050,.198],.0058,mask);
 
-  // Shoulder-pad caps follow the animated chest, with restrained proportions.
+  // V45 intentionally has no chin strap and no chin cup.
+
+  // Shoulder-pad caps follow the animated chest; keep the V44 proportions.
   const padTrim=makeImportedMat(new THREE.Color(color).multiplyScalar(.72).getHex(),.68,.02);
   for(const side of [-1,1]){
     const cap=new THREE.Mesh(new THREE.SphereGeometry(.105,20,14),helmet);
@@ -1121,27 +1144,56 @@ function makeCharacter(config){
     localRod(headGroup,[-.218,.018,-.018],[-.125,-.085,-.215],.009,M.black);
     localSphere(headGroup,.011,M.black,-.125,-.085,-.215);
   }else{
-    // Two-piece helmet shell, crown stripe, ear pads and a multi-bar metal facemask.
-    const helmet=mat(teamColor,.32,.16),mask=mat(0xc4cbd0,.34,.58),helmetDark=mat(0x1d2a37,.42,.2);
-    const shellGeo=new THREE.SphereGeometry(.305,28,20,0,Math.PI*2,0,Math.PI*.63);
-    const shell=new THREE.Mesh(shellGeo,helmet);shell.position.set(0,.075,.025);shell.scale.set(1.12,1.0,1.18);shell.castShadow=true;shell.receiveShadow=true;headGroup.add(shell);
-    // Rear lower shell and ear pads leave the eyes and face visible through the cage.
-    localSphere(headGroup,.19,helmetDark,0,-.125,.105,1.08,.42,.66);
-    localBox(headGroup,.49,.065,.12,helmet,0,-.055,-.205,{castShadow:false});
-    localBox(headGroup,.035,.015,.47,M.copperBright,0,.365,.005,{castShadow:false});
+    // V45 stylized helmet. The player faces -Z. The shell wraps the crown,
+    // sides and rear, while a separate brow closes the upper-front section.
+    const helmet=uniformFabric(teamColor,.42);
+    const mask=new THREE.MeshToonMaterial({color:0xcbd4dc});
+    const earMat=uniformFabric(0x202a33,.84);
+    const shellPosition=new THREE.Vector3(0,.045,.025);
+    const shellScale=new THREE.Vector3(1.12,.96,1.18);
+    const radius=.292;
+    const frontWedge=1.50;
+    const frontStart=Math.PI*1.5-frontWedge/2;
+    const rearStart=frontStart+frontWedge;
+    const rearLength=Math.PI*2-frontWedge;
+
+    // Continuous side/rear shell, ending above the player's jaw.
+    const shellBack=new THREE.Mesh(
+      new THREE.SphereGeometry(radius,40,30,rearStart,rearLength,0,2.02),
+      helmet
+    );
+    shellBack.name='V45StylizedHelmetShell';
+    shellBack.position.copy(shellPosition);
+    shellBack.scale.copy(shellScale);
+    shellBack.castShadow=true;shellBack.receiveShadow=true;headGroup.add(shellBack);
+
+    // Front brow fills the upper half of the opening and leaves the eye area clear.
+    const brow=new THREE.Mesh(
+      new THREE.SphereGeometry(radius+.0015,24,18,frontStart,frontWedge,0,1.22),
+      helmet
+    );
+    brow.name='V45StylizedHelmetBrow';
+    brow.position.copy(shellPosition);
+    brow.scale.copy(shellScale);
+    brow.castShadow=true;brow.receiveShadow=true;headGroup.add(brow);
+
+    // Small ear pads and side mounting points.
     for(const side of [-1,1]){
-      localSphere(headGroup,.075,helmetDark,side*.255,-.045,.005,1,.82,.72);
-      localRod(headGroup,[side*.235,-.02,-.18],[side*.235,-.285,-.37],.023,mask);
-      localRod(headGroup,[side*.235,-.12,-.32],[side*.235,-.30,-.34],.018,mask);
-      localRod(headGroup,[side*.19,-.205,-.365],[side*.19,-.285,-.37],.016,mask);
+      localSphere(headGroup,.045,earMat,side*.285,-.035,.025,.62,1.0,1.18);
+      localSphere(headGroup,.016,mask,side*.248,.075,-.105,.9,.9,.8);
+      // Side cage rails attach to the helmet at temple height.
+      localRod(headGroup,[side*.245,.085,-.075],[side*.205,.090,-.255],.011,mask);
+      localRod(headGroup,[side*.205,.090,-.255],[side*.178,-.115,-.335],.010,mask);
     }
-    localRod(headGroup,[-.245,-.105,-.35],[.245,-.105,-.35],.022,mask);
-    localRod(headGroup,[-.235,-.205,-.37],[.235,-.205,-.37],.022,mask);
-    localRod(headGroup,[0,-.02,-.38],[0,-.255,-.39],.019,mask);
-    localRod(headGroup,[-.18,-.285,-.36],[0,-.315,-.40],.014,mask);localRod(headGroup,[0,-.315,-.40],[.18,-.285,-.36],.014,mask);
-    localSphere(headGroup,.09,helmetDark,0,-.265,-.285,1.15,.42,.6);
-    const visorMat=new THREE.MeshStandardMaterial({color:0x9fb9c8,transparent:true,opacity:.12,roughness:.2,metalness:.2,side:THREE.DoubleSide});
-    const visor=new THREE.Mesh(new THREE.PlaneGeometry(.34,.075),visorMat);visor.position.set(0,.075,-.306);headGroup.add(visor);
+
+    // Facemask surrounds the lower face. The space above the top rail stays open
+    // so both eyes and the forehead remain visible beneath the helmet brow.
+    localRod(headGroup,[-.180,.105,-.325],[.180,.105,-.325],.010,mask);
+    localRod(headGroup,[-.180,-.035,-.350],[.180,-.035,-.350],.0095,mask);
+    localRod(headGroup,[-.145,-.125,-.342],[.145,-.125,-.342],.0095,mask);
+    localRod(headGroup,[0,.105,-.335],[0,-.125,-.355],.0085,mask);
+
+    // V45 intentionally has no chin strap and no chin cup.
   }
   // Articulated arms: upper sleeve, elbow pivot, forearm and hand are separate meshes.
   const arms=[],elbows=[];
