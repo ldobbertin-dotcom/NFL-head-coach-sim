@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V40</title>
+<title>NFL HEAD COACH — Milwaukee Forge V41</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -94,6 +94,8 @@
 #gameScore .teams span{color:#f0c49c}#gameScore small{display:block;color:#d8e0e9;font-size:9px;letter-spacing:1.7px;margin-top:5px}
 #gameSituation{position:absolute;top:88px;left:16px;padding:10px 13px;border-radius:6px;font-size:11px;line-height:1.7;min-width:180px}
 #gameSituation b{color:#f0c49c}
+#ballCarrierIndicator{display:none;position:absolute;right:16px;top:88px;padding:10px 14px;border-radius:6px;background:rgba(255,194,64,.96);border:1px solid #ffe2a0;color:#172536;text-shadow:none;font-size:10px;font-weight:1000;letter-spacing:1.1px;box-shadow:0 6px 22px #0006;min-width:170px;text-align:center}
+#ballCarrierIndicator.active{display:block}
 #gameControls{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:min(520px,70vw);pointer-events:auto;padding:10px;border-radius:7px}
 #gameControls button{cursor:pointer;pointer-events:auto}
 #gameStatus{position:absolute;left:50%;bottom:23px;transform:translateX(-50%);padding:9px 14px;border-radius:6px;background:rgba(28,49,69,.84);font-size:11px;white-space:nowrap;max-width:85vw;overflow:hidden;text-overflow:ellipsis}
@@ -158,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V40</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V41</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -253,6 +255,7 @@
 <div id="gameHUD">
   <div id="gameScore" class="glass"><div class="teams"><span id="forgeScore">MIL 0</span><span>—</span><span id="rivetScore">ICR 0</span></div><small id="gameClock">1ST QUARTER · 05:00</small><div id="gameMeta">WEEK 1 · FOUNDRY FIELD</div><div id="playClock">PLAY CLOCK · 40</div></div>
   <div id="gameSituation" class="glass"><b id="possessionLabel">MILWAUKEE FORGE BALL</b><br><span id="downLabel">1ST & 10</span><br><span id="fieldPosition">OWN 25</span></div>
+  <div id="ballCarrierIndicator" aria-live="polite">BALL CARRIER · WAITING FOR SNAP</div>
   <div id="gamePlayHint" class="glass">SIDELINE VIEW · <b>W/A/S/D</b> Roam · <b>MOUSE</b> Look · <b>SHIFT</b> Run · <b>CLICK FIELD</b> Capture · <b>TAB</b> Play sheet · <b>SPACE</b> Snap · <b>ESC</b> Unlock</div>
   <div id="gameControls" class="glass">
     <button id="openGameSheet" class="btn secondary">HOLD PLAY SHEET</button>
@@ -984,14 +987,30 @@ function setImportedHumanClip(model,name,dt,movementSpeed=0){
   // Match the stride cadence to the distance the character actually travels.
   // This reduces foot sliding when the scripted football paths accelerate/decelerate.
   const referenceSpeed={ 'walk':1.65, 'jog':3.25, 'sprint':5.25, 'idle-subtle':1.0 }[name]||3.2;
-  const targetRate=THREE.MathUtils.clamp((movementSpeed||referenceSpeed*.88)/referenceSpeed,.78,1.38);
-  model.clipRate=(model.clipRate??1)+(targetRate-(model.clipRate??1))*Math.min(1,dt*5.5);
+  // The source clips are short (jog 1.17s, sprint 0.79s). V40 clamped them
+  // too low, making the limbs look slow even when the root moved quickly.
+  const measuredRatio=(movementSpeed>0.12?movementSpeed:referenceSpeed)/referenceSpeed;
+  const targetRate=THREE.MathUtils.clamp(measuredRatio*1.28,1.08,1.78);
+  model.clipRate=(model.clipRate??1)+(targetRate-(model.clipRate??1))*Math.min(1,dt*8.5);
   action.setEffectiveTimeScale(model.clipRate);
   model.mixer.update(dt);
-  // A small chest counter-lean helps the generic running clips read as field movement.
-  if((name==='jog'||name==='sprint')&&model.importedBones?.chest){
-    const intensity=THREE.MathUtils.clamp((movementSpeed||0)/5.8,0,1);
-    model.importedBones.chest.rotateX(-(name==='sprint'?.075:.035)*intensity);
+  // The free generic locomotion clips have weak upper-body motion. Add a small,
+  // alternating shoulder/forearm layer after the mixer so the run reads clearly
+  // without replacing the source animation or changing the character scale.
+  const gaitHz=name==='walk'?7.6:name==='jog'?11.2:name==='sprint'?14.4:2.4;
+  model.gaitPhase=(model.gaitPhase||0)+dt*gaitHz*model.clipRate;
+  const gait=Math.sin(model.gaitPhase);
+  const armAmplitude=name==='walk'?.17:name==='jog'?.29:name==='sprint'?.36:.035;
+  const bones=model.importedBones;
+  if(bones?.leftUpperArm)bones.leftUpperArm.rotation.x+=gait*armAmplitude;
+  if(bones?.rightUpperArm)bones.rightUpperArm.rotation.x-=gait*armAmplitude;
+  if(bones?.leftLowerArm)bones.leftLowerArm.rotation.x+=.035+Math.max(0,-gait)*armAmplitude*.24;
+  if(bones?.rightLowerArm)bones.rightLowerArm.rotation.x+=.035+Math.max(0,gait)*armAmplitude*.24;
+  // A restrained forward lean reinforces acceleration while preserving the
+  // head and torso motion authored in the GLB clip.
+  if((name==='jog'||name==='sprint')&&bones?.chest){
+    const intensity=THREE.MathUtils.clamp((movementSpeed||3.0)/5.8,0,1);
+    bones.chest.rotateX(-(name==='sprint'?.105:.065)*intensity);
   }
   return true;
 }
@@ -1444,6 +1463,60 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
+// V41: highly visible live-ball carrier marker. The gold ring follows the
+// current ball holder and the HUD badge names them; during a pass it reports
+// BALL IN FLIGHT instead of highlighting the wrong player.
+const ballCarrierRing=new THREE.Mesh(
+ new THREE.TorusGeometry(.62,.052,10,36),
+ new THREE.MeshStandardMaterial({color:0xffc94f,emissive:0x8a5a08,emissiveIntensity:.72,roughness:.38,metalness:.18})
+);
+ballCarrierRing.rotation.x=Math.PI/2;ballCarrierRing.position.y=.075;ballCarrierRing.visible=false;scene.add(ballCarrierRing);
+const ballCarrierArrow=new THREE.Mesh(
+ new THREE.ConeGeometry(.15,.28,4),
+ new THREE.MeshStandardMaterial({color:0xffd05b,emissive:0x8c5b0b,emissiveIntensity:.8,roughness:.4})
+);
+ballCarrierArrow.rotation.z=Math.PI;ballCarrierArrow.visible=false;scene.add(ballCarrierArrow);
+function hideBallCarrierIndicator(){
+ ballCarrierRing.visible=false;ballCarrierArrow.visible=false;
+ const badge=$('ballCarrierIndicator');if(badge){badge.classList.remove('active');badge.textContent='';}
+}
+function updateBallCarrierIndicator(progress){
+ const badge=$('ballCarrierIndicator');
+ if(!scrim.active||!scrim.running||scrim.specialPlay){hideBallCarrierIndicator();return;}
+ const p=THREE.MathUtils.clamp(progress,0,1),kind=scrim.outcome?.kind;
+ const offense=scrim.teams[scrim.offense]?.offense||[];
+ const qb=offense.find(q=>q.role==='QB');
+ let holder=null,status='';
+ if(kind==='run'){
+   if(p<.13)holder=qb;
+   else if(p<.28)status='BALL TRANSFER';
+   else holder=scrim.carrier||scrim.outcome?.runner||scrim.outcome?.target;
+ }else if(kind==='sack'){
+   holder=p<.94?qb:null;status=holder?'QUARTERBACK HAS THE BALL':'BALL DOWN';
+ }else if(['complete','incomplete','interception'].includes(kind)){
+   if(p<.43)holder=qb;
+   else if(p<.88)status='BALL IN FLIGHT';
+   else if(kind==='complete')holder=scrim.carrier||scrim.throwTarget||scrim.outcome?.target;
+   else if(kind==='interception')holder=scrim.interceptor;
+   else status='INCOMPLETE PASS';
+ }else{
+   holder=qb;status='QUARTERBACK HAS THE BALL';
+ }
+ const tackle=scrim.tackleState;
+ if(tackle?.success&&p>=tackle.contactProgress+.055){holder=null;status='TACKLE · PLAY ENDING';}
+ if(holder?.model?.group?.visible){
+   const point=new THREE.Vector3();holder.model.group.getWorldPosition(point);
+   ballCarrierRing.position.set(point.x,.075,point.z);
+   ballCarrierArrow.position.set(point.x,point.y+2.32,point.z);
+   ballCarrierRing.visible=true;ballCarrierArrow.visible=true;
+   if(badge){badge.textContent=`BALL CARRIER · #${holder.number||'—'} ${holder.name||'PLAYER'}`;badge.classList.add('active');}
+ }else{
+   ballCarrierRing.visible=false;ballCarrierArrow.visible=false;
+   if(badge&&status){badge.textContent=status;badge.classList.add('active');}
+   else if(badge){badge.classList.remove('active');badge.textContent='';}
+ }
+ ballCarrierRing.rotation.y+=.025;
+}
 const scrim={active:false,running:false,isSeasonGame:false,gameOver:false,breakActive:false,builtOpponentId:null,teams:{forge:{all:[]},riveters:{all:[]}},offense:'forge',direction:-1,lineZ:-76.5,down:1,toGo:10,quarter:1,quarterLengthSeconds:300,clock:300,playClock:40,timeouts:{forge:3,riveters:3},twoMinuteWarning:false,halftimeAdjustment:'balanced',score:{forge:0,riveters:0},playTime:0,playDuration:5.2,motions:[],outcome:null,ball:null,carrier:null,throwTarget:null,interceptor:null,lastUpdate:0,savedCamera:null,playIndex:0,cameraZ:-76.5,cameraSide:1,cameraX:27.8,firstHalfReceiver:null,secondHalfReceiver:null,coinTossWinner:null,tackleState:null,specialPlay:null,pendingOffenseCall:null,activeOffenseCall:null,currentOffensiveFormation:'GUN DOUBLES',currentDefensivePackage:'BASE 4-3'};
 const teamRosters={
  forge:{
@@ -2245,6 +2318,7 @@ const defensivePackageLayouts={
  ]
 };
 function setFormation(){
+ hideBallCarrierIndicator();
  const offense=scrim.teams[scrim.offense].offense;
  const defense=scrim.teams[scrim.offense==='forge'?'riveters':'forge'].defense;
  const dir=scrim.direction,line=scrim.lineZ;
@@ -2781,6 +2855,7 @@ function updateScrimmage(t){
  const tackle=scrim.tackleState;
  if(tackle?.success&&p>=tackle.contactProgress+.055){ball.position.set(tackle.contact.x+.28,.20,tackle.contact.z);}
  ball.rotation.x+=.12;ball.rotation.z+=.04;
+ updateBallCarrierIndicator(p);
  if(p>=1)finishPlay();
 }
 
@@ -2985,7 +3060,7 @@ function updateSpecialTeams(dt){
  }else if(s.stage==='end'&&s.elapsed>=s.duration){finishSpecialTeamsPlay();}
 }
 function finishPlay(){
- scrim.running=false;
+ scrim.running=false;hideBallCarrierIndicator();
  for(const pl of scrim.teams.forge.all.concat(scrim.teams.riveters.all)){pl.model.gameRunning=false;pl.plan=null;pl.coverTarget=null;pl.pursueCarrier=false;pl.zoneDrop=false;pl.breakTarget=null;pl.blockTarget=null;pl.rushTarget=null;pl.model.group.rotation.x=0;pl.model.group.rotation.z=0;pl.model.group.position.y=0;pl.model.tackleFallAt=null;}
  scrim.tackleState=null;
  const result=scrim.outcome,oldLine=scrim.lineZ,oldDown=scrim.down,oldToGo=scrim.toGo;
@@ -3112,6 +3187,7 @@ function nextScrimmagePlay(){
 }
 function openGamePlaybook(){if(!scrim.active)return;if(sheetOpen){closeHeldSheet();return;}openHeldSheet(scrim.offense!=='forge');}
 function startScrimmage(){
+ hideBallCarrierIndicator();
  scrim.isSeasonGame=!!pendingSeasonGame;scrim.gameOver=false;
  if(scrim.isSeasonGame&&activeSeasonFixture){scrim.opponentTeamId=activeSeasonFixture.home==='forge'?activeSeasonFixture.away:activeSeasonFixture.home;}else{scrim.opponentTeamId='icr';}
  buildGameTeams();buildGameSidelines(scrim.opponentTeamId);pendingSeasonGame=false;scrim.savedCamera={position:camera.position.clone(),rotation:camera.rotation.clone(),fov:camera.fov,yaw,pitch};
@@ -3125,6 +3201,7 @@ function startScrimmage(){
 
 }
 function exitScrimmage(){
+ hideBallCarrierIndicator();
  setPregameSkipMode('');
  if(!scrim.active)return;if(document.pointerLockElement)document.exitPointerLock();locked=false;pregameSequence=null;if(coinTossProps){coinTossProps.root.visible=false;}scrim.active=false;scrim.running=false;scrim.specialPlay=null;scrim.breakActive=false;gameDayRoot.visible=false;sidelineRoot.visible=false;practiceFenceGroup.visible=true;lineMarker.visible=false;gainMarker.visible=false;gameHUD.style.display='none';closeGameCinematic();$('controls').style.display='block';$('objective').style.display='block';$('careerHubButton').style.display='block';$('leagueHubButton').style.display='block';$('location').textContent='PRACTICE FIELD';
  const c=scrim.savedCamera;if(c){camera.position.copy(c.position);camera.rotation.copy(c.rotation);camera.fov=c.fov;camera.updateProjectionMatrix();yaw=c.yaw;pitch=c.pitch;}
@@ -3163,7 +3240,11 @@ function collides(x,z){
   return false;
 }
 function requestLock(){renderer.domElement.requestPointerLock?.();}
-document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
+document.addEventListener('pointerlockchange',()=>{
+ locked=document.pointerLockElement===renderer.domElement;
+ // A missed keyup must never keep the coach drifting after the mouse is unlocked.
+ if(!locked)keys.clear();
+});
 document.addEventListener('mousemove',e=>{
  if(!locked||panelOpen||sheetOpen||(scrim.active&&scrim.breakActive))return;
  yaw-=e.movementX*.00225;
@@ -3171,9 +3252,9 @@ document.addEventListener('mousemove',e=>{
  pitch=THREE.MathUtils.clamp(pitch,scrim.active?-.68:-1.18,scrim.active?.48:1.18);
  camera.rotation.set(pitch,yaw,0);
 });
+const movementKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
 document.addEventListener('keydown',e=>{
- const movement=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight'];
- if(movement.includes(e.code))e.preventDefault();
+ if(movementKeys.has(e.code))e.preventDefault();
  if(sheetOpen){
    if(['Escape','KeyE','Tab'].includes(e.code)){e.preventDefault();closeHeldSheet(true);return;}
    const digit=/^Digit([1-9])$/.exec(e.code);
@@ -3181,12 +3262,15 @@ document.addEventListener('keydown',e=>{
    return; // Do not move or trigger other controls while the clipboard is raised.
  }
  if(e.code==='Tab'&&!panelOpen&&$('start').style.display==='none'){e.preventDefault();if(scrim.running){toast('Wait until the play ends to call the next play.');return;}openHeldSheet(scrim.active&&scrim.offense!=='forge');return;}
- keys.add(e.code);
+ if(movementKeys.has(e.code))keys.add(e.code);
  if(e.code==='KeyE'&&!panelOpen&&!sheetOpen&&currentStation)interact(currentStation);
  if(e.code==='Escape'&&panelOpen)closePanel();
  if(scrim.active&&!panelOpen&&!sheetOpen&&e.code==='Space'){e.preventDefault();if(scrim.running)return;snapPlay();}
 });
-document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>keys.clear());
+document.addEventListener('keyup',e=>keys.delete(e.code),true);
+window.addEventListener('blur',()=>keys.clear());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)keys.clear();});
+window.addEventListener('pagehide',()=>keys.clear());
 window.addEventListener('nfl:enter-facility',()=>{ if(window.__nflGameReady){updateCareerObjective();requestLock();} });
 renderer.domElement.addEventListener('click',()=>{
  if(sheetOpen||panelOpen)return;
@@ -3197,7 +3281,9 @@ renderer.domElement.addEventListener('click',()=>{
  if(!locked&&!scrim.breakActive&&$('start').style.display==='none')requestLock();
 });
 function updateMovement(dt){
- if((!locked&&!scrim.active)||panelOpen||sheetOpen)return;
+ // Require pointer lock for all walking, including games. If ESC or a UI click
+ // releases the pointer, movement stops immediately even if a keyup was missed.
+ if(!locked||panelOpen||sheetOpen)return;
  if(scrim.active){
   if(scrim.breakActive||scrim.gameOver)return;
   const forwardKey=keys.has('KeyW')||keys.has('ArrowUp');
