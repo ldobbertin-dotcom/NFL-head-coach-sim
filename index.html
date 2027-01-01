@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#29445f">
-<title>NFL HEAD COACH — Milwaukee Forge V43</title>
+<title>NFL HEAD COACH — Milwaukee Forge V44</title>
 <style>
 :root{--navy:#29445f;--navy2:#3b5874;--copper:#c47d49;--copper2:#f6d7ad;--cream:#fbf7ef;--muted:#c8d3de;--line:rgba(255,255,255,.22)}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#26394b;color:var(--cream);font-family:Inter,Arial,sans-serif}canvas{display:block;width:100%;height:100%}button{font:inherit}
@@ -160,7 +160,7 @@
 </head>
 <body>
 <div id="hud">
-  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V43</span></div>
+  <div id="brand" class="glass"><b>MILWAUKEE FORGE</b><span>HEAD COACH CAREER · V44</span></div>
   <div id="location" class="glass">TRAINING FACILITY</div>
   <button id="careerHubButton" class="btn secondary">WEEKLY SCHEDULE</button>
   <button id="leagueHubButton" class="btn secondary">LEAGUE OFFICE</button>
@@ -672,7 +672,7 @@ for(const z of [-31,-122]){
 box(18,5,.7,M.navyDark,0,13,-128);box(17.2,4.2,.08,mat(0x3d6485),0,13,-127.58,{castShadow:false});
 
 // ================================================================
-// Character system v4: modular body parts with individual variation.
+// V44 character system: stylized 3D football characters with individual variation.
 // These are detailed procedural stand-ins, not imported photoreal models.
 // ================================================================
 const characterAnimations=[];
@@ -694,20 +694,13 @@ function localRod(parent,a,b,radius,material){
   mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }const uniformFabricCache=new Map();
 function uniformFabric(color,roughness=.9){
- const key=`${Number(color).toString(16)}:${roughness}`;
+ // V44 stylized character look: clean, solid-color uniform surfaces.
+ // Removing the woven texture reduces the photoreal fabric appearance.
+ const key=`toon:${Number(color).toString(16)}:${roughness}`;
  if(uniformFabricCache.has(key))return uniformFabricCache.get(key);
- const c=document.createElement('canvas');c.width=128;c.height=128;
- const ctx=c.getContext('2d');const base=new THREE.Color(color);
- ctx.fillStyle=`#${base.getHexString()}`;ctx.fillRect(0,0,128,128);
- // Fine woven threads and subtle fabric variation; deliberately low contrast.
- for(let y=0;y<128;y+=4){ctx.fillStyle='rgba(255,255,255,.045)';ctx.fillRect(0,y,128,1);}
- for(let x=0;x<128;x+=4){ctx.fillStyle='rgba(0,0,0,.055)';ctx.fillRect(x,0,1,128);}
- for(let i=0;i<180;i++){
-  const x=(i*37)%128,y=(i*53)%128;
-  ctx.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';ctx.fillRect(x,y,2,2);
- }
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(1.5,1.8);tex.anisotropy=4;
- const material=new THREE.MeshStandardMaterial({map:tex,roughness,metalness:.01});uniformFabricCache.set(key,material);return material;
+ const material=new THREE.MeshToonMaterial({color,side:THREE.DoubleSide});
+ uniformFabricCache.set(key,material);
+ return material;
 }
 function stableNameHash(name){let h=2166136261;for(const ch of String(name||'')){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 
@@ -738,7 +731,7 @@ function setCharacterAssetStatus(message, good=false){
   el.style.color=good?'#b7e0bd':'#e4d2bd';
 }
 function makeImportedMat(color, roughness=.78, metalness=.02){
-  return new THREE.MeshStandardMaterial({color,roughness,metalness,side:THREE.DoubleSide});
+  return new THREE.MeshToonMaterial({color,side:THREE.DoubleSide});
 }
 function makeUniformSurfaceMaterials(cfg){
   const player=cfg.kind==='player';
@@ -804,337 +797,76 @@ function applyUniformMaterialsToSkinnedMesh(mesh,cfg){
 
   const baseMaterial=Array.isArray(mesh.material)?mesh.material[0].clone():mesh.material.clone();
   const uniformMats=makeUniformSurfaceMaterials(cfg);
-  const skinMaterial=baseMaterial.clone();
   const skinHex=cfg.skin?.color?.getHex?.() ?? 0xc58f70;
-  skinMaterial.color.setHex(skinHex);
-  skinMaterial.roughness=.9;
-  skinMaterial.metalness=0;
+  // Smooth, untextured cartoon skin instead of detailed realistic skin maps.
+  const skinMaterial=new THREE.MeshToonMaterial({color:skinHex,side:THREE.DoubleSide});
   mesh.geometry.dispose?.();
   mesh.geometry=geometry;
   mesh.material=[baseMaterial,uniformMats.jersey,uniformMats.pants,skinMaterial];
   mesh.material.forEach(m=>{m.needsUpdate=true;});
   return true;
 }
-
-
 function addPlayerFootballGear(rig,bones,cfg){
+  // V40: open-front football helmet fitted to the imported head bone.
+  // The model's face points toward local +Z. Remove the forward shell sector so
+  // the eyes/visor area stays open and the facemask protects only the lower face.
+  const color=cfg.teamColor||0x28618e;
+  const helmet=makeImportedMat(color,.31,.13);
+  const mask=makeImportedMat(0xcbd4dc,.28,.52);
+  const darkTeam=makeImportedMat(new THREE.Color(color).multiplyScalar(.56).getHex(),.58,.08);
+  const padMat=makeImportedMat(0x202a33,.82,.01);
 
-  // V47 — clean, open-face American football helmet.
-  // Imported GLB player faces local +Z.
-
-  const color = cfg.teamColor || 0x28618e;
-  const helmet = makeImportedMat(color,.27,.16);
-  const mask = makeImportedMat(0xcbd4dc,.28,.58);
-  const darkTeam = makeImportedMat(
-    new THREE.Color(color).multiplyScalar(.48).getHex(),
-    .55,.10
+  // Keep the rear and side shell, omitting a wide front-facing wedge (+Z).
+  const helmetShell=new THREE.Mesh(
+    new THREE.SphereGeometry(.135,44,32,2.25,4.783,0,Math.PI*.58),
+    helmet
   );
-  const padMat = makeImportedMat(0x202a33,.82,.01);
+  helmetShell.name='V40OpenFaceFootballHelmetShell';
+  helmetShell.position.set(0,.105,.002);
+  helmetShell.scale.set(1.10,1.32,1.18);
+  helmetShell.castShadow=true;helmetShell.receiveShadow=true;bones.head.add(helmetShell);
 
-  // HELMET SHELL
-  // A continuous dome with a lower front edge at forehead level.
-  // The back and sides extend farther down around the skull.
-
-  const radius = .145;
-  const scaleX = 1.10;
-  const scaleY = 1.32;
-  const scaleZ = 1.18;
-  const centerY = .105;
-  const centerZ = .002;
-
-  const phiSegments = 96;
-  const thetaSegments = 36;
-
-  function helmetThetaMax(phi){
-    const frontDistance = Math.abs(
-      Math.atan2(
-        Math.sin(phi-Math.PI/2),
-        Math.cos(phi-Math.PI/2)
-      )
-    );
-
-    const blend = THREE.MathUtils.smoothstep(
-      frontDistance,.55,1.10
-    );
-
-    return THREE.MathUtils.lerp(1.52,2.15,blend);
-  }
-
-  const vertices = [];
-  const indices = [];
-  const lowerRimPoints = [];
-
-  for(let i=0;i<=phiSegments;i++){
-
-    const phi = i/phiSegments*Math.PI*2;
-    const thetaMax = helmetThetaMax(phi);
-
-    for(let j=0;j<=thetaSegments;j++){
-
-      const theta = thetaMax*j/thetaSegments;
-
-      const x =
-        -radius*Math.cos(phi)*Math.sin(theta)*scaleX;
-
-      const y =
-        centerY+radius*Math.cos(theta)*scaleY;
-
-      const z =
-        centerZ+radius*Math.sin(phi)*Math.sin(theta)*scaleZ;
-
-      vertices.push(x,y,z);
-
-      if(j===thetaSegments){
-        lowerRimPoints.push(new THREE.Vector3(x,y,z));
-      }
-
-    }
-  }
-
-  for(let i=0;i<phiSegments;i++){
-
-    for(let j=0;j<thetaSegments;j++){
-
-      const a = i*(thetaSegments+1)+j;
-      const b = a+1;
-      const c = a+(thetaSegments+1);
-      const d = c+1;
-
-      indices.push(a,b,c);
-      indices.push(b,d,c);
-
-    }
-  }
-
-  const shellGeometry = new THREE.BufferGeometry();
-
-  shellGeometry.setAttribute(
-    'position',
-    new THREE.Float32BufferAttribute(vertices,3)
-  );
-
-  shellGeometry.setIndex(indices);
-  shellGeometry.computeVertexNormals();
-
-  const helmetShell = new THREE.Mesh(shellGeometry,helmet);
-
-  helmetShell.name = 'V47FootballHelmetShell';
-  helmetShell.castShadow = true;
-  helmetShell.receiveShadow = true;
-
-  bones.head.add(helmetShell);
-
-  // Continuous lower shell rim.
-  const rimCurve = new THREE.CatmullRomCurve3(
-    lowerRimPoints,
-    true
-  );
-
-  const shellRim = new THREE.Mesh(
-    new THREE.TubeGeometry(
-      rimCurve,
-      144,
-      .007,
-      8,
-      true
-    ),
-    darkTeam
-  );
-
-  shellRim.name = 'V47HelmetRim';
-  shellRim.castShadow = true;
-  bones.head.add(shellRim);
-
-  // EAR PADS AND SIDE MOUNTS
-
+  // Side lower trim stops at the face opening; no solid shell crosses the eyes.
   for(const side of [-1,1]){
-
-    const earPad = new THREE.Mesh(
-      new THREE.CylinderGeometry(.026,.026,.018,24),
-      padMat
-    );
-
-    earPad.rotation.z = Math.PI/2;
-    earPad.position.set(side*.137,.018,.005);
-
-    bones.head.add(earPad);
-
-    const earPlate = new THREE.Mesh(
-      new THREE.CylinderGeometry(.021,.021,.020,24),
-      helmet
-    );
-
-    earPlate.rotation.z = Math.PI/2;
-    earPlate.position.set(side*.144,.018,.005);
-
-    bones.head.add(earPlate);
-
-    // Helmet mounting hardware.
-    const bolt = new THREE.Mesh(
-      new THREE.SphereGeometry(.009,12,10),
-      mask
-    );
-
-    bolt.position.set(side*.151,.035,.075);
-    bones.head.add(bolt);
-
-    // FACE MASK SIDE RAILS
-    // These connect to the helmet near the temples.
-
-    localRod(
-      bones.head,
-      [side*.128,.095,.040],
-      [side*.140,.065,.125],
-      .009,
-      mask
-    );
-
-    localRod(
-      bones.head,
-      [side*.140,.065,.125],
-      [side*.130,.005,.185],
-      .008,
-      mask
-    );
-
-    localRod(
-      bones.head,
-      [side*.130,.005,.185],
-      [side*.085,-.075,.210],
-      .007,
-      mask
-    );
-
+    localRod(bones.head,[side*.105,.055,-.055],[side*.112,.035,.035],.0075,darkTeam);
+    const earPad=new THREE.Mesh(new THREE.SphereGeometry(.022,16,12),padMat);
+    earPad.position.set(side*.108,.018,.006);earPad.scale.set(.62,1.12,1.38);
+    earPad.castShadow=true;earPad.receiveShadow=true;bones.head.add(earPad);
+    const clip=new THREE.Mesh(new THREE.SphereGeometry(.012,12,10),mask);
+    clip.position.set(side*.116,.028,.052);clip.castShadow=true;bones.head.add(clip);
+    // Side supports connect the helmet shell to the cheek-level cage.
+    localRod(bones.head,[side*.112,.035,.052],[side*.095,.022,.145],.0062,mask);
+    // Uprights remain below the eye line, leaving the visor/eye opening clear.
+    localRod(bones.head,[side*.095,.018,.145],[side*.090,-.060,.181],.0063,mask);
   }
+  // Lower-face cage: eye line stays open above the top crossbar.
+  localRod(bones.head,[-.090,-.006,.178],[.090,-.006,.178],.0062,mask);
+  localRod(bones.head,[-.086,-.058,.184],[.086,-.058,.184],.0060,mask);
+  localRod(bones.head,[-.060,-.026,.184],[.060,-.026,.184],.0055,mask);
 
-  // FACE CAGE
-  // Front is +Z. The bars protect the lower face.
-  // The forehead and eye opening remain unobstructed.
+  // V44: no chin strap or chin cup.
 
-  // Upper horizontal bar.
-  localRod(
-    bones.head,
-    [-.125,.070,.170],
-    [.125,.070,.170],
-    .007,
-    mask
-  );
-
-  // Middle horizontal bar.
-  localRod(
-    bones.head,
-    [-.115,.005,.198],
-    [.115,.005,.198],
-    .0065,
-    mask
-  );
-
-  // Lower horizontal bar.
-  localRod(
-    bones.head,
-    [-.085,-.070,.213],
-    [.085,-.070,.213],
-    .0065,
-    mask
-  );
-
-  // Vertical cage bars.
-  for(const x of [-.065,0,.065]){
-
-    localRod(
-      bones.head,
-      [x,.070,.173],
-      [x,-.070,.213],
-      .0055,
-      mask
-    );
-
-  }
-
-  // NO CHIN STRAP.
-  // NO CHIN CUP.
-
-  // SHOULDER PAD CAPS
-
-  const padTrim = makeImportedMat(
-    new THREE.Color(color).multiplyScalar(.72).getHex(),
-    .68,.02
-  );
-
+  // Shoulder-pad caps follow the animated chest, with restrained proportions.
+  const padTrim=makeImportedMat(new THREE.Color(color).multiplyScalar(.72).getHex(),.68,.02);
   for(const side of [-1,1]){
-
-    const cap = new THREE.Mesh(
-      new THREE.SphereGeometry(.105,20,14),
-      helmet
-    );
-
-    cap.position.set(side*.178,.105,-.018);
-    cap.scale.set(1.35,.62,1.12);
-
-    cap.castShadow = true;
-    cap.receiveShadow = true;
-
-    bones.chest.add(cap);
-
-    const edge = new THREE.Mesh(
-      new THREE.SphereGeometry(.106,18,12),
-      padTrim
-    );
-
-    edge.position.set(side*.178,.082,-.018);
-    edge.scale.set(1.32,.35,1.13);
-
-    bones.chest.add(edge);
-
-    // GLOVES
-
-    const gloveMat = makeImportedMat(0x202b35,.82,.02);
-
-    const glove = new THREE.Mesh(
-      new THREE.SphereGeometry(.045,14,10),
-      gloveMat
-    );
-
-    glove.position.set(0,-.005,.018);
-    glove.scale.set(1.18,.82,1.05);
-
+    const cap=new THREE.Mesh(new THREE.SphereGeometry(.105,20,14),helmet);
+    cap.position.set(side*.178,.105,-.018);cap.scale.set(1.35,.62,1.12);
+    cap.castShadow=true;cap.receiveShadow=true;bones.chest.add(cap);
+    const edge=new THREE.Mesh(new THREE.SphereGeometry(.106,18,12),padTrim);
+    edge.position.set(side*.178,.082,-.018);edge.scale.set(1.32,.35,1.13);
+    edge.castShadow=true;edge.receiveShadow=true;bones.chest.add(edge);
+    const gloveMat=makeImportedMat(0x202b35,.82,.02);
+    const glove=new THREE.Mesh(new THREE.SphereGeometry(.045,14,10),gloveMat);
+    glove.position.set(0,-.005,.018);glove.scale.set(1.18,.82,1.05);
     (side<0?bones.leftHand:bones.rightHand).add(glove);
-
   }
-
-  // JERSEY NUMBERS
-
-  if(cfg.number!==undefined && cfg.number!==null &&
-     String(cfg.number)!==''){
-
-    const tex = jerseyNumberTexture(cfg.number);
-
-    const numberMat = new THREE.MeshBasicMaterial({
-      map:tex,
-      transparent:true,
-      depthWrite:false,
-      side:THREE.DoubleSide,
-      polygonOffset:true,
-      polygonOffsetFactor:-2
-    });
-
-    const front = new THREE.Mesh(
-      new THREE.PlaneGeometry(.115,.145),
-      numberMat
-    );
-
-    front.position.set(0,.012,.126);
-    bones.chest.add(front);
-
-    const back = new THREE.Mesh(
-      new THREE.PlaneGeometry(.115,.145),
-      numberMat.clone()
-    );
-
-    back.position.set(0,.012,-.126);
-    back.rotation.y = Math.PI;
-
-    bones.chest.add(back);
+  if(cfg.number!==undefined&&cfg.number!==null&&String(cfg.number)!==''){
+    const tex=jerseyNumberTexture(cfg.number);
+    const numberMat=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2});
+    const front=new THREE.Mesh(new THREE.PlaneGeometry(.115,.145),numberMat);
+    front.position.set(0,.012,.126);bones.chest.add(front);
+    const back=new THREE.Mesh(new THREE.PlaneGeometry(.115,.145),numberMat.clone());
+    back.position.set(0,.012,-.126);back.rotation.y=Math.PI;bones.chest.add(back);
   }
 }
 function addCoachGear(rig,bones,cfg){
@@ -1193,6 +925,9 @@ function applyImportedHumanModel(model){
     const scale=(cfg.scale||1)*(targetHumanHeight/nativeModelHeight);
     rig.scale.set(scale*bodyWidth,scale,scale);
     rig.position.set(0,0,0);
+    // V44 stylized proportions: slightly oversized head, like a polished 3D sports cartoon.
+    // This affects only the head bone; root scale, spawn points, and locomotion stay unchanged.
+    bones.head.scale.multiply(new THREE.Vector3(1.16,1.14,1.16));
     rig.updateMatrixWorld(true);
     rig.name='MintAnimatedHuman_'+(cfg.name||'Character');
     let uniformMeshes=0;
@@ -1723,7 +1458,7 @@ function interact(station){
 // ================================================================
 const gameHUD=$('gameHUD');
 let pendingSeasonGame=false,activeSeasonFixture=null,activeOpponentTeamId='icr';
-// V43: highly visible live-ball carrier marker. The gold ring follows the
+// V44: highly visible live-ball carrier marker. The gold ring follows the
 // current ball holder and the HUD badge names them; during a pass it reports
 // BALL IN FLIGHT instead of highlighting the wrong player.
 const ballCarrierRing=new THREE.Mesh(
@@ -3008,7 +2743,7 @@ function setupPlayAnimation(playName){
 
  scrim.activeOffenseCall=call;scrim.activeDefenseCall=defenseCall;
  scrim.outcome=result;
- // V43: move players through the same authored routes much faster. This changes root-position travel time, not just limb animation cadence.
+ // V44: move players through the same authored routes much faster. This changes root-position travel time, not just limb animation cadence.
   scrim.playDuration=runPlay?2.65:(result.kind==='sack'?2.75:3.15);
  scrim.playTime=clock.elapsedTime;scrim.lastUpdate=scrim.playTime;
  scrim.ballMode=runPlay?'handoff':result.kind==='complete'?'pass':result.kind==='interception'?'pick':result.kind==='sack'?'sack':'incomplete';
